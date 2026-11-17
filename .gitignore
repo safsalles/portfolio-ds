@@ -17,3 +17,5 @@ debug_*.png
 
 # Escala do executor de planos
 .superpowers/
+job-finder/dist/
+job-finder/build/

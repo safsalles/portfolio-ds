@@ -63,6 +63,20 @@ Na seção **"Empresas novas para você avaliar"**, cada empresa tem links de no
 
 Na rodada seguinte, o bot lê essas respostas pelo IMAP do Gmail, com a mesma senha de app. Ele só considera mensagens vindas do seu e-mail e com assunto começando por `Radar:`, e só lê (não apaga nem marca nada). O estado fica em `status_vagas.json`, fora do repositório.
 
+## App para outras pessoas (sem instalar Python)
+
+Além do bot pessoal acima, a pasta `app/` tem uma versão que qualquer pessoa usa com um duplo clique. Ela abre uma página no navegador, onde a pessoa configura o que procura e vê as vagas, sem e-mail.
+
+- **Três modelos, cada um com a sua configuração:** Remoto, Híbrido e Presencial. Cada um tem a própria lista de cargos, palavras a evitar e, quando faz sentido, cidades e o máximo de dias no escritório (híbrido). Dá para ligar só os que interessam.
+- **Resultados em abas**, com afinidade, selo 🆕 nas vagas novas e os botões "Já me candidatei", "Descartar" e "Nunca mais essa empresa". A aba **Candidaturas** guarda o histórico completo.
+- **Dados só no computador da pessoa**, em `%APPDATA%\JobFinder` (perfil, última busca e o que ela marcou). Nada vai para servidor.
+- **Fontes:** LinkedIn (sem login), Gupy, Glassdoor, InfoJobs, Vagas.com e Remotar. Se uma não responde, a tela avisa e as outras seguem. Cidades digitadas livremente são buscadas no Gupy e no LinkedIn.
+- **Limites:** só Windows; o antivírus pode avisar por o `.exe` não ser assinado; sem e-mail e sem agendamento (botão "Atualizar"); o Chromium vai junto, então a pasta é grande.
+
+Para usar sem gerar o `.exe`: `python -m app.main`, dentro de `job-finder/`. O arquivo `app/perfil_sergio_exemplo.json` mostra um perfil completo (o do autor) como exemplo.
+
+Para gerar o `.exe`: `powershell ./build_exe.ps1`, dentro de `job-finder/`. O resultado fica em `dist/JobFinder/JobFinder.exe`; a pessoa recebe a pasta `JobFinder` inteira.
+
 ## Estrutura
 
 | Arquivo | O que faz |
