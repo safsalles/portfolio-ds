@@ -12,7 +12,6 @@ ROTULO = {"remoto": "Remoto", "hibrido": "Híbrido", "presencial": "Presencial"}
 def perfil_padrao():
   base = {"ativo": False, "cargos": [], "palavras_excluir": []}
   return {
-      "ferramentas": [],
       "empresas_evitar": [],
       "remoto": {**base, "aceita_exterior": False},
       "hibrido": {**base, "cidades": [], "max_dias_escritorio": 2},
@@ -29,7 +28,7 @@ def _completar(lido):
   p = perfil_padrao()
   if not isinstance(lido, dict):
     return p
-  for chave in ("ferramentas", "empresas_evitar"):
+  for chave in ("empresas_evitar",):
     if isinstance(lido.get(chave), list):
       p[chave] = [str(x) for x in lido[chave]]
   for modelo in MODELOS:

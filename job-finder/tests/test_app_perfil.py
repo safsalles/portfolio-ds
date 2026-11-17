@@ -13,7 +13,7 @@ def test_padrao_tem_tres_modelos_desligados_sem_cargos():
     assert p[modelo]["ativo"] is False
     assert p[modelo]["cargos"] == []
   assert p["hibrido"]["max_dias_escritorio"] == 2
-  assert p["ferramentas"] == [] and p["empresas_evitar"] == []
+  assert p["empresas_evitar"] == []
 
 
 def test_salvar_e_carregar_ida_e_volta(tmp_path):

@@ -64,13 +64,6 @@ def test_duplicadas_sao_removidas():
   assert len(res["vagas"]["remoto"]) == 1
 
 
-def test_afinidade_e_preenchida():
-  d = "Usamos Figma e Photoshop."
-  res = coleta.coletar(perfil_remoto(ferramentas=["Figma", "Photoshop"]),
-                       fontes={"F": lambda t, c, m, b: [vaga("Designer UI", descricao=d)]})
-  assert res["vagas"]["remoto"][0]["afinidade"][0] == 100
-
-
 def test_progresso_e_avisado_por_fonte():
   avisos = []
   coleta.coletar(perfil_remoto(), fontes={"A": lambda *a: [], "B": lambda *a: []},

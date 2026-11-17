@@ -55,15 +55,6 @@ def test_remotar_so_com_remoto_ativo_devolve_none():
   assert coleta.fontes_reais()["Remotar"](["Designer"], [], ["hibrido"], None) is None
 
 
-def test_afinidade_usa_so_as_ferramentas_do_perfil_atual():
-  p = perfil_remoto()
-  p["ferramentas"] = ["Figma", "Procreate"]
-  d = "Usamos Figma e Procreate."
-  res = coleta.coletar(p, fontes={"F": lambda t, c, m, b: [vaga("Designer UI", descricao=d)]},
-                       completar=sem_descricao)
-  assert res["vagas"]["remoto"][0]["afinidade"] == (100, ["Figma", "Procreate"], [])
-
-
 # --- estado ---
 
 def test_estado_corrompido_e_guardado_antes_de_ser_sobrescrito(tmp_path):

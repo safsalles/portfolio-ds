@@ -68,7 +68,7 @@ On the next run the bot reads these replies through Gmail IMAP, using the same a
 Besides the personal bot above, the `app/` folder holds a version anyone can use with a double click. It opens a page in the browser where the person sets what they are looking for and sees the jobs, with no e-mail.
 
 - **Three work models, each with its own settings:** Remote, Hybrid and On-site. Each has its own list of job titles, words to avoid and, where it makes sense, cities and the maximum days in the office (hybrid). You can turn on only the ones you want.
-- **Results in tabs**, with affinity, a 🆕 badge on new jobs and the buttons "I applied", "Discard" and "Never this company". The **Applications** tab keeps the full history.
+- **Results in tabs**, with a 🆕 badge on new jobs and the buttons "I applied", "Discard" and "Never this company". The **Applications** tab keeps the full history.
 - **Data stays on the person's computer**, in `%APPDATA%\JobFinder` (profile, last search and what they marked). Nothing goes to a server.
 - **Sources:** LinkedIn (no login), Gupy, Glassdoor, InfoJobs, Vagas.com and Remotar. If one does not answer, the screen says so and the others carry on. Free-typed cities are searched on Gupy and LinkedIn.
 - **Limits:** Windows only; antivirus may warn because the `.exe` is unsigned; no e-mail and no schedule ("Refresh" button); Chromium is bundled, so the folder is large.

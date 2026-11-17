@@ -1,5 +1,4 @@
 """Coleta as vagas das fontes guiada pelo perfil e entrega já filtradas."""
-import afinidade
 import memoria
 from app import filtro, perfil as perfil_mod
 from fontes import glassdoor, gupy, infojobs, linkedin, remotar, vagas_com
@@ -131,8 +130,4 @@ def coletar(perfil, fontes=None, progresso=None, completar=None):
   por_modelo, de_novo = filtro.filtrar(restantes, perfil)
   for motivo, n in de_novo.items():
     cortes[motivo] = cortes.get(motivo, 0) + n
-  minhas = afinidade.minhas_do_perfil(perfil["ferramentas"])
-  tabela = afinidade.compilados_do_perfil(perfil["ferramentas"])
-  for lista in por_modelo.values():
-    afinidade.completar(lista, minhas, tabela)
   return {"vagas": por_modelo, "cortes": cortes, "falhas": falhas}

@@ -223,8 +223,6 @@ function telaPerfil() {
   });
   const geral = el("div", { class: "cartao" }, el("h2", null, "Para todos os modelos"),
     el("div", { class: "campos" },
-      campo("Suas ferramentas (para calcular a afinidade com a vaga)",
-        campoEtiquetas(perfil.ferramentas, (l) => { perfil.ferramentas = l; }, "Ex.: Figma, Photoshop")),
       campo("Empresas que você não quer ver",
         campoEtiquetas(perfil.empresas_evitar, (l) => { perfil.empresas_evitar = l; }, "Nome da empresa"))));
   const buscar = el("button", { class: "principal", type: "button", onclick: salvarEBuscar }, "Buscar vagas");
@@ -260,7 +258,6 @@ function linkSeguro(url) { return /^https?:\/\//i.test(url) ? url : "#"; }
 function cartaoVaga(v, modelo) {
   const meta = [v.empresa, v.local];
   if (modelo === "hibrido" && v.dias_escritorio != null) meta.push(v.dias_escritorio + " dias no escritório");
-  if (v.afinidade) meta.push(v.afinidade[0] + "% de afinidade");
   if (v.candidatei_em) meta.push("Candidatura em " + v.candidatei_em);
   const acao = (rotulo, nome) => el("button", { type: "button", onclick: async () => {
     await api("POST", "/api/acao", { link: v.link, acao: nome });
@@ -270,8 +267,6 @@ function cartaoVaga(v, modelo) {
     el("a", { class: "titulo", href: linkSeguro(v.link), target: "_blank", rel: "noopener noreferrer" },
       v.titulo, v.nova ? " " : null, v.nova ? el("span", { class: "selo nova" }, "🆕 nova") : null),
     el("div", { class: "meta" }, meta.filter(Boolean).map((t) => el("span", null, t))),
-    v.afinidade && v.afinidade[2].length
-      ? el("div", { class: "meta" }, "Falta: " + v.afinidade[2].join(", ")) : null,
     v.candidatei_em ? null : el("div", { class: "acoes" },
       acao("✅ Já me candidatei", "candidatei"), acao("🚫 Descartar", "descartada"),
       acao("⛔ Nunca mais essa empresa", "nunca_empresa")));
