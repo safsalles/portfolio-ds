@@ -76,3 +76,24 @@ def test_progresso_e_avisado_por_fonte():
   coleta.coletar(perfil_remoto(), fontes={"A": lambda *a: [], "B": lambda *a: []},
                  progresso=avisos.append)
   assert any("A" in x for x in avisos) and any("B" in x for x in avisos)
+
+
+def test_vaga_sem_modelo_e_resolvida_pela_descricao_antes_de_cortar():
+  """LinkedIn não diz o modelo na lista: a descrição lida depois decide."""
+  sem_modelo = vaga("Designer UI", modelo="", link="https://x/linkedin/1")
+
+  def completar(lista, progresso):
+    for v in lista:
+      v["descricao"] = "Trabalho 100% remoto."
+
+  res = coleta.coletar(perfil_remoto(), fontes={"F": lambda t, c, m, b: [sem_modelo]},
+                       completar=completar)
+  assert [v["titulo"] for v in res["vagas"]["remoto"]] == ["Designer UI"]
+  assert "modelo não informado" not in res["cortes"]
+
+
+def test_vaga_sem_modelo_de_outro_cargo_continua_cortada():
+  outra = vaga("Contador", modelo="", link="https://x/linkedin/2")
+  res = coleta.coletar(perfil_remoto(), fontes={"F": lambda t, c, m, b: [outra]},
+                       completar=lambda lista, progresso: None)
+  assert res["vagas"]["remoto"] == [] and res["cortes"]["modelo não informado"] == 1

@@ -50,27 +50,26 @@ def _sem_duplicadas(vagas):
   return unicas
 
 
-def _completar_descricoes(por_modelo, progresso):
+def _completar_descricoes(vagas, progresso):
   """LinkedIn e Vagas.com não trazem a descrição na lista: abre a página só
-  das vagas que sobraram, para conferir dias no escritório e exigências."""
+  das vagas que sobraram, para conferir modelo, dias no escritório e exigências."""
   abertas = 0
-  for lista in por_modelo.values():
-    for v in lista:
-      if abertas >= MAX_DESCRICOES or len(v.get("descricao", "")) >= 600:
+  for v in vagas:
+    if abertas >= MAX_DESCRICOES or len(v.get("descricao", "")) >= 600:
+      continue
+    try:
+      if v["fonte"] == "LinkedIn":
+        linkedin.completar_descricao(v)
+      elif v["fonte"] == "Vagas.com":
+        vagas_com.completar_descricao(v)
+      else:
         continue
-      try:
-        if v["fonte"] == "LinkedIn":
-          linkedin.completar_descricao(v)
-        elif v["fonte"] == "Vagas.com":
-          vagas_com.completar_descricao(v)
-        else:
-          continue
-        abertas += 1
-      except Exception as erro:  # noqa: BLE001 - uma vaga ruim não pode parar tudo
-        progresso(f"Não consegui abrir a descrição de {v['link']}: {erro}")
+      abertas += 1
+    except Exception as erro:  # noqa: BLE001 - uma vaga ruim não pode parar tudo
+      progresso(f"Não consegui abrir a descrição de {v['link']}: {erro}")
 
 
-def coletar(perfil, fontes=None, progresso=None):
+def coletar(perfil, fontes=None, progresso=None, completar=None):
   problemas = perfil_mod.validar(perfil)
   if problemas:
     raise ValueError(" ".join(problemas))
@@ -112,14 +111,22 @@ def coletar(perfil, fontes=None, progresso=None):
       contexto.stop()
 
   progresso("Filtrando pelo seu perfil...")
-  por_modelo, cortes = filtro.filtrar(_sem_duplicadas(todas), perfil)
-  if reais:
-    progresso("Lendo as descrições das vagas...")
-    _completar_descricoes(por_modelo, progresso)
-    refeito = [v for lista in por_modelo.values() for v in lista]
-    por_modelo, de_novo = filtro.filtrar(refeito, perfil)
-    for motivo, n in de_novo.items():
-      cortes[motivo] = cortes.get(motivo, 0) + n
+  unicas = _sem_duplicadas(todas)
+  por_modelo, cortes = filtro.filtrar(unicas, perfil)
+  # Vaga sem modelo e com cargo que serve não é cortada ainda: a descrição,
+  # lida abaixo, diz se é remota, híbrida ou presencial.
+  indefinidas = [v for v in unicas if filtro.modelo_indefinido(v)
+                 and filtro.cargo_serve_a_algum_modelo(v, perfil)]
+  if indefinidas:
+    cortes["modelo não informado"] -= len(indefinidas)
+    if not cortes["modelo não informado"]:
+      del cortes["modelo não informado"]
+  progresso("Lendo as descrições das vagas...")
+  restantes = [v for lista in por_modelo.values() for v in lista] + indefinidas
+  (completar or _completar_descricoes)(restantes, progresso)
+  por_modelo, de_novo = filtro.filtrar(restantes, perfil)
+  for motivo, n in de_novo.items():
+    cortes[motivo] = cortes.get(motivo, 0) + n
   minhas = afinidade.minhas_do_perfil(perfil["ferramentas"])
   for lista in por_modelo.values():
     afinidade.completar(lista, minhas)

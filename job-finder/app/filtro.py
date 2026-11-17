@@ -80,3 +80,16 @@ def filtrar(vagas, perfil):
     vaga["cargo_casado"] = cargo
     por_modelo[modelo].append(vaga)
   return por_modelo, cortes
+
+
+def modelo_indefinido(vaga):
+  """True quando nem a fonte nem o texto da vaga dizem o modelo de trabalho."""
+  if vaga.get("modelo"):
+    return False
+  return not classificacao.modelo_pela_descricao(vaga["titulo"], vaga["local"], vaga["descricao"])
+
+
+def cargo_serve_a_algum_modelo(vaga, perfil):
+  """O título casa com algum cargo de um modelo ligado (qualquer um)."""
+  return any(_cargo_casado(vaga["titulo"], perfil[m]["cargos"])
+             for m in perfil_mod.modelos_ativos(perfil))
