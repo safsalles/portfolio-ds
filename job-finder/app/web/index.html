@@ -125,10 +125,26 @@ function mensagem(texto, tipo) {
 }
 
 /* ---------- campo de etiquetas ---------- */
-function campoEtiquetas(valores, aoMudar, dica) {
+function campoEtiquetas(valores, aoMudar, dica, comSugestoes) {
   const lista = [...valores];
   const caixa = el("div", { class: "tags" });
+  const sugestoes = el("div", { class: "meta" });
   const entrada = el("input", { type: "text", placeholder: dica || "Digite e aperte Enter" });
+  let espera = null;
+  function sugerir() {
+    if (!comSugestoes) return;
+    clearTimeout(espera);
+    espera = setTimeout(async () => {
+      const palavra = entrada.value.trim() || (lista.length ? lista[lista.length - 1] : "");
+      const r = palavra ? await api("GET", "/api/sugestoes?q=" + encodeURIComponent(palavra)) : null;
+      const novas = ((r && r.dados) || []).filter((s) => !lista.some((x) => x.toLowerCase() === s.toLowerCase()));
+      sugestoes.replaceChildren(...(novas.length ? ["Sugestões: "] : []),
+        ...novas.map((s) => el("button", { type: "button", onclick: () => {
+          lista.push(s); aoMudar(lista); desenhar(); sugerir();
+        } }, "+ " + s)));
+    }, 250);
+  }
+  entrada.addEventListener("input", sugerir);
   function desenhar() {
     caixa.replaceChildren(
       ...lista.map((t, i) => el("span", { class: "chip" }, t,
@@ -145,6 +161,7 @@ function campoEtiquetas(valores, aoMudar, dica) {
     entrada.value = "";
     aoMudar(lista);
     desenhar();
+    sugerir();
     entrada.focus();
   }
   entrada.addEventListener("keydown", (e) => {
@@ -156,7 +173,8 @@ function campoEtiquetas(valores, aoMudar, dica) {
   entrada.addEventListener("blur", () => { if (entrada.value.trim()) adicionar(); });
   caixa.addEventListener("click", () => entrada.focus());
   desenhar();
-  return caixa;
+  sugerir();
+  return comSugestoes ? el("div", null, caixa, sugestoes) : caixa;
 }
 
 function campo(rotulo, conteudo) {
@@ -179,7 +197,7 @@ function telaPerfil() {
     } });
     const campos = el("div", { class: "campos" },
       campo("Cargos que você aceita neste modelo",
-        campoEtiquetas(bloco.cargos, (l) => { bloco.cargos = l; }, "Ex.: UI Designer, Designer Gráfico")),
+        campoEtiquetas(bloco.cargos, (l) => { bloco.cargos = l; }, "Ex.: UI Designer, Designer Gráfico", true)),
       campo("Palavras que você NÃO quer no título",
         campoEtiquetas(bloco.palavras_excluir, (l) => { bloco.palavras_excluir = l; }, "Ex.: estágio, sênior")));
     if (m.id !== "remoto") {
@@ -281,13 +299,17 @@ function desenharResultados() {
       : [el("div", { class: "vazio" }, status.rodando ? "Buscando..." :
         "Nenhuma vaga por aqui. Clique em Atualizar ou ajuste o seu perfil.")];
   }
+  const cortes = vagas && vagas.cortes ? Object.entries(vagas.cortes) : [];
   raiz.replaceChildren(barra, ...corpo,
+    cortes.length ? el("details", { class: "rodape" },
+      el("summary", null, "Por que algumas vagas ficaram de fora"),
+      cortes.map(([motivo, n]) => el("div", null, `${motivo}: ${n}`))) : null,
     vagas && vagas.coletado_em ? el("div", { class: "rodape" }, "Última busca: " + vagas.coletado_em.replace("T", " ")) : null);
 }
 
 async function carregarVagas() {
   const [v, c] = await Promise.all([api("GET", "/api/vagas"), api("GET", "/api/candidaturas")]);
-  vagas = Object.assign({}, v.dados.vagas, { coletado_em: v.dados.coletado_em });
+  vagas = Object.assign({}, v.dados.vagas, { coletado_em: v.dados.coletado_em, cortes: v.dados.cortes });
   candidaturas = c.dados || [];
   desenharResultados();
 }
@@ -296,7 +318,7 @@ function avisosDeStatus() {
   const textos = [];
   if (status.erro) textos.push("A busca falhou: " + status.erro);
   for (const [fonte, motivo] of Object.entries(status.falhas || {})) {
-    textos.push(`${fonte} não respondeu (${motivo}). As outras fontes foram usadas.`);
+    textos.push(`${fonte}: ${motivo}. As outras fontes foram usadas.`);
   }
   mensagem(textos, status.erro ? "erro" : "aviso");
 }

@@ -2,6 +2,8 @@
 que não quer mais ver e as vagas que já apareceram (para o selo de nova)."""
 import json
 import os
+import shutil
+import threading
 from datetime import date, datetime, timedelta
 
 import memoria
@@ -9,6 +11,7 @@ from app import perfil
 from util import empresa_base
 
 ARQUIVO = "estado.json"
+TRAVA = threading.RLock()  # leitura-modificação-escrita do estado, neste processo
 DIAS_VISIVEL_CANDIDATEI = 30
 
 
@@ -17,21 +20,35 @@ def _caminho(caminho):
 
 
 def carregar(caminho=None):
+  with TRAVA:
+    return _carregar(_caminho(caminho))
+
+
+def _carregar(caminho):
   try:
-    with open(_caminho(caminho), encoding="utf-8") as f:
+    with open(caminho, encoding="utf-8") as f:
       dados = json.load(f)
     return dados if isinstance(dados, dict) else {}
+  except FileNotFoundError:
+    return {}
   except (OSError, ValueError):
+    # Guarda o arquivo estragado: o próximo salvar o sobrescreveria e o
+    # histórico de candidaturas se perderia em silêncio.
+    try:
+      shutil.copyfile(caminho, f"{caminho}.corrompido-{datetime.now():%Y%m%d-%H%M%S}")
+    except OSError:
+      pass
     return {}
 
 
 def salvar(estado, caminho=None):
   caminho = _caminho(caminho)
   os.makedirs(os.path.dirname(caminho), exist_ok=True)
-  tmp = caminho + ".tmp"
-  with open(tmp, "w", encoding="utf-8") as f:
-    json.dump(estado, f, ensure_ascii=False, indent=2)
-  os.replace(tmp, caminho)
+  tmp = f"{caminho}.{os.getpid()}.{threading.get_ident()}.tmp"
+  with TRAVA:
+    with open(tmp, "w", encoding="utf-8") as f:
+      json.dump(estado, f, ensure_ascii=False, indent=2)
+    os.replace(tmp, caminho)
 
 
 def _hoje(hoje):

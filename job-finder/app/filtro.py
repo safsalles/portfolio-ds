@@ -82,14 +82,14 @@ def filtrar(vagas, perfil):
   return por_modelo, cortes
 
 
-def modelo_indefinido(vaga):
-  """True quando nem a fonte nem o texto da vaga dizem o modelo de trabalho."""
+def aguarda_descricao(vaga, perfil):
+  """Vaga sem modelo informado, de empresa que não foi evitada e com cargo que
+  serve: a descrição, lida depois, diz se é remota, híbrida ou presencial."""
   if vaga.get("modelo"):
     return False
-  return not classificacao.modelo_pela_descricao(vaga["titulo"], vaga["local"], vaga["descricao"])
-
-
-def cargo_serve_a_algum_modelo(vaga, perfil):
-  """O título casa com algum cargo de um modelo ligado (qualquer um)."""
+  if classificacao.modelo_pela_descricao(vaga["titulo"], vaga["local"], vaga["descricao"]):
+    return False
+  if empresa_base(vaga["empresa"]) in {empresa_base(e) for e in perfil["empresas_evitar"]}:
+    return False
   return any(_cargo_casado(vaga["titulo"], perfil[m]["cargos"])
              for m in perfil_mod.modelos_ativos(perfil))

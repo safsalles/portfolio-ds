@@ -54,7 +54,7 @@ def test_termos_sao_a_uniao_dos_cargos_dos_modelos_ativos():
 
 def test_remotar_so_com_remoto_ativo():
   fonte = coleta.fontes_reais()["Remotar"]
-  assert fonte(["Designer"], [], ["hibrido"], None) == []
+  assert fonte(["Designer"], [], ["hibrido"], None) is None
 
 
 def test_duplicadas_sao_removidas():

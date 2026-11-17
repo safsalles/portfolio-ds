@@ -5,7 +5,9 @@ import threading
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from app import coleta, estado as estado_mod, perfil as perfil_mod
+from urllib.parse import parse_qs, urlparse
+
+from app import coleta, estado as estado_mod, perfil as perfil_mod, sugestoes
 
 PASTA_WEB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web")
 ACOES = ("candidatei", "descartada", "nunca_empresa")
@@ -37,10 +39,11 @@ class Aplicacao:
   def rodar_coleta(self, perfil):
     try:
       res = self.coletor(perfil, progresso=self._avisar)
-      est = estado_mod.carregar(self.caminho("estado.json"))
       todas = [v for lista in res["vagas"].values() for v in lista]
-      estado_mod.marcar_novas(todas, est)
-      estado_mod.salvar(est, self.caminho("estado.json"))
+      with estado_mod.TRAVA:
+        est = estado_mod.carregar(self.caminho("estado.json"))
+        estado_mod.marcar_novas(todas, est)
+        estado_mod.salvar(est, self.caminho("estado.json"))
       res["coletado_em"] = datetime.now().isoformat(timespec="seconds")
       tmp = self.caminho("ultima_coleta.json") + ".tmp"
       with open(tmp, "w", encoding="utf-8") as f:
@@ -64,6 +67,22 @@ def _manipulador(app):
     def log_message(self, *args):
       pass
 
+    def _permitido(self):
+      """Só a própria página: recusa Host e Origin de outros sites (um site
+      aberto no navegador não pode mexer no programa local)."""
+      porta = self.server.server_port
+      aceitos = {f"127.0.0.1:{porta}", f"localhost:{porta}"}
+      if self.headers.get("Host") not in aceitos:
+        return False
+      origem = self.headers.get("Origin")
+      return origem is None or origem.replace("http://", "", 1) in aceitos
+
+    def handle_one_request(self):
+      try:
+        super().handle_one_request()
+      except ConnectionError:
+        pass
+
     def _json(self, codigo, corpo):
       dados = json.dumps(corpo, ensure_ascii=False).encode("utf-8")
       self.send_response(codigo)
@@ -80,6 +99,8 @@ def _manipulador(app):
         return None
 
     def do_GET(self):
+      if not self._permitido():
+        return self._json(403, {"erro": "origem não permitida"})
       if self.path in ("/", "/index.html"):
         try:
           with open(os.path.join(PASTA_WEB, "index.html"), "rb") as f:
@@ -104,12 +125,17 @@ def _manipulador(app):
                  for m in perfil_mod.MODELOS}
         self._json(200, {"vagas": vagas, "cortes": coletada["cortes"],
                          "coletado_em": coletada.get("coletado_em")})
+      elif self.path.startswith("/api/sugestoes"):
+        q = parse_qs(urlparse(self.path).query).get("q", [""])[0]
+        self._json(200, sugestoes.sugerir(q))
       elif self.path == "/api/candidaturas":
         self._json(200, estado_mod.historico(estado_mod.carregar(app.caminho("estado.json"))))
       else:
         self._json(404, {"erro": "não encontrado"})
 
     def do_PUT(self):
+      if not self._permitido():
+        return self._json(403, {"erro": "origem não permitida"})
       if self.path != "/api/perfil":
         return self._json(404, {"erro": "não encontrado"})
       novo = self._corpo()
@@ -122,6 +148,8 @@ def _manipulador(app):
       self._json(200, {"ok": True})
 
     def do_POST(self):
+      if not self._permitido():
+        return self._json(403, {"erro": "origem não permitida"})
       if self.path == "/api/atualizar":
         p, _ = perfil_mod.carregar(app.caminho("perfil.json"))
         problemas = perfil_mod.validar(p)
@@ -142,12 +170,20 @@ def _manipulador(app):
         if vaga is None:
           return self._json(404, {"erro": "vaga não encontrada"})
         caminho = app.caminho("estado.json")
-        est = estado_mod.marcar(estado_mod.carregar(caminho), vaga, corpo["acao"])
-        estado_mod.salvar(est, caminho)
+        with estado_mod.TRAVA:
+          est = estado_mod.marcar(estado_mod.carregar(caminho), vaga, corpo["acao"])
+          estado_mod.salvar(est, caminho)
         return self._json(200, {"ok": True})
       self._json(404, {"erro": "não encontrado"})
 
   return Manipulador
+
+
+class _Servidor(ThreadingHTTPServer):
+  # No Windows, reaproveitar a porta deixaria duas cópias do programa escutando
+  # na mesma porta, cada uma com a sua própria trava de busca.
+  allow_reuse_address = False
+  daemon_threads = True
 
 
 def criar_servidor(pasta_dados, coletor=coleta.coletar, porta_inicial=8765):
@@ -156,7 +192,7 @@ def criar_servidor(pasta_dados, coletor=coleta.coletar, porta_inicial=8765):
   ultimo = None
   for porta in range(porta_inicial, porta_inicial + 20):
     try:
-      return ThreadingHTTPServer(("127.0.0.1", porta), _manipulador(app))
+      return _Servidor(("127.0.0.1", porta), _manipulador(app))
     except OSError as erro:
       ultimo = erro
   raise OSError(f"Nenhuma porta livre a partir de {porta_inicial}: {ultimo}")

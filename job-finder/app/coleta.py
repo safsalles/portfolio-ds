@@ -26,7 +26,7 @@ def fontes_reais():
 
   def _so_remoto(buscar):
     def fonte(termos, cidades, modelos, browser):
-      return buscar(termos, browser) if "remoto" in modelos else []
+      return buscar(termos, browser) if "remoto" in modelos else None
     return fonte
 
   return {
@@ -101,7 +101,12 @@ def coletar(perfil, fontes=None, progresso=None, completar=None):
         continue
       progresso(f"Buscando em {nome}...")
       try:
-        todas += fonte(termos, cidades, modelos, navegador)
+        achadas = fonte(termos, cidades, modelos, navegador)
+        if achadas is None:  # a fonte não se aplica a este perfil
+          continue
+        if not achadas:
+          falhas[nome] = "nenhuma vaga (a busca pode ter sido bloqueada)"
+        todas += achadas
       except Exception as erro:  # noqa: BLE001 - uma fonte fora do ar não derruba as outras
         falhas[nome] = str(erro) or erro.__class__.__name__
   finally:
@@ -115,8 +120,7 @@ def coletar(perfil, fontes=None, progresso=None, completar=None):
   por_modelo, cortes = filtro.filtrar(unicas, perfil)
   # Vaga sem modelo e com cargo que serve não é cortada ainda: a descrição,
   # lida abaixo, diz se é remota, híbrida ou presencial.
-  indefinidas = [v for v in unicas if filtro.modelo_indefinido(v)
-                 and filtro.cargo_serve_a_algum_modelo(v, perfil)]
+  indefinidas = [v for v in unicas if filtro.aguarda_descricao(v, perfil)]
   if indefinidas:
     cortes["modelo não informado"] -= len(indefinidas)
     if not cortes["modelo não informado"]:
@@ -128,6 +132,7 @@ def coletar(perfil, fontes=None, progresso=None, completar=None):
   for motivo, n in de_novo.items():
     cortes[motivo] = cortes.get(motivo, 0) + n
   minhas = afinidade.minhas_do_perfil(perfil["ferramentas"])
+  tabela = afinidade.compilados_do_perfil(perfil["ferramentas"])
   for lista in por_modelo.values():
-    afinidade.completar(lista, minhas)
+    afinidade.completar(lista, minhas, tabela)
   return {"vagas": por_modelo, "cortes": cortes, "falhas": falhas}
