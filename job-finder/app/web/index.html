@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Job Finder</title>
+<style>
+  :root {
+    --fundo: #f6f5f2; --cartao: #ffffff; --texto: #1d1d1b; --suave: #6b6a65;
+    --linha: #e3e1db; --destaque: #3f5fd9; --destaque-texto: #ffffff;
+    --aviso: #9a5b00; --aviso-fundo: #fff4de; --erro: #b3261e; --erro-fundo: #fdeceb;
+    --chip: #eceaf6; --ok: #2f7d4f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --fundo: #171716; --cartao: #222221; --texto: #ecebe6; --suave: #a09f98;
+      --linha: #3a3936; --destaque: #8fa5ff; --destaque-texto: #101010;
+      --aviso: #f0c470; --aviso-fundo: #3a2f17; --erro: #ff8a80; --erro-fundo: #3d1f1d;
+      --chip: #30304a; --ok: #7fd49d;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fundo); color: var(--texto);
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 16px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    flex-wrap: wrap; margin-bottom: 16px; }
+  h1 { font-size: 20px; margin: 0; }
+  h2 { font-size: 16px; margin: 0; }
+  button { font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid var(--linha);
+    background: var(--cartao); color: var(--texto); padding: 7px 12px; }
+  button:hover { border-color: var(--destaque); }
+  button.principal { background: var(--destaque); color: var(--destaque-texto);
+    border-color: var(--destaque); font-weight: 600; }
+  button:disabled { opacity: .55; cursor: default; }
+  .cartao { background: var(--cartao); border: 1px solid var(--linha); border-radius: 12px;
+    padding: 14px; margin-bottom: 12px; }
+  .cartao.desligado .campos { display: none; }
+  .topo { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .campos { margin-top: 10px; display: grid; gap: 12px; }
+  label.rotulo { display: block; font-size: 13px; color: var(--suave); margin-bottom: 4px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 6px;
+    border: 1px solid var(--linha); border-radius: 8px; background: var(--fundo); min-height: 40px; }
+  .tags:focus-within { border-color: var(--destaque); }
+  .chip { background: var(--chip); border-radius: 999px; padding: 2px 4px 2px 10px;
+    display: inline-flex; align-items: center; gap: 4px; }
+  .chip button { border: 0; background: transparent; padding: 0 6px; font-size: 16px; line-height: 1; }
+  .tags input { flex: 1; min-width: 120px; border: 0; outline: 0; background: transparent;
+    color: var(--texto); font: inherit; padding: 4px; }
+  input[type=number] { width: 80px; padding: 6px; border-radius: 8px; border: 1px solid var(--linha);
+    background: var(--fundo); color: var(--texto); font: inherit; }
+  .interruptor { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+  .interruptor input { width: 18px; height: 18px; accent-color: var(--destaque); }
+  .caixa { padding: 10px 12px; border-radius: 8px; margin-bottom: 12px; }
+  .caixa.erro { background: var(--erro-fundo); color: var(--erro); }
+  .caixa.aviso { background: var(--aviso-fundo); color: var(--aviso); }
+  .abas { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .abas button[aria-selected=true] { background: var(--destaque); color: var(--destaque-texto);
+    border-color: var(--destaque); }
+  .vaga { display: grid; gap: 4px; }
+  .vaga .titulo { font-weight: 600; color: var(--texto); text-decoration: none; }
+  .vaga .titulo:hover { text-decoration: underline; }
+  .meta { color: var(--suave); font-size: 13px; display: flex; flex-wrap: wrap; gap: 4px 12px; }
+  .selo { font-size: 12px; font-weight: 600; border-radius: 999px; padding: 1px 8px;
+    background: var(--chip); }
+  .selo.nova { background: var(--ok); color: var(--destaque-texto); }
+  .acoes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .acoes button { font-size: 13px; padding: 4px 10px; }
+  .vazio { color: var(--suave); text-align: center; padding: 28px 8px; }
+  .rodape { color: var(--suave); font-size: 13px; margin-top: 16px; }
+  [hidden] { display: none !important; }
+  @media (max-width: 480px) { main { padding: 12px; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Job Finder</h1>
+    <div id="botoes-topo"></div>
+  </header>
+  <div id="mensagens"></div>
+  <section id="tela-perfil" hidden></section>
+  <section id="tela-resultados" hidden></section>
+</main>
+
+<script>
+"use strict";
+const MODELOS = [
+  { id: "remoto", nome: "Remoto" },
+  { id: "hibrido", nome: "Híbrido" },
+  { id: "presencial", nome: "Presencial" },
+];
+const $ = (id) => document.getElementById(id);
+
+function el(tag, atributos, ...filhos) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(atributos || {})) {
+    if (k === "class") e.className = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (v === true) e.setAttribute(k, "");
+    else if (v !== false && v != null) e.setAttribute(k, v);
+  }
+  for (const f of filhos.flat()) {
+    if (f == null || f === false) continue;
+    e.append(f.nodeType ? f : document.createTextNode(String(f)));
+  }
+  return e;
+}
+
+async function api(metodo, rota, corpo) {
+  const r = await fetch(rota, {
+    method: metodo,
+    headers: { "Content-Type": "application/json" },
+    body: corpo === undefined ? undefined : JSON.stringify(corpo),
+  });
+  let dados = null;
+  try { dados = await r.json(); } catch (e) { /* corpo vazio */ }
+  return { ok: r.ok, status: r.status, dados };
+}
+
+function mensagem(texto, tipo) {
+  $("mensagens").replaceChildren(
+    ...(Array.isArray(texto) ? texto : [texto]).filter(Boolean)
+      .map((t) => el("div", { class: "caixa " + (tipo || "aviso") }, t)));
+}
+
+/* ---------- campo de etiquetas ---------- */
+function campoEtiquetas(valores, aoMudar, dica) {
+  const lista = [...valores];
+  const caixa = el("div", { class: "tags" });
+  const entrada = el("input", { type: "text", placeholder: dica || "Digite e aperte Enter" });
+  function desenhar() {
+    caixa.replaceChildren(
+      ...lista.map((t, i) => el("span", { class: "chip" }, t,
+        el("button", { type: "button", "aria-label": "Remover " + t, onclick: () => {
+          lista.splice(i, 1); aoMudar(lista); desenhar();
+        } }, "×"))),
+      entrada);
+  }
+  function adicionar() {
+    for (const parte of entrada.value.split(",")) {
+      const t = parte.trim();
+      if (t && !lista.some((x) => x.toLowerCase() === t.toLowerCase())) lista.push(t);
+    }
+    entrada.value = "";
+    aoMudar(lista);
+    desenhar();
+    entrada.focus();
+  }
+  entrada.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === ",") { e.preventDefault(); adicionar(); }
+    else if (e.key === "Backspace" && !entrada.value && lista.length) {
+      lista.pop(); aoMudar(lista); desenhar(); entrada.focus();
+    }
+  });
+  entrada.addEventListener("blur", () => { if (entrada.value.trim()) adicionar(); });
+  caixa.addEventListener("click", () => entrada.focus());
+  desenhar();
+  return caixa;
+}
+
+function campo(rotulo, conteudo) {
+  return el("div", null, el("label", { class: "rotulo" }, rotulo), conteudo);
+}
+
+/* ---------- tela de perfil ---------- */
+let perfil = null;
+
+function telaPerfil() {
+  const raiz = $("tela-perfil");
+  const explicacao = el("p", { class: "meta" },
+    "Cada modelo de trabalho tem a sua própria lista de cargos. Ligue só os que você quer.");
+  const cartoes = MODELOS.map((m) => {
+    const bloco = perfil[m.id];
+    const cartao = el("div", { class: "cartao" + (bloco.ativo ? "" : " desligado"), id: "cartao-" + m.id });
+    const chave = el("input", { type: "checkbox", checked: bloco.ativo, onchange: (e) => {
+      bloco.ativo = e.target.checked;
+      cartao.classList.toggle("desligado", !bloco.ativo);
+    } });
+    const campos = el("div", { class: "campos" },
+      campo("Cargos que você aceita neste modelo",
+        campoEtiquetas(bloco.cargos, (l) => { bloco.cargos = l; }, "Ex.: UI Designer, Designer Gráfico")),
+      campo("Palavras que você NÃO quer no título",
+        campoEtiquetas(bloco.palavras_excluir, (l) => { bloco.palavras_excluir = l; }, "Ex.: estágio, sênior")));
+    if (m.id !== "remoto") {
+      campos.append(campo("Cidades", campoEtiquetas(bloco.cidades, (l) => { bloco.cidades = l; },
+        "Ex.: Rio de Janeiro")));
+    }
+    if (m.id === "hibrido") {
+      campos.append(campo("Máximo de dias por semana no escritório",
+        el("input", { type: "number", min: "1", max: "5", value: bloco.max_dias_escritorio,
+          oninput: (e) => { bloco.max_dias_escritorio = Number(e.target.value) || 2; } })));
+    }
+    if (m.id === "remoto") {
+      campos.append(el("label", { class: "interruptor" },
+        el("input", { type: "checkbox", checked: bloco.aceita_exterior,
+          onchange: (e) => { bloco.aceita_exterior = e.target.checked; } }),
+        "Aceito vaga que pede morar em outro país"));
+    }
+    cartao.append(
+      el("div", { class: "topo" }, el("h2", null, m.nome),
+        el("label", { class: "interruptor" }, chave, "Buscar neste modelo")),
+      campos);
+    return cartao;
+  });
+  const geral = el("div", { class: "cartao" }, el("h2", null, "Para todos os modelos"),
+    el("div", { class: "campos" },
+      campo("Suas ferramentas (para calcular a afinidade com a vaga)",
+        campoEtiquetas(perfil.ferramentas, (l) => { perfil.ferramentas = l; }, "Ex.: Figma, Photoshop")),
+      campo("Empresas que você não quer ver",
+        campoEtiquetas(perfil.empresas_evitar, (l) => { perfil.empresas_evitar = l; }, "Nome da empresa"))));
+  const buscar = el("button", { class: "principal", type: "button", onclick: salvarEBuscar }, "Buscar vagas");
+  raiz.replaceChildren(explicacao, ...cartoes, geral, buscar);
+}
+
+async function salvarEBuscar() {
+  mensagem(null);
+  const salvo = await api("PUT", "/api/perfil", perfil);
+  if (!salvo.ok) {
+    mensagem(salvo.dados && salvo.dados.problemas || ["Não consegui salvar o perfil."], "erro");
+    return;
+  }
+  const r = await api("POST", "/api/atualizar");
+  if (!r.ok && r.status !== 409) {
+    mensagem(r.dados && r.dados.problemas || ["Não consegui iniciar a busca."], "erro");
+    return;
+  }
+  mostrar("resultados");
+  acompanhar();
+}
+
+/* ---------- tela de resultados ---------- */
+let abaAtual = null;
+let vagas = null;
+let candidaturas = [];
+let status = { rodando: false, etapa: "", erro: null, falhas: {} };
+
+function ativos() { return MODELOS.filter((m) => perfil[m.id].ativo); }
+
+function linkSeguro(url) { return /^https?:\/\//i.test(url) ? url : "#"; }
+
+function cartaoVaga(v, modelo) {
+  const meta = [v.empresa, v.local];
+  if (modelo === "hibrido" && v.dias_escritorio != null) meta.push(v.dias_escritorio + " dias no escritório");
+  if (v.afinidade) meta.push(v.afinidade[0] + "% de afinidade");
+  if (v.candidatei_em) meta.push("Candidatura em " + v.candidatei_em);
+  const acao = (rotulo, nome) => el("button", { type: "button", onclick: async () => {
+    await api("POST", "/api/acao", { link: v.link, acao: nome });
+    await carregarVagas();
+  } }, rotulo);
+  return el("div", { class: "cartao vaga" },
+    el("a", { class: "titulo", href: linkSeguro(v.link), target: "_blank", rel: "noopener noreferrer" },
+      v.titulo, v.nova ? " " : null, v.nova ? el("span", { class: "selo nova" }, "🆕 nova") : null),
+    el("div", { class: "meta" }, meta.filter(Boolean).map((t) => el("span", null, t))),
+    v.afinidade && v.afinidade[2].length
+      ? el("div", { class: "meta" }, "Falta: " + v.afinidade[2].join(", ")) : null,
+    v.candidatei_em ? null : el("div", { class: "acoes" },
+      acao("✅ Já me candidatei", "candidatei"), acao("🚫 Descartar", "descartada"),
+      acao("⛔ Nunca mais essa empresa", "nunca_empresa")));
+}
+
+function desenharResultados() {
+  const raiz = $("tela-resultados");
+  const abas = [...ativos().map((m) => ({ id: m.id, nome: m.nome,
+    n: vagas ? vagas[m.id].length : 0 })), { id: "candidaturas", nome: "Candidaturas", n: candidaturas.length }];
+  if (!abas.some((a) => a.id === abaAtual)) abaAtual = abas[0].id;
+  const barra = el("div", { class: "abas", role: "tablist" }, abas.map((a) =>
+    el("button", { type: "button", role: "tab", "aria-selected": String(a.id === abaAtual),
+      onclick: () => { abaAtual = a.id; desenharResultados(); } }, `${a.nome} (${a.n})`)));
+  let corpo;
+  if (abaAtual === "candidaturas") {
+    corpo = candidaturas.length
+      ? candidaturas.map((c) => el("div", { class: "cartao vaga" },
+        el("a", { class: "titulo", href: linkSeguro(c.link), target: "_blank", rel: "noopener noreferrer" }, c.titulo),
+        el("div", { class: "meta" }, el("span", null, c.empresa), el("span", null, c.modelo),
+          el("span", null, "em " + c.candidatei_em))))
+      : [el("div", { class: "vazio" }, "Você ainda não marcou nenhuma candidatura.")];
+  } else {
+    const lista = vagas ? vagas[abaAtual] : [];
+    corpo = lista.length ? lista.map((v) => cartaoVaga(v, abaAtual))
+      : [el("div", { class: "vazio" }, status.rodando ? "Buscando..." :
+        "Nenhuma vaga por aqui. Clique em Atualizar ou ajuste o seu perfil.")];
+  }
+  raiz.replaceChildren(barra, ...corpo,
+    vagas && vagas.coletado_em ? el("div", { class: "rodape" }, "Última busca: " + vagas.coletado_em.replace("T", " ")) : null);
+}
+
+async function carregarVagas() {
+  const [v, c] = await Promise.all([api("GET", "/api/vagas"), api("GET", "/api/candidaturas")]);
+  vagas = Object.assign({}, v.dados.vagas, { coletado_em: v.dados.coletado_em });
+  candidaturas = c.dados || [];
+  desenharResultados();
+}
+
+function avisosDeStatus() {
+  const textos = [];
+  if (status.erro) textos.push("A busca falhou: " + status.erro);
+  for (const [fonte, motivo] of Object.entries(status.falhas || {})) {
+    textos.push(`${fonte} não respondeu (${motivo}). As outras fontes foram usadas.`);
+  }
+  mensagem(textos, status.erro ? "erro" : "aviso");
+}
+
+let verificando = false;
+async function acompanhar() {
+  if (verificando) return;
+  verificando = true;
+  try {
+    for (;;) {
+      status = (await api("GET", "/api/status")).dados;
+      atualizarBotoesTopo();
+      if (!status.rodando) break;
+      await new Promise((r) => setTimeout(r, 1000));
+    }
+    avisosDeStatus();
+    await carregarVagas();
+  } finally { verificando = false; atualizarBotoesTopo(); }
+}
+
+/* ---------- navegação ---------- */
+let tela = "perfil";
+function mostrar(qual) {
+  tela = qual;
+  $("tela-perfil").hidden = qual !== "perfil";
+  $("tela-resultados").hidden = qual !== "resultados";
+  if (qual === "perfil") telaPerfil(); else desenharResultados();
+  atualizarBotoesTopo();
+}
+
+function atualizarBotoesTopo() {
+  const caixa = $("botoes-topo");
+  if (tela === "resultados") {
+    caixa.replaceChildren(
+      el("button", { type: "button", onclick: () => mostrar("perfil") }, "Editar perfil"),
+      " ",
+      el("button", { type: "button", class: "principal", disabled: status.rodando,
+        onclick: async () => { mensagem(null); await api("POST", "/api/atualizar"); acompanhar(); } },
+        status.rodando ? (status.etapa || "Buscando...") : "Atualizar"));
+  } else {
+    caixa.replaceChildren(ativos().length ? el("button", { type: "button",
+      onclick: () => { mensagem(null); mostrar("resultados"); } }, "Ver vagas") : "");
+  }
+}
+
+async function iniciar() {
+  const r = await api("GET", "/api/perfil");
+  perfil = r.dados.perfil;
+  if (r.dados.aviso) mensagem(r.dados.aviso, "aviso");
+  const pronto = ativos().some((m) => perfil[m.id].cargos.length);
+  mostrar(pronto ? "resultados" : "perfil");
+  if (pronto) {
+    status = (await api("GET", "/api/status")).dados;
+    await carregarVagas();
+    if (status.rodando) acompanhar();
+  }
+}
+iniciar();
+</script>
+</body>
+</html>
