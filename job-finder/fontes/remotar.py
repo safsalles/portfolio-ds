@@ -2,7 +2,7 @@
 
 import re
 from datetime import datetime
-from urllib.parse import quote_plus
+from urllib.parse import quote_plus, unquote
 
 from util import SEM_TEMPO, normalizar, nova_vaga
 
@@ -86,6 +86,12 @@ def modelo_pelas_tags(texto):
   return "remoto"  # o Remotar é um site de vagas remotas
 
 
+def empresa_do_link(link):
+  """Nome da empresa pelo endereço /job/<número>/<empresa>/<vaga>."""
+  m = re.search(r"/job/\d+/([^/?]+)/", link)
+  return normalizar(unquote(m.group(1))).replace("-", " ").title() if m else ""
+
+
 def ler_card(titulo, texto_card):
   """Do texto do card tira empresa, tempo e modelo."""
   linhas = [l.strip() for l in texto_card.split("\n") if l.strip()]
@@ -165,7 +171,7 @@ def buscar(palavras_chave, browser):
           continue
         empresa, minutos, rotulo, modelo, local = ler_card(titulo, texto_card)
         vagas[link] = nova_vaga(
-            titulo, empresa, link, "Remotar", local=local or "Brasil",
+            titulo, empresa or empresa_do_link(link), link, "Remotar", local=local or "Brasil",
             modelo=modelo, minutos=minutos, publicada=rotulo,
         )
       print(f"      {len(coletadas)} vagas na lista")
