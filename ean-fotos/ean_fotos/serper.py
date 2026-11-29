@@ -1,11 +1,11 @@
 """Cliente da busca de imagens da Serper, com cache e limite de cota."""
 import hashlib
-import json
 import time
 from pathlib import Path
 
 import requests
 
+from ean_fotos.cache import gravar_json, ler_json
 from ean_fotos.pontuar import Candidato
 
 URL = "https://google.serper.dev/images"
@@ -39,18 +39,15 @@ class Serper:
 
     def em_cache(self, consulta: str) -> list[Candidato] | None:
         arquivo = self._arquivo(consulta)
-        if not arquivo.exists():
-            return None
-        return _candidatos(json.loads(arquivo.read_text(encoding="utf-8")))
+        corpo = ler_json(arquivo)
+        return None if corpo is None else _candidatos(corpo)
 
     def buscar(self, consulta: str) -> list[Candidato]:
         guardado = self.em_cache(consulta)
         if guardado is not None:
             return guardado
         corpo = self._chamar(consulta)
-        self.pasta.mkdir(parents=True, exist_ok=True)
-        self._arquivo(consulta).write_text(
-            json.dumps(corpo, ensure_ascii=False), encoding="utf-8")
+        gravar_json(self._arquivo(consulta), corpo)
         return _candidatos(corpo)
 
     def _chamar(self, consulta: str) -> dict:
@@ -88,12 +85,19 @@ class Serper:
         raise BuscaError(f"falhou {TENTATIVAS} vezes ({falha})")
 
 
+def _inteiro(valor: object) -> int | None:
+    try:
+        return int(valor)
+    except (TypeError, ValueError, OverflowError):
+        return None
+
+
 def _candidatos(corpo: dict) -> list[Candidato]:
     return [Candidato(titulo=str(item.get("title") or ""),
-                      url_imagem=item["imageUrl"],
+                      url_imagem=str(item["imageUrl"]),
                       url_pagina=str(item.get("link") or ""),
-                      largura=item.get("imageWidth"),
-                      altura=item.get("imageHeight"),
-                      posicao=item.get("position") or indice)
+                      largura=_inteiro(item.get("imageWidth")),
+                      altura=_inteiro(item.get("imageHeight")),
+                      posicao=_inteiro(item.get("position")) or indice)
             for indice, item in enumerate(corpo["images"], start=1)
             if isinstance(item, dict) and item.get("imageUrl")]

@@ -4,11 +4,14 @@ from dataclasses import dataclass
 from urllib.parse import parse_qs, urlsplit
 
 from ean_fotos.base import Produto
-from ean_fotos.ean import aparece_em
+from ean_fotos.ean import aparece_em, normalizar
 from ean_fotos.medidas import comparar, extrair, simplificar
 
 MENOR_LADO = 300
-PARAMETROS_DE_BUSCA = {"q", "busca", "search", "s", "termo", "query"}
+PARAMETROS_DE_BUSCA = {"q", "_q", "ft", "k", "s", "busca", "buscarpor", "search", "query",
+                       "termo", "term", "text", "keyword", "palavra"}
+TRECHOS_DE_BUSCA = ("/busca", "/search", "/s/", "/pesquisa", "/resultadopesquisa")
+KIT = re.compile(r"\b(?:kit|combo|pack|fardo)\b|\bleve \d")
 PALAVRAS_GENERICAS = {"laboratorio", "laboratorios", "industria", "comercio", "farmaceutica",
                       "produtos", "grupo", "cia", "ltda", "the"}
 ORDEM = {"alta": 0, "media": 1, "baixa": 2}
@@ -37,8 +40,22 @@ def pagina_de_busca(url: str) -> bool:
     partes = urlsplit(url)
     caminho = partes.path.lower() + "/"
     consulta = parse_qs(partes.query, keep_blank_values=True)
+    primeiro = caminho.strip("/").split("/")[0]
     return (any(p.lower() in PARAMETROS_DE_BUSCA for p in consulta)
-            or any(t in caminho for t in ("/busca", "/search", "/s/")))
+            or "ft" in consulta.get("map", [])
+            or any(t in caminho for t in TRECHOS_DE_BUSCA)
+            or partes.netloc.lower().startswith("lista.")
+            # um código puro no começo do caminho é busca; produto tem texto
+            or re.fullmatch(r"[0-9]{8,14}", primeiro) is not None)
+
+
+def _tem_outro_ean(ean: str, titulo: str, urls: list[str]) -> bool:
+    """Há um código de barras válido que não é o deste produto."""
+    achados = [n for n in re.findall(r"[0-9]+", titulo) if 12 <= len(n) <= 14]
+    # Em endereços há muitos números internos: só contam os com prefixo brasileiro.
+    achados += [n for url in urls for n in re.findall(r"[0-9]+", url)
+                if len(n) == 13 and n.startswith(("789", "790"))]
+    return any(normalizar(n)[0] and n.lstrip("0") != ean.lstrip("0") for n in achados)
 
 
 def _palavras(texto: str) -> list[str]:
@@ -77,24 +94,38 @@ def avaliar(produto: Produto, candidato: Candidato,
     if medidas == "diverge":
         return eliminado("medida_diverge")
 
-    fontes = [("titulo", candidato.titulo), ("url_imagem", candidato.url_imagem)]
+    descricao = simplificar(f"{produto.nome} {produto.detalhe}")
+    if KIT.search(simplificar(candidato.titulo)) and not KIT.search(descricao):
+        return eliminado("kit_diferente")
+
+    fontes = [("url_imagem", candidato.url_imagem)]
+    urls = [candidato.url_imagem]
     if pagina_de_busca(candidato.url_pagina):
+        # título e texto de uma busca repetem o código pesquisado
         texto_pagina = None
     else:
-        fontes += [("url_pagina", candidato.url_pagina), ("pagina", texto_pagina or "")]
+        fontes = [("titulo", candidato.titulo), *fontes,
+                  ("url_pagina", candidato.url_pagina), ("pagina", texto_pagina or "")]
+        urls.append(candidato.url_pagina)
     ean_em = [nome for nome, texto in fontes if aparece_em(produto.ean, texto)]
 
     titulo = _palavras(candidato.titulo)
     tem_nome = bool(produto.nome or produto.extras)
     nome = tem_nome and _nome_bate(produto, titulo)
     marca = _marca_aparece(produto.marca, titulo + _palavras(texto_pagina or ""))
+    # O HTML traz códigos de produtos relacionados: sozinho, exige que o nome bata.
+    so_na_pagina = ean_em == ["pagina"]
+    outro = (so_na_pagina or not ean_em) and _tem_outro_ean(
+        produto.ean, candidato.titulo, urls)
+    if so_na_pagina and not nome:
+        ean_em = []
 
     motivos = [f"ean_em_{f}" for f in ean_em]
     motivos += [m for m, vale in (("nome", nome), ("medidas", medidas == "bate"),
                                   ("marca", marca)) if vale]
     pontos = 2 * marca + 2 * (medidas == "bate") + bool(nome)
 
-    if ean_em:
+    if ean_em and not outro:
         confianca = "alta"
     elif nome:
         confirmado = medidas == "bate" or (medidas == "sem_medida" and marca)
@@ -103,6 +134,9 @@ def avaliar(produto: Produto, candidato: Candidato,
         confianca = "baixa"
     else:
         return eliminado("nome_nao_bate")
+    if outro:
+        confianca = "baixa"
+        motivos.append("outro_ean")
     return Avaliacao(candidato, confianca, pontos, motivos)
 
 
