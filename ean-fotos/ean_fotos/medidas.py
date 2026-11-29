@@ -1,0 +1,63 @@
+"""Leitura e comparação de dosagem, peso, volume e quantidade em textos livres."""
+import re
+import unicodedata
+
+NUM = r"(?:[1-9]\d{0,2}(?:\.\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?)"
+MASSA = {"mcg": 0.001, "ug": 0.001, "mg": 1, "g": 1000, "kg": 1_000_000}
+VOLUME = {"ml": 1, "l": 1000}
+UNIDADE = r"(?:mcg|ug|mg|kg|g|ml|l)(?![a-z])"
+ITENS = (r"(?:comprimidos?|comp|cprs?|com|capsulas?|caps?|drageas?|unidades?|unid|und|un"
+         r"|saches?|ampolas?|amp)(?![a-z])")
+
+
+def simplificar(texto: str) -> str:
+    """Minúsculas e sem acentos."""
+    texto = (texto or "").replace("µ", "u").replace("μ", "u")
+    sem = unicodedata.normalize("NFKD", texto)
+    return "".join(c for c in sem if not unicodedata.combining(c)).lower()
+
+
+def _numero(texto: str) -> float:
+    if re.fullmatch(r"[1-9]\d{0,2}(?:\.\d{3})+(?:,\d+)?", texto):
+        texto = texto.replace(".", "")
+    return float(texto.replace(",", "."))
+
+
+def extrair(texto: str) -> dict[str, set[float]]:
+    """Grandezas encontradas: massa (mg), volume (ml), concentracao (mg/ml), unidades."""
+    achados: dict[str, set[float]] = {}
+    resto = simplificar(texto)
+
+    def guardar(grandeza, valor):
+        achados.setdefault(grandeza, set()).add(round(valor, 4))
+
+    def consumir(padrao, tratar):
+        nonlocal resto
+
+        def troca(m):
+            tratar(m)
+            return " | "
+
+        resto = re.sub(padrao, troca, resto)
+
+    # "2 x 500 ml": o primeiro número é a quantidade de itens.
+    consumir(rf"(?<![\d.,])(\d+)\s*x\s*(?={NUM}\s*{UNIDADE})",
+             lambda m: guardar("unidades", float(m[1])))
+    consumir(rf"({NUM})\s*(mcg|ug|mg|g)\s*/\s*ml(?![a-z])",
+             lambda m: guardar("concentracao", _numero(m[1]) * MASSA[m[2]]))
+    consumir(rf"({NUM})\s*({UNIDADE})",
+             lambda m: guardar("massa", _numero(m[1]) * MASSA[m[2]]) if m[2] in MASSA
+             else guardar("volume", _numero(m[1]) * VOLUME[m[2]]))
+    consumir(rf"(?<![\d.,])(\d+)\s*{ITENS}", lambda m: guardar("unidades", float(m[1])))
+    consumir(r"(?<![a-z])(?:x|c/)\s*(\d+)(?![\d.,])",
+             lambda m: guardar("unidades", float(m[1])))
+    return achados
+
+
+def comparar(produto: dict, candidato: dict) -> str:
+    """'diverge', 'bate', 'incompleta' ou 'sem_medida' (produto sem medidas)."""
+    if any(not candidato[g] <= produto[g] for g in produto.keys() & candidato.keys()):
+        return "diverge"
+    if not produto:
+        return "sem_medida"
+    return "bate" if produto.keys() <= candidato.keys() else "incompleta"
