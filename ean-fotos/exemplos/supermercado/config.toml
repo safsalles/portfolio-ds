@@ -1,0 +1,10 @@
+nome_base = "supermercado"
+arquivo = "../../dados/supermercado.csv"
+amostra = 60
+limite_buscas = 125
+
+[colunas]
+ean = ["EAN"]
+nome = "NOME"
+detalhe = ["TAMANHO"]
+marca = "MARCA"
