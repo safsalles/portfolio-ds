@@ -5,7 +5,7 @@ import unicodedata
 NUM = r"(?:[1-9]\d{0,2}(?:\.\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?)"
 MASSA = {"mcg": 0.001, "ug": 0.001, "mg": 1, "g": 1000, "kg": 1_000_000}
 VOLUME = {"ml": 1, "l": 1000}
-UNIDADE = r"(?:mcg|ug|mg|kg|g|ml|l)(?![a-z])"
+UNIDADE = r"(?:mcg|ug|ui|mg|kg|g|ml|l)(?![a-z])"
 ITENS = (r"(?:comprimidos?|comp|cprs?|com|capsulas?|caps?|drageas?|unidades?|unid|und|un"
          r"|saches?|ampolas?|amp)(?![a-z])")
 
@@ -24,7 +24,7 @@ def _numero(texto: str) -> float:
 
 
 def extrair(texto: str) -> dict[str, set[float]]:
-    """Grandezas encontradas: massa (mg), volume (ml), concentracao (mg/ml), unidades."""
+    """Grandezas: massa (mg), volume (ml), concentracao (mg/ml), ui, ui_ml e unidades."""
     achados: dict[str, set[float]] = {}
     resto = simplificar(texto)
 
@@ -45,9 +45,19 @@ def extrair(texto: str) -> dict[str, set[float]]:
              lambda m: guardar("unidades", float(m[1])))
     consumir(rf"({NUM})\s*(mcg|ug|mg|g)\s*/\s*ml(?![a-z])",
              lambda m: guardar("concentracao", _numero(m[1]) * MASSA[m[2]]))
-    consumir(rf"({NUM})\s*({UNIDADE})",
-             lambda m: guardar("massa", _numero(m[1]) * MASSA[m[2]]) if m[2] in MASSA
-             else guardar("volume", _numero(m[1]) * VOLUME[m[2]]))
+    consumir(rf"({NUM})\s*(?:ui|u)\s*/\s*ml(?![a-z])",
+             lambda m: guardar("ui_ml", _numero(m[1])))
+
+    def medida(m):
+        valor, unidade = _numero(m[1]), m[2]
+        if unidade == "ui":
+            guardar("ui", valor)
+        elif unidade in MASSA:
+            guardar("massa", valor * MASSA[unidade])
+        else:
+            guardar("volume", valor * VOLUME[unidade])
+
+    consumir(rf"({NUM})\s*({UNIDADE})", medida)
     consumir(rf"(?<![\d.,])(\d+)\s*{ITENS}", lambda m: guardar("unidades", float(m[1])))
     consumir(r"(?<![a-z])(?:x|c/)\s*(\d+)(?![\d.,])",
              lambda m: guardar("unidades", float(m[1])))
@@ -58,6 +68,9 @@ def comparar(produto: dict, candidato: dict) -> str:
     """'diverge', 'bate', 'incompleta' ou 'sem_medida' (produto sem medidas)."""
     if any(not candidato[g] <= produto[g] for g in produto.keys() & candidato.keys()):
         return "diverge"
+    # Várias unidades para um produto que não informa quantidade: pode ser um pacote.
+    if "unidades" not in produto and any(n > 1 for n in candidato.get("unidades", ())):
+        return "incompleta"
     if not produto:
         return "sem_medida"
     return "bate" if produto.keys() <= candidato.keys() else "incompleta"

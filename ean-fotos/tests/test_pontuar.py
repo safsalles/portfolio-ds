@@ -10,7 +10,7 @@ def c(titulo, pagina="https://loja.com/p/1", largura=800,
 
 
 def test_alta_por_ean_na_pagina():
-    assert avaliar(P, c("foto"), "EAN: 7891000100103").confianca == "alta"
+    assert avaliar(P, c("Leite Condensado Moça"), "EAN: 7891000100103").confianca == "alta"
 
 
 def test_alta_por_ean_no_endereco_da_imagem():

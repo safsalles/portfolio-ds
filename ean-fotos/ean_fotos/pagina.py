@@ -1,11 +1,12 @@
 """Texto das páginas de origem, usado para confirmar o EAN."""
 import hashlib
-import json
 import time
 from pathlib import Path
 from urllib.parse import urlsplit
 
 import requests
+
+from ean_fotos.cache import gravar_json, ler_json
 
 LIMITE_BYTES = 2 * 1024 * 1024
 PAUSA = 1.0
@@ -30,15 +31,15 @@ class Paginas:
         if partes.scheme not in ("http", "https") or not partes.netloc:
             return None
         arquivo = self.pasta / (hashlib.sha256(url.encode()).hexdigest() + ".json")
-        if arquivo.exists():
-            return json.loads(arquivo.read_text(encoding="utf-8"))["texto"]
+        guardado = ler_json(arquivo)
+        if guardado is not None:
+            return guardado["texto"]
         anterior = self._ultimo_acesso.get(partes.netloc)
         if anterior is not None and self.relogio() - anterior < PAUSA:
             self.esperar(PAUSA - (self.relogio() - anterior))
         texto = self._baixar(url)
         self._ultimo_acesso[partes.netloc] = self.relogio()
-        self.pasta.mkdir(parents=True, exist_ok=True)
-        arquivo.write_text(json.dumps({"texto": texto}), encoding="utf-8")
+        gravar_json(arquivo, {"texto": texto})
         return texto
 
     def _baixar(self, url: str) -> str | None:
