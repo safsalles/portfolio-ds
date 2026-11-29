@@ -40,11 +40,21 @@ def extrair(texto: str) -> dict[str, set[float]]:
 
         resto = re.sub(padrao, troca, resto)
 
+    # "(80 + 12,5) MG": a unidade vale para cada dose da combinação.
+    def distribuir(m):
+        sufixo = m[2].replace(" ", "")
+        return " ".join(f"{n} {sufixo}" for n in re.findall(NUM, m[1]))
+
+    resto = re.sub(rf"\(\s*({NUM}(?:\s*\+\s*{NUM})+)\s*\)\s*"
+                   rf"((?:mcg|ug|ui|mg|g)(?:\s*/\s*(?:ml|g))?)(?![a-z])", distribuir, resto)
+
     # "2 x 500 ml": o primeiro número é a quantidade de itens.
     consumir(rf"(?<![\d.,])(\d+)\s*x\s*(?={NUM}\s*{UNIDADE})",
              lambda m: guardar("unidades", float(m[1])))
     consumir(rf"({NUM})\s*(mcg|ug|mg|g)\s*/\s*ml(?![a-z])",
              lambda m: guardar("concentracao", _numero(m[1]) * MASSA[m[2]]))
+    consumir(rf"({NUM})\s*(mcg|ug|mg|g)\s*/\s*g(?![a-z])",
+             lambda m: guardar("concentracao_g", _numero(m[1]) * MASSA[m[2]]))
     consumir(rf"({NUM})\s*(?:ui|u)\s*/\s*ml(?![a-z])",
              lambda m: guardar("ui_ml", _numero(m[1])))
 
