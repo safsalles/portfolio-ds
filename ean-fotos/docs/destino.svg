@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="270" viewBox="0 0 860 270" role="img" font-family="Segoe UI, Arial, sans-serif">
+<title>O que aconteceu com cada produto</title>
+<rect width="860" height="270" rx="6" fill="#fcfcfb"/>
+<text x="20" y="28" font-size="17" fill="#0b0b0b" font-weight="600">O que aconteceu com cada produto</text>
+<text x="20" y="48" font-size="12" fill="#52514e">60 produtos sorteados por teste; fotos aceitas são as de confiança alta ou média</text>
+<rect class="legenda" x="20" y="62" width="12" height="12" rx="2" fill="#0a7d0a"/>
+<text x="38" y="72" font-size="12" fill="#0b0b0b">Foto certa</text>
+<rect class="legenda" x="130" y="62" width="12" height="12" rx="2" fill="#fab219"/>
+<text x="148" y="72" font-size="12" fill="#0b0b0b">Dúvida</text>
+<rect class="legenda" x="212" y="62" width="12" height="12" rx="2" fill="#c23030"/>
+<text x="230" y="72" font-size="12" fill="#0b0b0b">Foto errada</text>
+<rect class="legenda" x="329" y="62" width="12" height="12" rx="2" fill="#e1e0d9"/>
+<text x="347" y="72" font-size="12" fill="#0b0b0b">Sem foto aceita</text>
+<text x="20" y="109" font-size="13" fill="#0b0b0b">Supermercado</text>
+<rect class="barra" x="200" y="92" width="438" height="24" rx="2" fill="#0a7d0a"/>
+<text x="419" y="109" font-size="12" fill="#ffffff" text-anchor="middle">44</text>
+<rect class="barra" x="640" y="92" width="38" height="24" rx="2" fill="#fab219"/>
+<text x="659" y="109" font-size="12" fill="#0b0b0b" text-anchor="middle">4</text>
+<rect class="barra" x="680" y="92" width="28" height="24" rx="2" fill="#c23030"/>
+<text x="694" y="109" font-size="12" fill="#ffffff" text-anchor="middle">3</text>
+<rect class="barra" x="710" y="92" width="88" height="24" rx="2" fill="#e1e0d9"/>
+<text x="754" y="109" font-size="12" fill="#0b0b0b" text-anchor="middle">9</text>
+<text x="20" y="143" font-size="13" fill="#0b0b0b">Supermercado sem Cosmos</text>
+<rect class="barra" x="200" y="126" width="338" height="24" rx="2" fill="#0a7d0a"/>
+<text x="369" y="143" font-size="12" fill="#ffffff" text-anchor="middle">34</text>
+<rect class="barra" x="540" y="126" width="58" height="24" rx="2" fill="#fab219"/>
+<text x="569" y="143" font-size="12" fill="#0b0b0b" text-anchor="middle">6</text>
+<rect class="barra" x="600" y="126" width="38" height="24" rx="2" fill="#c23030"/>
+<text x="619" y="143" font-size="12" fill="#ffffff" text-anchor="middle">4</text>
+<rect class="barra" x="640" y="126" width="158" height="24" rx="2" fill="#e1e0d9"/>
+<text x="719" y="143" font-size="12" fill="#0b0b0b" text-anchor="middle">16</text>
+<text x="20" y="177" font-size="13" fill="#0b0b0b">Cosméticos</text>
+<rect class="barra" x="200" y="160" width="298" height="24" rx="2" fill="#0a7d0a"/>
+<text x="349" y="177" font-size="12" fill="#ffffff" text-anchor="middle">30</text>
+<rect class="barra" x="500" y="160" width="88" height="24" rx="2" fill="#fab219"/>
+<text x="544" y="177" font-size="12" fill="#0b0b0b" text-anchor="middle">9</text>
+<rect class="barra" x="590" y="160" width="38" height="24" rx="2" fill="#c23030"/>
+<text x="609" y="177" font-size="12" fill="#ffffff" text-anchor="middle">4</text>
+<rect class="barra" x="630" y="160" width="168" height="24" rx="2" fill="#e1e0d9"/>
+<text x="714" y="177" font-size="12" fill="#0b0b0b" text-anchor="middle">17</text>
+<text x="20" y="211" font-size="13" fill="#0b0b0b">Remédios sem receita</text>
+<rect class="barra" x="200" y="194" width="328" height="24" rx="2" fill="#0a7d0a"/>
+<text x="364" y="211" font-size="12" fill="#ffffff" text-anchor="middle">33</text>
+<rect class="barra" x="530" y="194" width="58" height="24" rx="2" fill="#fab219"/>
+<text x="559" y="211" font-size="12" fill="#0b0b0b" text-anchor="middle">6</text>
+<rect class="barra" x="590" y="194" width="148" height="24" rx="2" fill="#c23030"/>
+<text x="664" y="211" font-size="12" fill="#ffffff" text-anchor="middle">15</text>
+<rect class="barra" x="740" y="194" width="58" height="24" rx="2" fill="#e1e0d9"/>
+<text x="769" y="211" font-size="12" fill="#0b0b0b" text-anchor="middle">6</text>
+<text x="20" y="245" font-size="13" fill="#0b0b0b">Todos os medicamentos</text>
+<rect class="barra" x="200" y="228" width="58" height="24" rx="2" fill="#0a7d0a"/>
+<text x="229" y="245" font-size="12" fill="#ffffff" text-anchor="middle">6</text>
+<rect class="barra" x="260" y="228" width="268" height="24" rx="2" fill="#c23030"/>
+<text x="394" y="245" font-size="12" fill="#ffffff" text-anchor="middle">27</text>
+<rect class="barra" x="530" y="228" width="268" height="24" rx="2" fill="#e1e0d9"/>
+<text x="664" y="245" font-size="12" fill="#0b0b0b" text-anchor="middle">27</text>
+</svg>

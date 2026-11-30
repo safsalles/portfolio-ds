@@ -18,6 +18,60 @@ também o EAN; o resultado sai por EAN e se cruza com o cadastro por essa coluna
 Antes de publicar as fotos em um app ou loja, é preciso ter o direito de usá-las: elas são
 de terceiros.
 
+## Como funciona
+
+```mermaid
+flowchart LR
+    classDef fonte fill:#1f3a5f,stroke:#7aa2d6,color:#ffffff
+    classDef etapa fill:#2f2f2f,stroke:#9a9a9a,color:#ffffff
+    classDef extra fill:#3d3d3d,stroke:#9a9a9a,stroke-dasharray:4 3,color:#e6e6e6
+
+    BASE["Sua base (CSV ou XLSX)<br/>Dá: EAN, nome, marca e tamanho<br/>Não tem: a foto"]:::fonte
+    WEB["Busca de imagens (Serper)<br/>Dá: fotos candidatas,<br/>com título e página de origem"]:::fonte
+
+    PREP["Preparar<br/>valida o EAN, filtra<br/>e sorteia a amostra"]:::etapa
+    EAN["1ª busca<br/>pelo EAN"]:::etapa
+    NOME["2ª busca por nome, tamanho<br/>e marca, se nada bastar"]:::extra
+    PONT["Pontuar<br/>confere EAN, nome,<br/>medidas e marca"]:::etapa
+    CORTE["Barra o que engana<br/>caixa genérica, kit, banner,<br/>foto repetida"]:::extra
+    BAIXA["Baixar<br/>a melhor foto de cada EAN"]:::etapa
+    SAIDA["Planilha e página<br/>EAN, foto, origem<br/>e confiança"]:::etapa
+    REV["Revisão humana<br/>certa, errada ou dúvida"]:::etapa
+    MED["Medir<br/>cobertura e precisão"]:::etapa
+    CACHE["Cache<br/>repetir não gasta cota"]:::extra
+
+    BASE --> PREP --> EAN --> PONT --> BAIXA --> SAIDA --> REV --> MED
+    WEB --> EAN
+    PONT -. "faltou foto" .-> NOME -.-> PONT
+    WEB -.-> NOME
+    CORTE -.-> PONT
+    EAN -. "guarda" .-> CACHE
+```
+
+Caixas azuis são fontes; tracejadas, caminhos que só entram quando preciso ou que conferem
+o resultado.
+
+| Confiança | O que fazer com a foto |
+|---|---|
+| `alta` | candidata a aceitar direto, ainda com erros (ver abaixo) |
+| `media` | conferir antes de usar |
+| `baixa` ou `sem_foto` | procurar de outro jeito |
+
+## Resultados em resumo
+
+![O que aconteceu com cada produto em cada teste](docs/destino.svg)
+
+![Percentual de fotos certas por nível de confiança](docs/acerto.svg)
+
+- **Supermercado foi o melhor caso**, mas se apoia no catálogo Cosmos: sem ele, as fotos
+  certas caem de 44 para 34 em 60.
+- **Remédios são o limite:** com receita, as lojas mostram caixa genérica.
+- Os recortes são diferentes (o de supermercado só tem produtos bem cadastrados), cada
+  teste tem 60 produtos e a conferência foi visual, feita pelo assistente. Detalhes em
+  [Testes reais](#testes-reais-30112026).
+
+Os gráficos saem de `resultados/testes.csv` com `python scripts/gerar_figuras.py`.
+
 ## Instalação (Windows, Python 3.12)
 
 ```
