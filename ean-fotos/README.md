@@ -99,10 +99,10 @@ Remédios sem receita (67 buscas, 54 fotos aceitas, 90%):
 
 | O que a foto mostra | `alta` | `media` |
 |---|---|---|
-| Embalagem do produto | 29 | 6 |
-| Dúvida (unidade, peça de propaganda, rótulo ilegível) | 4 | 2 |
-| Mesmo produto, outra dose, tamanho ou sabor | 2 | 4 |
-| Outro produto | 0 | 6 |
+| Embalagem do produto | 28 | 5 |
+| Dúvida (unidade, propaganda, rótulo ou fabricante incerto) | 5 | 1 |
+| Mesmo produto, outra dose, tamanho ou sabor | 2 | 2 |
+| Outro produto ou outro fabricante | 0 | 10 |
 | Caixa genérica | 1 | 0 |
 | **Total** | **36** | **18** |
 
@@ -115,11 +115,25 @@ Todos os medicamentos (99 buscas, 33 fotos aceitas, 55%):
 | Caixa genérica ou ilustração | 8 | 14 |
 | **Total** | **12** | **21** |
 
-A meta de 95% de acerto na confiança alta **não foi atingida**: 81% no recorte sem
-receita (29 em 36; 92% se as dúvidas contarem como certas).
+A meta de 95% de acerto na confiança alta **não foi atingida**: 78% no recorte sem
+receita (28 em 36; 92% se as dúvidas contarem como certas). Na tabela dos medicamentos
+o fabricante não foi conferido.
 
 Antes de a regra exigir o EAN junto da foto, o recorte sem receita tinha 52 fotos `alta`
-com 29 certas (56%): a página certa também traz fotos de produtos relacionados.
+com cerca de 29 certas (56%): a página certa também traz fotos de produtos relacionados.
+
+### Só a primeira imagem
+
+Pegar a 1ª imagem da busca pelo EAN, sem filtro, deu a embalagem certa em 34 de 52 fotos
+(65%) no recorte sem receita; com o nome no título, em 31 de 42 (74%). Em 5 EANs
+conferidos no Google Imagens, a primeira imagem era a mesma devolvida pela Serper.
+
+O programa usa esse sinal só para preferir a foto entre as de confiança `media` e elevar
+de `baixa` para `media`. No recorte testado isso quase não mudou o resultado (1 foto
+trocada, as duas certas). Dar `alta` a ela traria 4 certas a mais e 3 de outro produto.
+
+Conferir o fabricante pelo título não resolve: há loja com o título do fabricante certo e
+a foto de outro.
 
 Nos remédios com receita as lojas mostram caixa genérica (várias citam a restrição da
 RDC 96/2008 da Anvisa). O filtro por endereço pega só parte delas.
