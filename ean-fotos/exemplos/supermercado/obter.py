@@ -16,19 +16,19 @@ def _limpo(valor) -> str:
     return " ".join(str(valor or "").split())
 
 
-def coletar(maximo: int, sessao=None, esperar=time.sleep) -> list[dict]:
+def coletar(maximo: int, sessao=None, esperar=time.sleep, url=URL) -> list[dict]:
     sessao = sessao or requests.Session()
     linhas, pagina = [], 1
     while len(linhas) < maximo:
         if pagina > 1:
             esperar(PAUSA)
         resposta = sessao.get(
-            URL, timeout=60, headers={"User-Agent": "ean-fotos/0.1"},
+            url, timeout=60, headers={"User-Agent": "ean-fotos/0.1"},
             params={"countries_tags_en": "brazil", "page": pagina,
                     "fields": "code,product_name,brands,quantity",
                     "page_size": POR_PAGINA})
         if resposta.status_code != 200:
-            raise OSError(f"Open Food Facts respondeu HTTP {resposta.status_code}")
+            raise OSError(f"{url} respondeu HTTP {resposta.status_code}")
         produtos = resposta.json().get("products") or []
         if not produtos:
             break
@@ -43,14 +43,17 @@ def coletar(maximo: int, sessao=None, esperar=time.sleep) -> list[dict]:
     return linhas[:maximo]
 
 
-def main() -> None:
-    linhas = coletar(500)
-    DESTINO.parent.mkdir(parents=True, exist_ok=True)
-    with open(DESTINO, "w", encoding="utf-8-sig", newline="") as f:
+def gravar(linhas: list[dict], destino: Path) -> None:
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    with open(destino, "w", encoding="utf-8-sig", newline="") as f:
         escritor = csv.DictWriter(f, COLUNAS, delimiter=";")
         escritor.writeheader()
         escritor.writerows(linhas)
-    print(f"{len(linhas)} produtos em {DESTINO}")
+    print(f"{len(linhas)} produtos em {destino}")
+
+
+def main() -> None:
+    gravar(coletar(500), DESTINO)
 
 
 if __name__ == "__main__":
