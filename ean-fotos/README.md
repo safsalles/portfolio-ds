@@ -18,6 +18,60 @@ também o EAN; o resultado sai por EAN e se cruza com o cadastro por essa coluna
 Antes de publicar as fotos em um app ou loja, é preciso ter o direito de usá-las: elas são
 de terceiros.
 
+## Como funciona
+
+```mermaid
+flowchart LR
+    classDef fonte fill:#1f3a5f,stroke:#7aa2d6,color:#ffffff
+    classDef etapa fill:#2f2f2f,stroke:#9a9a9a,color:#ffffff
+    classDef extra fill:#3d3d3d,stroke:#9a9a9a,stroke-dasharray:4 3,color:#e6e6e6
+
+    BASE["Sua base (CSV ou XLSX)<br/>Dá: EAN, nome, marca e tamanho<br/>Não tem: a foto"]:::fonte
+    WEB["Busca de imagens (Serper)<br/>Dá: fotos candidatas,<br/>com título e página de origem"]:::fonte
+
+    PREP["Preparar<br/>valida o EAN, filtra<br/>e sorteia a amostra"]:::etapa
+    EAN["1ª busca<br/>pelo EAN"]:::etapa
+    NOME["2ª busca por nome, tamanho<br/>e marca, se nada bastar"]:::extra
+    PONT["Pontuar<br/>confere EAN, nome,<br/>medidas e marca"]:::etapa
+    CORTE["Barra o que engana<br/>caixa genérica, kit, banner,<br/>foto repetida"]:::extra
+    BAIXA["Baixar<br/>a melhor foto de cada EAN"]:::etapa
+    SAIDA["Planilha e página<br/>EAN, foto, origem<br/>e confiança"]:::etapa
+    REV["Revisão humana<br/>certa, errada ou dúvida"]:::etapa
+    MED["Medir<br/>cobertura e precisão"]:::etapa
+    CACHE["Cache<br/>repetir não gasta cota"]:::extra
+
+    BASE --> PREP --> EAN --> PONT --> BAIXA --> SAIDA --> REV --> MED
+    WEB --> EAN
+    PONT -. "faltou foto" .-> NOME -.-> PONT
+    WEB -.-> NOME
+    CORTE -.-> PONT
+    EAN -. "guarda" .-> CACHE
+```
+
+Caixas azuis são fontes; tracejadas, caminhos que só entram quando preciso ou que conferem
+o resultado.
+
+| Confiança | O que fazer com a foto |
+|---|---|
+| `alta` | candidata a aceitar direto, ainda com erros (ver abaixo) |
+| `media` | conferir antes de usar |
+| `baixa` ou `sem_foto` | procurar de outro jeito |
+
+## Resultados em resumo
+
+![O que aconteceu com cada produto em cada teste](docs/destino.svg)
+
+![Percentual de fotos certas por nível de confiança](docs/acerto.svg)
+
+- **Supermercado foi o melhor caso**, mas se apoia no catálogo Cosmos: sem ele, as fotos
+  certas caem de 44 para 34 em 60.
+- **Remédios são o limite:** com receita, as lojas mostram caixa genérica.
+- Os recortes são diferentes (o de supermercado só tem produtos bem cadastrados), cada
+  teste tem 60 produtos e a conferência foi visual, feita pelo assistente. Detalhes em
+  [Testes reais](#testes-reais-30112026).
+
+Os gráficos saem de `resultados/testes.csv` com `python scripts/gerar_figuras.py`.
+
 ## Instalação (Windows, Python 3.12)
 
 ```
@@ -123,11 +177,34 @@ Na confiança alta, 86% certas (36 em 42), ou 93% se as dúvidas contarem como c
 
 Das 51 fotos, 30 (todas `alta`, 27 certas) vieram do catálogo Cosmos (Bluesoft), que já
 liga código de barras a foto, e 4 (todas `media`) do próprio site do Open Food Facts. O
-resultado depende bastante dessas duas fontes; o desempenho sem elas não foi medido. Nas
-`alta` de outras origens, 9 de 12 estavam certas.
+resultado se apoia nessas duas fontes.
 
 O recorte escolhe produtos bem cadastrados, então os números não se comparam diretamente
 com os das outras bases.
+
+#### Sem o Cosmos
+
+A mesma amostra, descartando todo resultado do Cosmos antes de pontuar (13 buscas a mais):
+
+| | Com o Cosmos | Sem o Cosmos |
+|---|---|---|
+| Produtos com foto | 51 (85%) | 44 (73%) |
+| Fotos certas nos 60 produtos | 44 | 34 |
+| `alta` certas | 36 em 42 (86%) | 20 em 25 (80%) |
+| `alta` certas, contando dúvidas | 93% | 92% |
+| `media` certas | 8 em 9 | 14 em 19 |
+
+| O que a foto mostra, sem o Cosmos | `alta` | `media` |
+|---|---|---|
+| Embalagem do produto | 20 | 14 |
+| Dúvida | 3 | 3 |
+| Mesmo produto, outro tamanho ou variante | 2 | 1 |
+| Outro produto | 0 | 1 |
+| **Total** | **25** | **19** |
+
+O método se sustenta sem o Cosmos, com menos cobertura e mais fotos na confiança `media`.
+Ainda restam 7 fotos aceitas do próprio Open Food Facts, que não foram bloqueadas nesta
+medição. O filtro foi um experimento avulso; o programa não tem opção para bloquear sites.
 
 ### Remédios
 

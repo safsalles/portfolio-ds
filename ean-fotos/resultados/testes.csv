@@ -1,0 +1,11 @@
+base;confianca;certa;duvida;errada
+Supermercado;alta;36;3;3
+Supermercado;media;8;1;0
+Supermercado sem Cosmos;alta;20;3;2
+Supermercado sem Cosmos;media;14;3;2
+Cosméticos;alta;25;7;4
+Cosméticos;media;5;2;0
+Remédios sem receita;alta;28;5;3
+Remédios sem receita;media;5;1;12
+Todos os medicamentos;alta;4;0;8
+Todos os medicamentos;media;2;0;19
