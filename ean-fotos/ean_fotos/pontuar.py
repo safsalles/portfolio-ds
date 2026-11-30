@@ -19,6 +19,7 @@ FOTO_GENERICA = re.compile(r"tarja|mockup|placeholder|sem[-_ ]?(?:imagem|foto)|n
 PALAVRAS_GENERICAS = {"laboratorio", "laboratorios", "industria", "comercio", "farmaceutica",
                       "produtos", "grupo", "cia", "ltda", "the"}
 ORDEM = {"alta": 0, "media": 1, "baixa": 2}
+SUSPEITAS = {"foto_generica", "formato_banner", "outro_ean", "foto_repetida"}
 
 
 @dataclass
@@ -154,7 +155,29 @@ def avaliar(produto: Produto, candidato: Candidato,
     return Avaliacao(candidato, confianca, pontos, motivos)
 
 
+def reforcar_primeira(produto: Produto, avaliacoes: list[Avaliacao],
+                      primeira: Candidato) -> None:
+    """A 1ª imagem da busca pelo EAN, com o nome no título, vale ao menos média."""
+    if not _nome_bate(produto, _palavras(primeira.titulo)):
+        return
+    # várias unidades num produto unitário continua pedindo revisão
+    unidades = extrair(primeira.titulo).get("unidades", ())
+    if ("unidades" not in extrair(f"{produto.nome} {produto.detalhe}")
+            and any(n > 1 for n in unidades)):
+        return
+    for a in avaliacoes:
+        if (a.confianca and a.candidato.url_imagem == primeira.url_imagem
+                and not SUSPEITAS & set(a.motivos)):
+            a.motivos.append("primeira_do_ean")
+            if a.confianca == "baixa":
+                a.confianca = "media"
+
+
 def ordenar(avaliacoes: list[Avaliacao]) -> list[Avaliacao]:
     validas = [a for a in avaliacoes if a.confianca]
-    return sorted(validas, key=lambda a: (ORDEM[a.confianca], -a.pontos,
-                                          a.candidato.posicao))
+
+    def chave(a):
+        preferida = a.confianca == "media" and "primeira_do_ean" in a.motivos
+        return ORDEM[a.confianca], not preferida, -a.pontos, a.candidato.posicao
+
+    return sorted(validas, key=chave)

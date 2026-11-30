@@ -81,6 +81,7 @@ Cada etapa lê e grava arquivos, para poder repetir uma sem refazer as outras.
    - **média:** nome bate e há EAN na página, ou nome e medidas batem (sem medida para comparar, nome e marca);
    - **baixa:** só o nome ou só o EAN da página, vai para revisão; também caixa genérica e foto repetida entre produtos;
    - **sem foto:** nada passou.
+   A 1ª imagem da busca pelo EAN, com o nome no título, vale ao menos média e tem preferência entre as médias (30/11/2026).
 5. **Baixar:** salvar a melhor imagem como `imagens/<EAN>.<ext>`, conferindo se é mesmo uma imagem. Se falhar, tentar o próximo candidato.
 6. **Relatar:** gerar `resultado.csv` (EAN, nome, detalhe, confiança, motivos, URL da imagem, página de origem, arquivo, data) e uma página HTML local com as fotos lado a lado dos dados, para revisão.
 

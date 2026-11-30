@@ -7,7 +7,8 @@ from pathlib import Path
 
 from ean_fotos.baixar import baixar_melhor
 from ean_fotos.base import Config, Produto, ler_base, sortear
-from ean_fotos.pontuar import Avaliacao, Candidato, avaliar, ordenar, pagina_de_busca
+from ean_fotos.pontuar import (Avaliacao, Candidato, avaliar, ordenar, pagina_de_busca,
+                               reforcar_primeira)
 from ean_fotos.relatorio import gravar_csv, gravar_html, ler_csv
 from ean_fotos.serper import BuscaError, ParadaError
 
@@ -115,6 +116,10 @@ def pontuar(cfg: Config, saida: Path, serper, paginas) -> None:
     percorridos = [(p, *_percorrer(p, serper.em_cache, paginas)) for p in _amostra(saida)]
     _rebaixar_repetidas(percorridos)
     for produto, avaliacoes, concluida in percorridos:
+        pelo_ean = serper.em_cache(produto.ean)
+        if pelo_ean:
+            primeira = min(pelo_ean, key=lambda c: c.posicao)
+            reforcar_primeira(produto, avaliacoes, primeira)
         unicas: dict[str, Avaliacao] = {}
         for a in ordenar(avaliacoes):
             unicas.setdefault(a.candidato.url_imagem, a)
