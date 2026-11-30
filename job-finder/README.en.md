@@ -17,7 +17,7 @@ A bot that collects jobs from several sources, sorts them into categories, puts 
    - [Vagas.com](https://www.vagas.com.br/): the list doesn't say whether a job is remote, so the bot opens the pages of jobs that might fit (up to 40 per run) and reads the work model from the description.
 
    Indeed is left out: it requires an anti-bot check, which the bot does not bypass.
-2. **Classifies** each job by title into a category: Football Analytics, Data Analysis, BI Analyst, Administrative Analyst/Assistant, or Other (Production/Planning Engineering). Jobs outside these, internships, and titles with excluded terms are dropped.
+2. **Classifies** each job by title into a category: Football Analytics, Data Analysis, BI Analyst, AI Automation (automating and adopting AI across business areas, excluding AI engineering), Supply, Revenue and Commercial Intelligence, Administrative Analyst/Assistant, or Other (Production/Planning Engineering). Jobs outside these, internships, and titles with excluded terms are dropped.
    What the bot drops by title or description, in both emails:
    - **Data science / machine learning** only at entry level (senior data and BI analysts are still kept) (junior, jr, entry, associate or "I"); with no level in the title, it is dropped.
    - **Data engineering** (data engineer, analytics engineer...), football jobs included.

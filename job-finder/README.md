@@ -17,7 +17,7 @@ Bot que busca vagas em várias fontes, separa por categoria, prioriza futebol, a
    - [Vagas.com](https://www.vagas.com.br/): a lista não diz se a vaga é remota, então o bot abre a página das vagas que podem servir (até 40 por rodada) e tira o modelo da descrição.
 
    O Indeed ficou de fora: ele pede uma verificação anti-robô, que o bot não contorna.
-2. **Classifica** cada vaga pelo título em uma categoria: Analytics Futebol, Análise de Dados, Analista de BI, Analista/Assistente Administrativo ou Outras (Engenharia de Produção/Planejamento). Vagas fora delas, estágios e títulos com termos de exclusão são descartados.
+2. **Classifica** cada vaga pelo título em uma categoria: Analytics Futebol, Análise de Dados, Analista de BI, Automação com IA (automação e adoção de IA nas áreas, sem vagas de engenharia de IA), Supply, Revenue e Inteligência Comercial, Analista/Assistente Administrativo ou Outras (Engenharia de Produção/Planejamento). Vagas fora delas, estágios e títulos com termos de exclusão são descartados.
    O que o bot descarta pelo título ou pela descrição, nos dois e-mails:
    - **Data science / machine learning** só em nível de abertura (analista de dados e de BI sênior continuam entrando) (júnior, jr, entry, associate ou "I"); sem nível no título, cai fora.
    - **Engenharia de dados** (data engineer, analytics engineer...), inclusive nas vagas de futebol.

@@ -8,6 +8,7 @@ isso não é usado.
 
 import re
 import time
+from urllib.parse import quote
 
 from util import baixar, data_do_card, limpar_html, nova_vaga
 
@@ -43,7 +44,7 @@ def ler_lista(html):
 def buscar(termos):
   vagas = {}
   for termo in termos:
-    slug = re.sub(r"\s+", "-", termo.strip().lower())
+    slug = quote(re.sub(r"\s+", "-", termo.strip().lower()))
     html = baixar(URL_BUSCA.format(slug=slug))
     time.sleep(PAUSA)
     if html is None:
