@@ -1,7 +1,7 @@
 """Nota de confiança de cada foto candidata."""
 import re
 from dataclasses import dataclass
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, unquote, urlsplit
 
 from ean_fotos.base import Produto
 from ean_fotos.ean import aparece_em, normalizar
@@ -13,6 +13,9 @@ PARAMETROS_DE_BUSCA = {"q", "_q", "ft", "k", "s", "busca", "buscarpor", "search"
                        "termo", "term", "text", "keyword", "palavra"}
 TRECHOS_DE_BUSCA = ("/busca", "/search", "/s/", "/pesquisa", "/resultadopesquisa")
 KIT = re.compile(r"\b(?:kit|combo|pack|fardo)\b|\bleve \d")
+# Nomes de arquivo que as lojas dão à caixa genérica e ao "sem imagem".
+FOTO_GENERICA = re.compile(r"tarja|mockup|placeholder|sem[-_ ]?(?:imagem|foto)|no[-_ ]?image"
+                           r"|medicamento[-_ ]?(?:rx[-_ ]?)?generico|/generic/")
 PALAVRAS_GENERICAS = {"laboratorio", "laboratorios", "industria", "comercio", "farmaceutica",
                       "produtos", "grupo", "cia", "ltda", "the"}
 ORDEM = {"alta": 0, "media": 1, "baixa": 2}
@@ -142,6 +145,9 @@ def avaliar(produto: Produto, candidato: Candidato,
     if len(lados) == 2 and max(lados) / min(lados) > PROPORCAO_MAXIMA:
         confianca = "baixa"
         motivos.append("formato_banner")
+    if FOTO_GENERICA.search(simplificar(unquote(candidato.url_imagem))):
+        confianca = "baixa"
+        motivos.append("foto_generica")
     return Avaliacao(candidato, confianca, pontos, motivos)
 
 

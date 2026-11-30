@@ -35,6 +35,9 @@ nome = "PRODUTO"                 # daqui para baixo, tudo opcional
 detalhe = ["APRESENTACAO"]       # tamanho, dosagem, sabor
 marca = "FABRICANTE"
 extras = ["SUBSTANCIA"]          # nomes alternativos
+
+[filtro]                         # opcional: usa só as linhas com estes valores
+CATEGORIA = ["Higiene"]
 ```
 
 ```
@@ -67,6 +70,8 @@ Em `saida/<nome_base>/`:
 Foto com dosagem, peso, volume ou quantidade diferente da do produto é descartada.
 Imagem muito alongada (um lado mais de 1,6 vez o outro) vai para `baixa`: no teste real,
 eram capas de bula e de artigo com foto genérica de remédio.
+Também vão para `baixa` a foto cujo endereço indica caixa genérica (`tarja`, `mockup`,
+`sem-imagem`...) e a mesma foto usada em produtos de nomes diferentes.
 
 ## Revisar e medir
 
@@ -79,24 +84,43 @@ python -m ean_fotos medir --config caminho/config.toml
 
 ## Exemplos
 
-- [Medicamentos (lista CMED/Anvisa)](exemplos/medicamentos/README.md)
-- [Supermercado (Open Food Facts)](exemplos/supermercado/README.md)
+- [Remédios sem receita (lista CMED/Anvisa)](exemplos/sem-receita/README.md): principal
+- [Todos os medicamentos](exemplos/medicamentos/README.md): mostra o limite do método
+- [Supermercado (Open Food Facts)](exemplos/supermercado/README.md): ainda não testado,
+  a fonte respondeu com erro 503
 
-## Primeiro teste real (30/11/2026, medicamentos)
+## Testes reais (30/11/2026)
 
-60 produtos sorteados da lista da CMED, 93 buscas. O programa deu foto `alta` ou `media`
-a 44 deles (73%). Na conferência visual dessas 44, feita pelo assistente que escreveu o
-código (a revisão do dono ainda não foi feita):
+60 produtos sorteados em cada recorte da lista da CMED. A conferência foi visual, em
+miniaturas, feita pelo assistente que escreveu o código; a revisão do dono ainda não foi
+feita.
 
-| O que a foto mostra | Fotos |
-|---|---|
-| Embalagem do próprio produto | 3 |
-| Caixa genérica ou "sem imagem" da loja | 38 |
-| Outro produto, ou outra apresentação | 3 |
+| O que a foto aceita (`alta` ou `media`) mostra | Sem receita | Todos |
+|---|---|---|
+| Embalagem do produto | 31 | 3 |
+| Embalagem certa, unidade ou quantidade em dúvida | 3 | 0 |
+| Mesmo produto, outra dose, tamanho ou sabor | 8 | |
+| Outro produto | 11 | |
+| Outro produto ou outra apresentação (somados) | | 6 |
+| Caixa genérica ou ilustração | 1 | 24 |
+| **Fotos aceitas** | **54 (90%)** | **33 (55%)** |
+| Buscas gastas | 67 | 99 |
 
-A meta de 95% de acerto na confiança alta **não foi atingida** (cerca de 2 em 34). O EAN
-costuma estar certo na página, mas a loja não mostra a embalagem: várias imagens citam a
-restrição da RDC 96/2008 da Anvisa. A nota por texto não percebe isso.
+A meta de 95% de acerto na confiança alta **não foi atingida**: 29 em 52 no recorte sem
+receita (56%).
+
+O acerto depende de onde o EAN foi achado (sem receita, confiança alta):
+
+| EAN achado | Fotos | Embalagem do produto |
+|---|---|---|
+| No endereço da imagem | 20 | 17 |
+| Só no texto da página | 32 | 12 |
+
+A página certa também traz fotos de produtos relacionados, e a nota por texto não as
+distingue.
+
+Nos remédios com receita as lojas mostram caixa genérica (várias citam a restrição da
+RDC 96/2008 da Anvisa). O filtro por endereço pega só parte delas.
 
 ## Limites
 
