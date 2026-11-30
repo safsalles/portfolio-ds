@@ -36,7 +36,7 @@ def test_enderecos_de_busca_comuns_nao_confirmam(url):
 def test_ean_so_na_pagina_exige_nome():
     pagina = f'{{"relacionados":[{{"ean":"{EAN}"}}]}}'
     assert avaliar(P, c("Pudim qualquer"), pagina).confianca is None
-    assert avaliar(P, c("Leite Condensado Moça"), pagina).confianca == "alta"
+    assert avaliar(P, c("Leite Condensado Moça"), pagina).confianca == "media"
     assert avaliar(Produto(EAN), c("Pudim qualquer"), pagina).confianca == "baixa"
 
 

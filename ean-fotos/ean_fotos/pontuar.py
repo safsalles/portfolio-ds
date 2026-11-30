@@ -129,12 +129,15 @@ def avaliar(produto: Produto, candidato: Candidato,
                                   ("marca", marca)) if vale]
     pontos = 2 * marca + 2 * (medidas == "bate") + bool(nome)
 
-    if ean_em and not outro:
+    # A página do produto também traz fotos de outros: só vale alta o EAN junto da foto.
+    junto_da_foto = {"titulo", "url_imagem"} & set(ean_em)
+    if junto_da_foto and not outro:
         confianca = "alta"
     elif nome:
-        confirmado = medidas == "bate" or (medidas == "sem_medida" and marca)
+        confirmado = (ean_em or medidas == "bate"
+                      or (medidas == "sem_medida" and marca))
         confianca = "media" if confirmado else "baixa"
-    elif not tem_nome:
+    elif ean_em or not tem_nome:
         confianca = "baixa"
     else:
         return eliminado("nome_nao_bate")

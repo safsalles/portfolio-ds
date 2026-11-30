@@ -77,9 +77,9 @@ Cada etapa lê e grava arquivos, para poder repetir uma sem refazer as outras.
    - marca no título ou na página;
    - tamanho mínimo de 300 px no menor lado.
 4. **Classificar:**
-   - **alta:** EAN confirmado, sem divergência;
-   - **média:** nome e medidas batem (sem medida para comparar, nome e marca);
-   - **baixa:** só o nome bate, vai para revisão;
+   - **alta:** EAN no título ou no endereço da imagem, sem divergência (revisto em 30/11/2026: EAN só na página não garante que a foto seja do produto);
+   - **média:** nome bate e há EAN na página, ou nome e medidas batem (sem medida para comparar, nome e marca);
+   - **baixa:** só o nome ou só o EAN da página, vai para revisão; também caixa genérica e foto repetida entre produtos;
    - **sem foto:** nada passou.
 5. **Baixar:** salvar a melhor imagem como `imagens/<EAN>.<ext>`, conferindo se é mesmo uma imagem. Se falhar, tentar o próximo candidato.
 6. **Relatar:** gerar `resultado.csv` (EAN, nome, detalhe, confiança, motivos, URL da imagem, página de origem, arquivo, data) e uma página HTML local com as fotos lado a lado dos dados, para revisão.

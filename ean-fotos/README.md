@@ -62,9 +62,9 @@ Em `saida/<nome_base>/`:
 
 | Confiança | Significa |
 |---|---|
-| `alta` | o EAN aparece no título, no endereço ou na página, sem medida divergente |
-| `media` | nome e medidas batem (sem medida para comparar, nome e marca) |
-| `baixa` | só o nome bate, ou não há nome para comparar: precisa de revisão |
+| `alta` | o EAN aparece no título ou no endereço da imagem, sem medida divergente |
+| `media` | nome bate e há o EAN na página (texto ou endereço), ou as medidas batem (sem medida para comparar, a marca) |
+| `baixa` | só o nome ou só o EAN da página, ou não há nome para comparar: precisa de revisão |
 | `sem_foto` | nada passou, ou a busca ainda está pendente |
 
 Foto com dosagem, peso, volume ou quantidade diferente da do produto é descartada.
@@ -95,29 +95,31 @@ python -m ean_fotos medir --config caminho/config.toml
 miniaturas, feita pelo assistente que escreveu o código; a revisão do dono ainda não foi
 feita.
 
-| O que a foto aceita (`alta` ou `media`) mostra | Sem receita | Todos |
+Remédios sem receita (67 buscas, 54 fotos aceitas, 90%):
+
+| O que a foto mostra | `alta` | `media` |
 |---|---|---|
-| Embalagem do produto | 31 | 3 |
-| Embalagem certa, unidade ou quantidade em dúvida | 3 | 0 |
-| Mesmo produto, outra dose, tamanho ou sabor | 8 | |
-| Outro produto | 11 | |
-| Outro produto ou outra apresentação (somados) | | 6 |
-| Caixa genérica ou ilustração | 1 | 24 |
-| **Fotos aceitas** | **54 (90%)** | **33 (55%)** |
-| Buscas gastas | 67 | 99 |
+| Embalagem do produto | 29 | 6 |
+| Dúvida (unidade, peça de propaganda, rótulo ilegível) | 4 | 2 |
+| Mesmo produto, outra dose, tamanho ou sabor | 2 | 4 |
+| Outro produto | 0 | 6 |
+| Caixa genérica | 1 | 0 |
+| **Total** | **36** | **18** |
 
-A meta de 95% de acerto na confiança alta **não foi atingida**: 29 em 52 no recorte sem
-receita (56%).
+Todos os medicamentos (99 buscas, 33 fotos aceitas, 55%):
 
-O acerto depende de onde o EAN foi achado (sem receita, confiança alta):
-
-| EAN achado | Fotos | Embalagem do produto |
+| O que a foto mostra | `alta` | `media` |
 |---|---|---|
-| No endereço da imagem | 20 | 17 |
-| Só no texto da página | 32 | 12 |
+| Embalagem do produto | 4 | 2 |
+| Outro produto ou outra apresentação | 0 | 5 |
+| Caixa genérica ou ilustração | 8 | 14 |
+| **Total** | **12** | **21** |
 
-A página certa também traz fotos de produtos relacionados, e a nota por texto não as
-distingue.
+A meta de 95% de acerto na confiança alta **não foi atingida**: 81% no recorte sem
+receita (29 em 36; 92% se as dúvidas contarem como certas).
+
+Antes de a regra exigir o EAN junto da foto, o recorte sem receita tinha 52 fotos `alta`
+com 29 certas (56%): a página certa também traz fotos de produtos relacionados.
 
 Nos remédios com receita as lojas mostram caixa genérica (várias citam a restrição da
 RDC 96/2008 da Anvisa). O filtro por endereço pega só parte delas.
