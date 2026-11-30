@@ -38,6 +38,16 @@ def test_acerto_mostra_percentual_e_contagem():
     assert "10% (2 de 21)" in textos
 
 
+def test_versao_em_ingles_traduz_textos_e_nomes_das_bases():
+    dados = figuras.ler(RAIZ / "resultados" / "testes.csv")
+    acerto = _textos(figuras.FIGURAS["acerto.en.svg"](dados))
+    destino = _textos(figuras.FIGURAS["destino.en.svg"](dados))
+    assert "86% (36 of 42)" in acerto and "High confidence" in acerto
+    assert "Right photo" in destino and "No accepted photo" in destino
+    for portugues in ("Foto certa", "Supermercado", "Cosméticos", "Confiança alta"):
+        assert portugues not in acerto + destino
+
+
 def test_figuras_publicadas_estao_em_dia():
     dados = figuras.ler(RAIZ / "resultados" / "testes.csv")
     for nome, gerar in figuras.FIGURAS.items():
