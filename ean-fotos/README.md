@@ -4,6 +4,20 @@ Recebe uma base de produtos com códigos de barras, procura a foto de cada um na
 (busca de imagens da [Serper](https://serper.dev)) e grava o vínculo EAN → imagem, com a
 página de origem e o grau de confiança.
 
+## Para que serve
+
+Supermercados, e-commerces e aplicativos próprios de CRM conhecem seus produtos por
+códigos internos e pelo EAN, mas muitas vezes não têm a foto de cada um para mostrar na
+loja, no app ou na oferta personalizada. A saída costuma ser montar uma base própria que
+ligue o código à imagem, e fazer isso à mão não acompanha o tamanho do catálogo.
+
+Este projeto automatiza o primeiro passo: procura a foto, diz o quanto confia nela e
+separa o que precisa de revisão humana. Para usar com códigos internos, a base precisa ter
+também o EAN; o resultado sai por EAN e se cruza com o cadastro por essa coluna.
+
+Antes de publicar as fotos em um app ou loja, é preciso ter o direito de usá-las: elas são
+de terceiros.
+
 ## Instalação (Windows, Python 3.12)
 
 ```
