@@ -98,13 +98,38 @@ python -m ean_fotos medir --config caminho/config.toml
 
 ## Exemplos
 
-- [Remédios sem receita (lista CMED/Anvisa)](exemplos/sem-receita/README.md): principal
-- [Todos os medicamentos](exemplos/medicamentos/README.md): mostra o limite do método
+- [Supermercado (Open Food Facts)](exemplos/supermercado/README.md): principal
 - [Cosméticos e higiene (Open Beauty Facts)](exemplos/cosmeticos/README.md)
-- [Supermercado (Open Food Facts)](exemplos/supermercado/README.md): ainda não testado,
-  a consulta respondeu com erro 503
+- [Remédios sem receita (lista CMED/Anvisa)](exemplos/sem-receita/README.md)
+- [Todos os medicamentos](exemplos/medicamentos/README.md): mostra o limite do método
 
 ## Testes reais (30/11/2026)
+
+### Supermercado (60 produtos)
+
+Open Food Facts, recorte de 19.582 produtos com código brasileiro (789 ou 790), nome e
+marca. 72 buscas, 51 fotos aceitas (85%). Conferência visual, em miniaturas, feita pelo
+assistente que escreveu o código; a revisão do dono ainda não foi feita.
+
+| O que a foto mostra | `alta` | `media` |
+|---|---|---|
+| Embalagem do produto | 36 | 8 |
+| Dúvida (variante não informada ou só o verso) | 3 | 1 |
+| Mesmo produto, outro tamanho | 1 | 0 |
+| Outro produto | 2 | 0 |
+| **Total** | **42** | **9** |
+
+Na confiança alta, 86% certas (36 em 42), ou 93% se as dúvidas contarem como certas.
+
+Das 51 fotos, 30 (todas `alta`, 27 certas) vieram do catálogo Cosmos (Bluesoft), que já
+liga código de barras a foto, e 4 (todas `media`) do próprio site do Open Food Facts. O
+resultado depende bastante dessas duas fontes; o desempenho sem elas não foi medido. Nas
+`alta` de outras origens, 9 de 12 estavam certas.
+
+O recorte escolhe produtos bem cadastrados, então os números não se comparam diretamente
+com os das outras bases.
+
+### Remédios
 
 60 produtos sorteados em cada recorte da lista da CMED. A conferência foi visual, em
 miniaturas, feita pelo assistente que escreveu o código; a revisão do dono ainda não foi
@@ -130,7 +155,8 @@ Todos os medicamentos (99 buscas, 33 fotos aceitas, 55%):
 | Caixa genérica ou ilustração | 8 | 14 |
 | **Total** | **12** | **21** |
 
-A meta de 95% de acerto na confiança alta **não foi atingida**: 78% no recorte sem
+A meta de 95% de acerto na confiança alta **não foi atingida** em nenhuma base. Nos
+remédios, 78% no recorte sem
 receita (28 em 36; 92% se as dúvidas contarem como certas). Na tabela dos medicamentos
 o fabricante não foi conferido.
 
