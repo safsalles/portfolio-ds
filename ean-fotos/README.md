@@ -123,11 +123,34 @@ Na confiança alta, 86% certas (36 em 42), ou 93% se as dúvidas contarem como c
 
 Das 51 fotos, 30 (todas `alta`, 27 certas) vieram do catálogo Cosmos (Bluesoft), que já
 liga código de barras a foto, e 4 (todas `media`) do próprio site do Open Food Facts. O
-resultado depende bastante dessas duas fontes; o desempenho sem elas não foi medido. Nas
-`alta` de outras origens, 9 de 12 estavam certas.
+resultado se apoia nessas duas fontes.
 
 O recorte escolhe produtos bem cadastrados, então os números não se comparam diretamente
 com os das outras bases.
+
+#### Sem o Cosmos
+
+A mesma amostra, descartando todo resultado do Cosmos antes de pontuar (13 buscas a mais):
+
+| | Com o Cosmos | Sem o Cosmos |
+|---|---|---|
+| Produtos com foto | 51 (85%) | 44 (73%) |
+| Fotos certas nos 60 produtos | 44 | 34 |
+| `alta` certas | 36 em 42 (86%) | 20 em 25 (80%) |
+| `alta` certas, contando dúvidas | 93% | 92% |
+| `media` certas | 8 em 9 | 14 em 19 |
+
+| O que a foto mostra, sem o Cosmos | `alta` | `media` |
+|---|---|---|
+| Embalagem do produto | 20 | 14 |
+| Dúvida | 3 | 3 |
+| Mesmo produto, outro tamanho ou variante | 2 | 1 |
+| Outro produto | 0 | 1 |
+| **Total** | **25** | **19** |
+
+O método se sustenta sem o Cosmos, com menos cobertura e mais fotos na confiança `media`.
+Ainda restam 7 fotos aceitas do próprio Open Food Facts, que não foram bloqueadas nesta
+medição. O filtro foi um experimento avulso; o programa não tem opção para bloquear sites.
 
 ### Remédios
 
