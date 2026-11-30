@@ -35,6 +35,7 @@ class Config:
     amostra: int
     semente: int
     limite_buscas: int
+    filtro: dict[str, list[str]]
 
 
 def carregar_config(caminho: Path) -> Config:
@@ -62,6 +63,7 @@ def carregar_config(caminho: Path) -> Config:
         amostra=dados.get("amostra", 100),
         semente=dados.get("semente", 42),
         limite_buscas=dados.get("limite_buscas", 250),
+        filtro={c: lista(v) for c, v in dados.get("filtro", {}).items()},
     )
 
 
@@ -98,16 +100,19 @@ def ler_base(cfg: Config) -> tuple[list[Produto], list[dict]]:
         raise ValueError(f"{cfg.arquivo.name}: não há linha de cabeçalho")
 
     pedidas = [*cfg.colunas_ean, cfg.coluna_nome, *cfg.colunas_detalhe,
-               cfg.coluna_marca, *cfg.colunas_extras]
+               cfg.coluna_marca, *cfg.colunas_extras, *cfg.filtro]
     for coluna in filter(None, pedidas):
         if coluna not in cabecalho:
             raise ValueError(f"Coluna {coluna!r} não existe. Disponíveis: {cabecalho}")
 
+    aceitos = {c: {_texto(v).casefold() for v in vs} for c, vs in cfg.filtro.items()}
     produtos: dict[str, Produto] = {}
     rejeitados: list[dict] = []
     for numero, linha in linhas:
         registro = dict(zip(cabecalho, linha))
         if all(not _texto(v) for v in registro.values()):
+            continue
+        if any(_texto(registro.get(c)).casefold() not in v for c, v in aceitos.items()):
             continue
         eans, problemas = [], []
         for coluna in cfg.colunas_ean:

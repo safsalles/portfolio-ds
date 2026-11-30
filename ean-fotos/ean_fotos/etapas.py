@@ -93,12 +93,28 @@ def buscar(cfg: Config, saida: Path, serper, paginas) -> str | None:
     return parada
 
 
+def _rebaixar_repetidas(percorridos: list) -> None:
+    """A mesma foto servindo a produtos de nomes diferentes é caixa genérica."""
+    donos: dict[str, set[str]] = {}
+    for produto, avaliacoes, _ in percorridos:
+        for a in avaliacoes:
+            if a.confianca:
+                donos.setdefault(a.candidato.url_imagem, set()).add(
+                    produto.nome.casefold() or produto.ean)
+    for _, avaliacoes, _ in percorridos:
+        for a in avaliacoes:
+            if a.confianca and len(donos[a.candidato.url_imagem]) > 1:
+                a.confianca = "baixa"
+                a.motivos.append("foto_repetida")
+
+
 def pontuar(cfg: Config, saida: Path, serper, paginas) -> None:
     """Pontua só com o que já está em cache; não gasta cota."""
     pasta = saida / "avaliacoes"
     pasta.mkdir(parents=True, exist_ok=True)
-    for produto in _amostra(saida):
-        avaliacoes, concluida = _percorrer(produto, serper.em_cache, paginas)
+    percorridos = [(p, *_percorrer(p, serper.em_cache, paginas)) for p in _amostra(saida)]
+    _rebaixar_repetidas(percorridos)
+    for produto, avaliacoes, concluida in percorridos:
         unicas: dict[str, Avaliacao] = {}
         for a in ordenar(avaliacoes):
             unicas.setdefault(a.candidato.url_imagem, a)

@@ -11,5 +11,9 @@ Lista de preços de medicamentos da CMED/Anvisa, publicada em
 python -m ean_fotos rodar --config exemplos/medicamentos/config.toml
 ```
 
+Este exemplo mostra o limite do método: remédios com receita quase sempre aparecem nas
+lojas como caixa genérica (veja o [README principal](../../README.md)). Para um bom
+resultado, use o [exemplo sem receita](../sem-receita/README.md).
+
 Atenção: em genéricos o nome do produto é o da substância, então uma foto de confiança
 média pode ser de outro laboratório. Confira na revisão.
