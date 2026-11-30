@@ -1,0 +1,153 @@
+# EAN → foto
+
+Recebe uma base de produtos com códigos de barras, procura a foto de cada um na internet
+(busca de imagens da [Serper](https://serper.dev)) e grava o vínculo EAN → imagem, com a
+página de origem e o grau de confiança.
+
+## Instalação (Windows, Python 3.12)
+
+```
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+Crie uma conta na Serper, copie `.env.example` para `.env` e preencha `SERPER_API_KEY`.
+
+## Usar com a sua base
+
+Aceita CSV ou XLSX. Crie um `config.toml`:
+
+```toml
+nome_base = "minha_base"         # nome da pasta em saida/
+arquivo = "produtos.xlsx"        # caminho relativo a este config
+aba = "Plan1"                    # opcional (XLSX)
+linhas_pular = 0                 # linhas antes do cabeçalho
+separador = ";"                  # CSV
+codificacao = "utf-8-sig"        # CSV; use "cp1252" se os acentos vierem errados
+amostra = 100                    # 0 = todos
+semente = 42
+limite_buscas = 250              # máximo de buscas por execução
+
+[colunas]
+ean = ["EAN"]                    # obrigatório; pode listar várias colunas
+nome = "PRODUTO"                 # daqui para baixo, tudo opcional
+detalhe = ["APRESENTACAO"]       # tamanho, dosagem, sabor
+marca = "FABRICANTE"
+extras = ["SUBSTANCIA"]          # nomes alternativos
+
+[filtro]                         # opcional: usa só as linhas com estes valores
+CATEGORIA = ["Higiene"]
+```
+
+```
+python -m ean_fotos rodar --config caminho/config.toml
+```
+
+Também dá para rodar uma etapa por vez: `preparar`, `buscar`, `pontuar`, `baixar`,
+`relatar`. As respostas ficam em cache, então repetir não gasta cota. Se o limite ou a
+cota acabar, rode de novo depois: continua de onde parou.
+
+## Resultado
+
+Em `saida/<nome_base>/`:
+
+| Arquivo | Conteúdo |
+|---|---|
+| `resultado.csv` | EAN, confiança, motivos, endereço da foto, página e arquivo |
+| `revisao.html` | fotos lado a lado com os dados, para conferir |
+| `imagens/<EAN>.jpg` | a foto escolhida |
+| `rejeitados.csv` | códigos inválidos, com o motivo |
+| `erros.csv` | buscas que falharam nesta execução |
+
+| Confiança | Significa |
+|---|---|
+| `alta` | o EAN aparece no título ou no endereço da imagem, sem medida divergente |
+| `media` | nome bate e há o EAN na página (texto ou endereço), ou as medidas batem (sem medida para comparar, a marca) |
+| `baixa` | só o nome ou só o EAN da página, ou não há nome para comparar: precisa de revisão |
+| `sem_foto` | nada passou, ou a busca ainda está pendente |
+
+Foto com dosagem, peso, volume ou quantidade diferente da do produto é descartada.
+Imagem muito alongada (um lado mais de 1,6 vez o outro) vai para `baixa`: no teste real,
+eram capas de bula e de artigo com foto genérica de remédio.
+Também vão para `baixa` a foto cujo endereço indica caixa genérica (`tarja`, `mockup`,
+`sem-imagem`...) e a mesma foto usada em produtos de nomes diferentes.
+
+## Revisar e medir
+
+Abra `revisao.html`, preencha a coluna `revisao` do `resultado.csv` com `certa`,
+`errada` ou `duvida` e rode:
+
+```
+python -m ean_fotos medir --config caminho/config.toml
+```
+
+## Exemplos
+
+- [Remédios sem receita (lista CMED/Anvisa)](exemplos/sem-receita/README.md): principal
+- [Todos os medicamentos](exemplos/medicamentos/README.md): mostra o limite do método
+- [Supermercado (Open Food Facts)](exemplos/supermercado/README.md): ainda não testado,
+  a fonte respondeu com erro 503
+
+## Testes reais (30/11/2026)
+
+60 produtos sorteados em cada recorte da lista da CMED. A conferência foi visual, em
+miniaturas, feita pelo assistente que escreveu o código; a revisão do dono ainda não foi
+feita.
+
+Remédios sem receita (67 buscas, 54 fotos aceitas, 90%):
+
+| O que a foto mostra | `alta` | `media` |
+|---|---|---|
+| Embalagem do produto | 28 | 5 |
+| Dúvida (unidade, propaganda, rótulo ou fabricante incerto) | 5 | 1 |
+| Mesmo produto, outra dose, tamanho ou sabor | 2 | 2 |
+| Outro produto ou outro fabricante | 0 | 10 |
+| Caixa genérica | 1 | 0 |
+| **Total** | **36** | **18** |
+
+Todos os medicamentos (99 buscas, 33 fotos aceitas, 55%):
+
+| O que a foto mostra | `alta` | `media` |
+|---|---|---|
+| Embalagem do produto | 4 | 2 |
+| Outro produto ou outra apresentação | 0 | 5 |
+| Caixa genérica ou ilustração | 8 | 14 |
+| **Total** | **12** | **21** |
+
+A meta de 95% de acerto na confiança alta **não foi atingida**: 78% no recorte sem
+receita (28 em 36; 92% se as dúvidas contarem como certas). Na tabela dos medicamentos
+o fabricante não foi conferido.
+
+Antes de a regra exigir o EAN junto da foto, o recorte sem receita tinha 52 fotos `alta`
+com cerca de 29 certas (56%): a página certa também traz fotos de produtos relacionados.
+
+### Só a primeira imagem
+
+Pegar a 1ª imagem da busca pelo EAN, sem filtro, deu a embalagem certa em 34 de 52 fotos
+(65%) no recorte sem receita; com o nome no título, em 31 de 42 (74%). Em 5 EANs
+conferidos no Google Imagens, a primeira imagem era a mesma devolvida pela Serper.
+
+O programa usa esse sinal só para preferir a foto entre as de confiança `media` e elevar
+de `baixa` para `media`. No recorte testado isso quase não mudou o resultado (1 foto
+trocada, as duas certas). Dar `alta` a ela traria 4 certas a mais e 3 de outro produto.
+
+Conferir o fabricante pelo título não resolve: há loja com o título do fabricante certo e
+a foto de outro.
+
+Nos remédios com receita as lojas mostram caixa genérica (várias citam a restrição da
+RDC 96/2008 da Anvisa). O filtro por endereço pega só parte delas.
+
+## Limites
+
+- A cota da Serper é finita; confira o saldo no painel.
+- As fotos são de terceiros. Servem para estudo local; não as publique sem ter o direito.
+- A nota se baseia em texto: ninguém olha o conteúdo da imagem, só a revisão manual.
+
+## Testes
+
+```
+python -m pytest
+```
+
+Nenhum teste acessa a internet nem gasta cota.
