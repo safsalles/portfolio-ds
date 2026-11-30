@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="346" viewBox="0 0 860 346" role="img" font-family="Segoe UI, Arial, sans-serif">
+<title>Quanto dá para confiar em cada nível</title>
+<rect width="860" height="346" rx="6" fill="#fcfcfb"/>
+<text x="20" y="28" font-size="17" fill="#0b0b0b" font-weight="600">Quanto dá para confiar em cada nível</text>
+<text x="20" y="48" font-size="12" fill="#52514e">Fotos certas entre as aceitas; dúvidas não contam como certas</text>
+<rect class="legenda" x="20" y="62" width="12" height="12" rx="2" fill="#1c5cab"/>
+<text x="38" y="72" font-size="12" fill="#0b0b0b">Confiança alta</text>
+<rect class="legenda" x="158" y="62" width="12" height="12" rx="2" fill="#86b6ef"/>
+<text x="176" y="72" font-size="12" fill="#0b0b0b">Confiança média</text>
+<text x="20" y="114" font-size="13" fill="#0b0b0b">Supermercado</text>
+<rect class="barra" x="200" y="92" width="394.286" height="16" rx="2" fill="#1c5cab"/>
+<text x="602.286" y="105" font-size="12" fill="#0b0b0b">86% (36 de 42)</text>
+<rect class="barra" x="200" y="110" width="408.889" height="16" rx="2" fill="#86b6ef"/>
+<text x="616.889" y="123" font-size="12" fill="#0b0b0b">89% (8 de 9)</text>
+<text x="20" y="164" font-size="13" fill="#0b0b0b">Supermercado sem Cosmos</text>
+<rect class="barra" x="200" y="142" width="368" height="16" rx="2" fill="#1c5cab"/>
+<text x="576" y="155" font-size="12" fill="#0b0b0b">80% (20 de 25)</text>
+<rect class="barra" x="200" y="160" width="338.947" height="16" rx="2" fill="#86b6ef"/>
+<text x="546.947" y="173" font-size="12" fill="#0b0b0b">74% (14 de 19)</text>
+<text x="20" y="214" font-size="13" fill="#0b0b0b">Cosméticos</text>
+<rect class="barra" x="200" y="192" width="319.444" height="16" rx="2" fill="#1c5cab"/>
+<text x="527.444" y="205" font-size="12" fill="#0b0b0b">69% (25 de 36)</text>
+<rect class="barra" x="200" y="210" width="328.571" height="16" rx="2" fill="#86b6ef"/>
+<text x="536.571" y="223" font-size="12" fill="#0b0b0b">71% (5 de 7)</text>
+<text x="20" y="264" font-size="13" fill="#0b0b0b">Remédios sem receita</text>
+<rect class="barra" x="200" y="242" width="357.778" height="16" rx="2" fill="#1c5cab"/>
+<text x="565.778" y="255" font-size="12" fill="#0b0b0b">78% (28 de 36)</text>
+<rect class="barra" x="200" y="260" width="127.778" height="16" rx="2" fill="#86b6ef"/>
+<text x="335.778" y="273" font-size="12" fill="#0b0b0b">28% (5 de 18)</text>
+<text x="20" y="314" font-size="13" fill="#0b0b0b">Todos os medicamentos</text>
+<rect class="barra" x="200" y="292" width="153.333" height="16" rx="2" fill="#1c5cab"/>
+<text x="361.333" y="305" font-size="12" fill="#0b0b0b">33% (4 de 12)</text>
+<rect class="barra" x="200" y="310" width="43.8095" height="16" rx="2" fill="#86b6ef"/>
+<text x="251.81" y="323" font-size="12" fill="#0b0b0b">10% (2 de 21)</text>
+</svg>
