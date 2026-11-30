@@ -65,6 +65,8 @@ Em `saida/<nome_base>/`:
 | `sem_foto` | nada passou, ou a busca ainda está pendente |
 
 Foto com dosagem, peso, volume ou quantidade diferente da do produto é descartada.
+Imagem muito alongada (um lado mais de 1,6 vez o outro) vai para `baixa`: no teste real,
+eram capas de bula e de artigo com foto genérica de remédio.
 
 ## Revisar e medir
 
