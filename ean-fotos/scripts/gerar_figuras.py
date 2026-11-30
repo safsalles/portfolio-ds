@@ -4,6 +4,7 @@ Os números são a conferência visual publicada no README. Rodar de dentro de e
 python scripts/gerar_figuras.py
 """
 import csv
+from functools import partial
 from pathlib import Path
 from xml.sax.saxutils import escape
 
@@ -18,6 +19,32 @@ DESTINOS = [("Foto certa", "#0a7d0a", "#ffffff"),
             ("Foto errada", "#c23030", "#ffffff"),
             ("Sem foto aceita", "#e1e0d9", "#0b0b0b")]
 NIVEIS = [("alta", "Confiança alta", "#1c5cab"), ("media", "Confiança média", "#86b6ef")]
+INGLES = {
+    "Supermercado": "Supermarket",
+    "Supermercado sem Cosmos": "Supermarket without Cosmos",
+    "Cosméticos": "Cosmetics",
+    "Remédios sem receita": "Over-the-counter drugs",
+    "Todos os medicamentos": "All medicines",
+    "Foto certa": "Right photo",
+    "Dúvida": "Unsure",
+    "Foto errada": "Wrong photo",
+    "Sem foto aceita": "No accepted photo",
+    "Confiança alta": "High confidence",
+    "Confiança média": "Medium confidence",
+    "O que aconteceu com cada produto": "What happened to each product",
+    "{n} produtos sorteados por teste; fotos aceitas são as de confiança alta ou média":
+        "{n} products sampled per test; accepted photos are high or medium confidence",
+    "Quanto dá para confiar em cada nível": "How far to trust each level",
+    "Fotos certas entre as aceitas; dúvidas não contam como certas":
+        "Right photos among accepted ones; unsure ones do not count as right",
+    "{parte:.0%} ({certas} de {total})": "{parte:.0%} ({certas} of {total})",
+    "sem fotos": "no photos",
+}
+
+
+def _t(texto: str, idioma: str) -> str:
+    # nome de base fora da tabela aparece como veio do arquivo
+    return INGLES.get(texto, texto) if idioma == "en" else texto
 
 
 def ler(caminho: Path) -> dict:
@@ -61,10 +88,10 @@ def _svg(altura, titulo, subtitulo, legenda, corpo):
     return "\n".join([*partes, *corpo, "</svg>", ""])
 
 
-def svg_destino(dados: dict) -> str:
+def svg_destino(dados: dict, idioma: str = "pt") -> str:
     corpo, y = [], 92
     for nome, base in dados.items():
-        corpo.append(_texto(20, y + 17, nome))
+        corpo.append(_texto(20, y + 17, _t(nome, idioma)))
         x = ROTULO
         for valor, (_, cor, cor_numero) in zip(destino(base), DESTINOS):
             if not valor:
@@ -77,31 +104,34 @@ def svg_destino(dados: dict) -> str:
                                     ' text-anchor="middle"'))
             x += largura
         y += 34
-    return _svg(y + 8, "O que aconteceu com cada produto",
-                f"{AMOSTRA} produtos sorteados por teste; fotos aceitas são as de confiança "
-                "alta ou média",
-                [(nome, cor) for nome, cor, _ in DESTINOS], corpo)
+    subtitulo = _t("{n} produtos sorteados por teste; fotos aceitas são as de confiança "
+                   "alta ou média", idioma).format(n=AMOSTRA)
+    return _svg(y + 8, _t("O que aconteceu com cada produto", idioma), subtitulo,
+                [(_t(nome, idioma), cor) for nome, cor, _ in DESTINOS], corpo)
 
 
-def svg_acerto(dados: dict) -> str:
+def svg_acerto(dados: dict, idioma: str = "pt") -> str:
     corpo, y = [], 92
     maximo = BARRA - 140  # sobra espaço para o número depois da barra
     for nome, base in dados.items():
-        corpo.append(_texto(20, y + 22, nome))
+        corpo.append(_texto(20, y + 22, _t(nome, idioma)))
         for chave, _, cor in NIVEIS:
             certas, total = base[chave][0], sum(base[chave])
             parte = certas / total if total else 0
             corpo.append(_retangulo(ROTULO, y, max(maximo * parte, 1), 16, cor, "barra"))
-            rotulo = (f"{parte:.0%} ({certas} de {total})" if total else "sem fotos")
+            rotulo = (_t("{parte:.0%} ({certas} de {total})", idioma).format(
+                parte=parte, certas=certas, total=total) if total else _t("sem fotos", idioma))
             corpo.append(_texto(ROTULO + maximo * parte + 8, y + 13, rotulo, 12))
             y += 18
         y += 14
-    return _svg(y + 4, "Quanto dá para confiar em cada nível",
-                "Fotos certas entre as aceitas; dúvidas não contam como certas",
-                [(nome, cor) for _, nome, cor in NIVEIS], corpo)
+    return _svg(y + 4, _t("Quanto dá para confiar em cada nível", idioma),
+                _t("Fotos certas entre as aceitas; dúvidas não contam como certas", idioma),
+                [(_t(nome, idioma), cor) for _, nome, cor in NIVEIS], corpo)
 
 
-FIGURAS = {"destino.svg": svg_destino, "acerto.svg": svg_acerto}
+FIGURAS = {"destino.svg": svg_destino, "acerto.svg": svg_acerto,
+           "destino.en.svg": partial(svg_destino, idioma="en"),
+           "acerto.en.svg": partial(svg_acerto, idioma="en")}
 
 
 def main() -> None:

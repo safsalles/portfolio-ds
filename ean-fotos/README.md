@@ -1,5 +1,7 @@
 # EAN → foto
 
+*Leia em: [English](README.en.md)*
+
 Recebe uma base de produtos com códigos de barras, procura a foto de cada um na internet
 (busca de imagens da [Serper](https://serper.dev)) e grava o vínculo EAN → imagem, com a
 página de origem e o grau de confiança.
