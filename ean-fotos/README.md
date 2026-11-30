@@ -86,8 +86,9 @@ python -m ean_fotos medir --config caminho/config.toml
 
 - [Remédios sem receita (lista CMED/Anvisa)](exemplos/sem-receita/README.md): principal
 - [Todos os medicamentos](exemplos/medicamentos/README.md): mostra o limite do método
+- [Cosméticos e higiene (Open Beauty Facts)](exemplos/cosmeticos/README.md)
 - [Supermercado (Open Food Facts)](exemplos/supermercado/README.md): ainda não testado,
-  a fonte respondeu com erro 503
+  a consulta respondeu com erro 503
 
 ## Testes reais (30/11/2026)
 
@@ -137,6 +138,27 @@ a foto de outro.
 
 Nos remédios com receita as lojas mostram caixa genérica (várias citam a restrição da
 RDC 96/2008 da Anvisa). O filtro por endereço pega só parte delas.
+
+### Cosméticos (60 produtos)
+
+Open Beauty Facts, 82 buscas, 43 fotos aceitas (72%). Mesma conferência visual.
+
+| O que a foto mostra | `alta` | `media` |
+|---|---|---|
+| Embalagem do produto | 25 | 5 |
+| Dúvida (nome vago, propaganda ou tamanho incerto) | 7 | 2 |
+| Mesmo produto, outro tamanho | 3 | 0 |
+| Outro produto | 1 | 0 |
+| **Total** | **36** | **7** |
+
+Na confiança alta, 69% certas (25 em 36), ou 89% se as dúvidas contarem como certas.
+Comparando com os remédios sem receita, houve menos foto errada na confiança média, mas
+menos produtos com foto (72% contra 90%). Muitas dúvidas vêm da própria base, que não diz
+qual é a variante ou o tamanho.
+
+Das 36 fotos `alta`, 16 vieram de páginas ou imagens do catálogo Cosmos (Bluesoft), que já
+liga código de barras a foto; 12 delas mostram o produto certo. As amostras são de 60
+produtos e não bastam para comparar fontes com precisão.
 
 ## Limites
 
