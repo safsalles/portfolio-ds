@@ -112,3 +112,16 @@ def test_tamanho_em_texto_na_resposta_nao_quebra(tmp_path):
                          "imageWidth": "800", "imageHeight": "x", "position": "2"}]}
     [cand] = Serper("k", tmp_path, 5, SessaoFalsa([Resposta(corpo=corpo)])).buscar("x")
     assert (cand.largura, cand.altura, cand.posicao) == (800, None, 2)
+
+
+@pytest.mark.parametrize("largura, altura", [(685, 400), (800, 400), (400, 900)])
+def test_imagem_com_formato_de_banner_vai_para_revisao(largura, altura):
+    cand = Candidato(f"Leite Condensado Moca 395g {EAN}", "https://img/a.jpg",
+                     "https://loja.com/p/1", largura, altura, 1)
+    av = avaliar(P, cand, None)
+    assert av.confianca == "baixa" and "formato_banner" in av.motivos
+
+
+def test_foto_um_pouco_alongada_continua_valendo():
+    cand = Candidato(f"foto {EAN}", "https://img/a.jpg", "https://loja.com/p/1", 600, 400, 1)
+    assert avaliar(P, cand, None).confianca == "alta"

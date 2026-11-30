@@ -8,6 +8,7 @@ from ean_fotos.ean import aparece_em, normalizar
 from ean_fotos.medidas import comparar, extrair, simplificar
 
 MENOR_LADO = 300
+PROPORCAO_MAXIMA = 1.6
 PARAMETROS_DE_BUSCA = {"q", "_q", "ft", "k", "s", "busca", "buscarpor", "search", "query",
                        "termo", "term", "text", "keyword", "palavra"}
 TRECHOS_DE_BUSCA = ("/busca", "/search", "/s/", "/pesquisa", "/resultadopesquisa")
@@ -137,6 +138,10 @@ def avaliar(produto: Produto, candidato: Candidato,
     if outro:
         confianca = "baixa"
         motivos.append("outro_ean")
+    # Capa de bula e de artigo costuma ser banner com foto genérica de remédio.
+    if len(lados) == 2 and max(lados) / min(lados) > PROPORCAO_MAXIMA:
+        confianca = "baixa"
+        motivos.append("formato_banner")
     return Avaliacao(candidato, confianca, pontos, motivos)
 
 
