@@ -82,6 +82,22 @@ python -m ean_fotos medir --config caminho/config.toml
 - [Medicamentos (lista CMED/Anvisa)](exemplos/medicamentos/README.md)
 - [Supermercado (Open Food Facts)](exemplos/supermercado/README.md)
 
+## Primeiro teste real (30/11/2026, medicamentos)
+
+60 produtos sorteados da lista da CMED, 93 buscas. O programa deu foto `alta` ou `media`
+a 44 deles (73%). Na conferência visual dessas 44, feita pelo assistente que escreveu o
+código (a revisão do dono ainda não foi feita):
+
+| O que a foto mostra | Fotos |
+|---|---|
+| Embalagem do próprio produto | 3 |
+| Caixa genérica ou "sem imagem" da loja | 38 |
+| Outro produto, ou outra apresentação | 3 |
+
+A meta de 95% de acerto na confiança alta **não foi atingida** (cerca de 2 em 34). O EAN
+costuma estar certo na página, mas a loja não mostra a embalagem: várias imagens citam a
+restrição da RDC 96/2008 da Anvisa. A nota por texto não percebe isso.
+
 ## Limites
 
 - A cota da Serper é finita; confira o saldo no painel.
