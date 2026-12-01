@@ -68,6 +68,10 @@ Every day the Windows Task Scheduler runs `scripts/run_daily.ps1`, which calls `
 4. **Alerts** (`alerts.py`): Windows notification + `data/alerts.log` when the price drops enough, **crosses below the target price** (only on the crossing, not every day), or the collection fails or comes back empty.
 5. **Promotions** (`promos.py`): reads miles-blog feeds and alerts only when the quoted price per thousand miles is below the limit (Flying Blue, TAP, Livelo and Smiles, adjustable). Each post is alerted once.
 
+## Phone alerts (optional)
+
+The checker can run on GitHub, with your computer off, and message you on Telegram only when the fare drops, a miles purchase promo shows up, in a weekly summary, or when collection fails two days in a row. Setup (in Portuguese): [cloud/README.md](cloud/README.md).
+
 ## On-demand readings (manual part)
 
 Kayak, CVC and mileage programs have bot protection or need a login, so they do not run on their own. When you (or an assistant) read a price there, record it:

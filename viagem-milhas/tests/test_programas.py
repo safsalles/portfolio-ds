@@ -53,3 +53,30 @@ def test_balance_and_price_date_roundtrip(tmp_path):
 
     got = load_inputs(path, ["smiles"])[0]
     assert got.balance == 25000 and got.price_date == "2026-11-24"
+
+
+def test_saving_records_one_price_per_day_and_program(tmp_path):
+    from verificador.programas import history_path, load_price_history
+    path = str(tmp_path / "p.csv")
+    save_inputs(path, [ProgramInput("smiles", 80.0, 0.0, 0, 0.0, price_date="2026-11-25"),
+                       ProgramInput("tap", 0.0, 0.0, 0, 0.0)])          # sem preco: nao entra
+    save_inputs(path, [ProgramInput("smiles", 75.0, 0.0, 0, 0.0, price_date="2026-11-30")])
+    save_inputs(path, [ProgramInput("smiles", 70.0, 0.0, 0, 0.0, price_date="2026-11-30")])  # mesmo dia: substitui
+
+    rows = load_price_history(history_path(path))
+
+    assert [(r["date"], r["program"], r["milheiro_brl"]) for r in rows] == [
+        ("2026-11-25", "smiles", 80.0), ("2026-11-30", "smiles", 70.0)]
+
+
+def test_history_keeps_the_note_while_the_price_does_not_change(tmp_path):
+    from verificador.programas import history_path, load_price_history
+    path = str(tmp_path / "p.csv")
+    with open(history_path(path), "w", encoding="utf-8") as f:
+        f.write("date,program,milheiro_brl,obs\n2026-11-30,smiles,80.0,sem Clube\n")
+
+    save_inputs(path, [ProgramInput("smiles", 80.0, 0.0, 0, 0.0, price_date="2026-11-30")])
+    assert load_price_history(history_path(path))[0]["obs"] == "sem Clube"
+
+    save_inputs(path, [ProgramInput("smiles", 60.0, 0.0, 0, 0.0, price_date="2026-11-30")])
+    assert load_price_history(history_path(path))[0]["obs"] == ""

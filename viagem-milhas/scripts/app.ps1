@@ -14,6 +14,9 @@ if (Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyCon
     exit 0
 }
 
+# Se os avisos na nuvem estiverem ligados, baixa o historico e envia as anotacoes (falha de rede nao impede abrir).
+& (Join-Path $PSScriptRoot "sync.ps1")
+
 # A chave da SerpApi fica na variavel de ambiente do usuario.
 if (-not $env:SERPAPI_KEY) {
     $env:SERPAPI_KEY = [Environment]::GetEnvironmentVariable("SERPAPI_KEY", "User")
