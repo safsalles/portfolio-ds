@@ -17,7 +17,8 @@ import streamlit as st  # noqa: E402
 
 from verificador import collector  # noqa: E402
 from verificador import promos
-from verificador.programas import ProgramInput, evaluate, load_inputs, max_miles_worth, save_inputs
+from verificador.programas import (ProgramInput, evaluate, history_path as miles_history_path, load_inputs,
+                                   load_price_history, max_miles_worth, save_inputs)
 from verificador.calculator import estimated_bag_cost  # noqa: E402
 from verificador.config import load_config  # noqa: E402
 from verificador.places import describe_codes, looks_like_codes, search_places  # noqa: E402
@@ -231,6 +232,21 @@ with tab_hist:
             st.subheader("Menor preço por dia (R$)")
             st.line_chart(ok.set_index("date")["total_price_brl"])
         st.dataframe(df, hide_index=True)
+    miles_rows = load_price_history(miles_history_path(history_path))
+    st.subheader("Preço das milhas por programa (R$ por milheiro)")
+    if not miles_rows:
+        st.info("Ainda não há preços anotados. Cada leitura salva no painel da aba **Milhas** aparece aqui.")
+    else:
+        miles_df = pd.DataFrame(miles_rows)
+        miles_df["date"] = pd.to_datetime(miles_df["date"])
+        st.line_chart(miles_df, x="date", y="milheiro_brl", color="program", x_label="Data", y_label="R$ por milheiro",
+                      alt="Preço do milheiro de cada programa ao longo do tempo")
+        st.dataframe(miles_df.sort_values(["date", "program"], ascending=[False, True]), hide_index=True,
+                     column_config={"date": st.column_config.DateColumn("Data", format="DD/MM/YYYY"),
+                                    "program": "Programa",
+                                    "milheiro_brl": st.column_config.NumberColumn("Milheiro", format="R$ %.2f"),
+                                    "obs": "Observação"},
+                     alt="Preços anotados por data e programa")
     others = os.path.join(os.path.dirname(history_path) or "data", "outras_fontes.csv")
     bag_cost = estimated_bag_cost(cfg.baggage) if cfg else 0.0
     st.subheader("Relatório")
