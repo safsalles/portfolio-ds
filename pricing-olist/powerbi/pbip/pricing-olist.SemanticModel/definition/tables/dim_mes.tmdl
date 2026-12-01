@@ -1,0 +1,56 @@
+table dim_mes
+	lineageTag: 0e4b2523-eca9-463c-9268-9a6f9f69e951
+
+	column data_mes
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: e3bb57d1-54cd-4ab6-9c8d-0af4bb00fcc5
+		summarizeBy: none
+		sourceColumn: data_mes
+
+		variation Variação
+			isDefault
+			relationship: 329a3ddd-7f0f-4b4b-970d-77fe637e4da7
+			defaultHierarchy: LocalDateTable_19191e72-95bc-4e90-ade4-90e7991e359b.'Hierarquia de datas'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column mes
+		dataType: string
+		lineageTag: c3062bb7-f95a-4ae0-b182-2beb9707a90b
+		summarizeBy: none
+		sourceColumn: mes
+		sortByColumn: indice
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column indice
+		dataType: int64
+		formatString: 0
+		lineageTag: cd7a63fd-fa63-4501-81b4-803a00f517ef
+		summarizeBy: sum
+		sourceColumn: indice
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_mes = m
+		mode: import
+		source =
+				let
+				    Inicio = #date(2017, 1, 1),
+				    Datas = List.Transform({0 .. 19}, each Date.AddMonths(Inicio, _)),
+				    Tabela = Table.FromList(Datas, Splitter.SplitByNothing(), {"data_mes"}, null, ExtraValues.Error),
+				    Tipo = Table.TransformColumnTypes(Tabela, {{"data_mes", type date}}),
+				    Mes = Table.AddColumn(Tipo, "mes", each Date.ToText([data_mes], "yyyy-MM", "en-US"), type text),
+				    Indice = Table.AddIndexColumn(Mes, "indice", 1, 1, Int64.Type)
+				in
+				    Indice
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+

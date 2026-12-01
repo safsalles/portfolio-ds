@@ -1,0 +1,180 @@
+table classificacao
+	lineageTag: 9b44092f-c844-4716-82ae-61c7d9236370
+
+	/// Receita dos produtos na tabela de classificação; use sempre com um recorte selecionado.
+	measure 'Receita da classificação' = SUM ( classificacao[receita] )
+		formatString: "R$ "#,0
+		lineageTag: f4f5685e-6d45-436f-a4d8-e7a03b3569a9
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Produtos distintos com classe definida (exclui 'sem classificação').
+	measure 'Produtos classificados' = CALCULATE ( DISTINCTCOUNT ( classificacao[product_id] ), classificacao[classe_6] <> "sem classificação" )
+		formatString: #,0
+		lineageTag: 5d0953ed-2d3a-4e84-a915-7d754907dd9e
+
+	/// Parcela da receita do recorte que cada classe ABC x frequência representa.
+	measure 'Participação por classe' = DIVIDE ( [Receita da classificação], CALCULATE ( [Receita da classificação], ALL ( classificacao[classe_6] ) ) )
+		formatString: 0.0%
+		lineageTag: a0523a38-6424-47a2-b529-7f67d38f1c08
+
+	/// Produtos da curva A com venda frequente, no recorte geral (passo 4 da página inicial).
+	measure 'Produtos A-alta' = CALCULATE ( COUNTROWS ( classificacao ), classificacao[recorte] = "Geral", classificacao[classe_6] = "A-alta" )
+		formatString: #,0
+		displayFolder: Página inicial
+		lineageTag: e47d043e-d060-43d8-a292-0e477ba604e1
+
+	/// Parte da receita total que vem dos produtos A-alta, no recorte geral.
+	measure 'Receita A-alta %' = DIVIDE ( CALCULATE ( SUM ( classificacao[receita] ), REMOVEFILTERS ( classificacao ), classificacao[recorte] = "Geral", classificacao[classe_6] = "A-alta" ), CALCULATE ( SUM ( classificacao[receita] ), REMOVEFILTERS ( classificacao ), classificacao[recorte] = "Geral" ) )
+		formatString: 0.0%
+		displayFolder: Página inicial
+		lineageTag: d982ca0f-e510-4fe3-a418-b02b66ccc05c
+
+	/// Vermelho para categorias sensíveis a preço, preto para pouco sensíveis e cinza claro para sem conclusão.
+	measure 'Cor da sensibilidade' = SWITCH ( SELECTEDVALUE ( classificacao[Sensibilidade] ), "Sensíveis", "#D62828", "Pouco sensíveis", "#111111", "#BDBDBD" )
+		displayFolder: Formatação
+		lineageTag: a30dedb3-d90d-4df4-a94d-e45a1349c088
+
+	column product_id
+		dataType: string
+		lineageTag: 2f3649e1-8211-496a-8fd4-9c3d9692303a
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column receita
+		dataType: double
+		formatString: "R$ "#,0.00
+		lineageTag: 3f3465e6-a4d6-4229-b3f7-a7c582893f94
+		summarizeBy: sum
+		sourceColumn: receita
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column classe_abc
+		dataType: string
+		lineageTag: c3720802-ed0e-4c38-a5b2-9a8c789fe286
+		summarizeBy: none
+		sourceColumn: classe_abc
+
+		annotation SummarizationSetBy = Automatic
+
+	column pedidos
+		dataType: int64
+		formatString: 0
+		lineageTag: e35597ca-ad5e-40e2-8a71-31cd5f2afc95
+		summarizeBy: sum
+		sourceColumn: pedidos
+
+		annotation SummarizationSetBy = Automatic
+
+	column meses_venda
+		dataType: int64
+		formatString: 0
+		lineageTag: d9f41b7b-60af-4bfb-90fa-9db227605006
+		summarizeBy: sum
+		sourceColumn: meses_venda
+
+		annotation SummarizationSetBy = Automatic
+
+	column categoria
+		dataType: string
+		lineageTag: 8c334c81-459d-4b8a-8194-567a393c624a
+		summarizeBy: none
+		sourceColumn: categoria
+
+		annotation SummarizationSetBy = Automatic
+
+	column corte_meses
+		dataType: double
+		lineageTag: 6b6cf063-1106-4c62-b913-0ac7edd226cf
+		summarizeBy: sum
+		sourceColumn: corte_meses
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column frequencia
+		dataType: string
+		lineageTag: 15eb118f-6036-4c96-9653-6e19f9d6b7e0
+		summarizeBy: none
+		sourceColumn: frequencia
+
+		annotation SummarizationSetBy = Automatic
+
+	column prioridade
+		dataType: double
+		lineageTag: 54effa5b-09ac-43b2-9dd5-e4cbb8e9823a
+		summarizeBy: sum
+		sourceColumn: prioridade
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column classe_6
+		dataType: string
+		lineageTag: fb56ab8e-366b-4b9b-8362-9f71f378af29
+		summarizeBy: none
+		sourceColumn: classe_6
+
+		annotation SummarizationSetBy = Automatic
+
+	column recorte
+		dataType: string
+		lineageTag: 32f5f6d7-3bb4-4f18-86eb-2613c610632a
+		summarizeBy: none
+		sourceColumn: recorte
+
+		annotation SummarizationSetBy = Automatic
+
+	column elasticidade
+		dataType: double
+		lineageTag: cd542043-96c2-4210-8a29-55a032d3b93b
+		summarizeBy: sum
+		sourceColumn: elasticidade
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column sensibilidade_categoria
+		dataType: string
+		lineageTag: 3bb97bdc-949d-43c0-9190-2333cd349bca
+		summarizeBy: none
+		sourceColumn: sensibilidade_categoria
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Código do produto encurtado para leitura nas tabelas.
+	column Produto = LEFT ( classificacao[product_id], 8 ) & "…"
+		lineageTag: 8c630bf0-4391-4f63-9370-7461e5129035
+		summarizeBy: none
+
+	/// Sensibilidade a preço da categoria do produto, em palavras simples: Sensíveis (elástica), Pouco sensíveis (inelástica) ou Sem conclusão (estimativa indefinida).
+	column Sensibilidade = SWITCH ( classificacao[sensibilidade_categoria], "elástica", "Sensíveis", "inelástica", "Pouco sensíveis", "indefinida", "Sem conclusão", classificacao[sensibilidade_categoria] )
+		lineageTag: 19c5a86a-fdf7-4ddc-a0b4-8d329a58d332
+		summarizeBy: none
+
+	partition classificacao = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "classificacao_produtos.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {
+				        {"receita", type number}, {"pedidos", Int64.Type}, {"meses_venda", Int64.Type},
+				        {"corte_meses", type number}, {"prioridade", type number}, {"elasticidade", type number}},
+				        "en-US")
+				in
+				    Tipos
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+

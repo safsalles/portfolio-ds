@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "pricing-olist"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "f28c2d32-e0a0-4d15-be99-28567bcbf4f1"
+  }
+}

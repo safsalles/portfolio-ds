@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "pricing-olist"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "24763615-f422-42f9-86cf-d38e556900c2"
+  }
+}
