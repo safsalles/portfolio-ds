@@ -1,0 +1,20 @@
+model Model
+	culture: pt-BR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: pt-BR
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["PastaDados", "jogadores", "categorias", "clubes"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table jogadores
+ref table categorias
+ref table clubes
+
+ref cultureInfo pt-BR
+

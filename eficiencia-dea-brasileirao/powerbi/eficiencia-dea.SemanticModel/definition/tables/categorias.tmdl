@@ -1,0 +1,76 @@
+table categorias
+	lineageTag: 4fe30b86-7916-506b-9aaa-4d7bf5c436f7
+
+	/// Posição do jogador no grupo, de 0 a 100, por 90 minutos (média dos itens da categoria).
+	measure 'Posição relativa' = AVERAGE ( categorias[percentil] )
+		formatString: 0
+		lineageTag: 79aeeb8e-b83f-5574-9b67-89b5aad778c6
+
+	/// Fatia da nota dada à categoria pelo AHP.
+	measure 'Peso da categoria' = AVERAGE ( categorias[peso] )
+		formatString: 0%
+		lineageTag: 7364f138-8d04-5a31-8507-c20b5e846e26
+
+	column id
+		dataType: int64
+		isHidden
+		lineageTag: 56849402-249f-5e77-8939-30fa2bbc2a29
+		summarizeBy: none
+		sourceColumn: id
+
+		annotation SummarizationSetBy = User
+
+	column categoria
+		dataType: string
+		lineageTag: 4527f1a6-d790-5b71-a475-586761200c76
+		summarizeBy: none
+		sourceColumn: categoria
+		sortByColumn: ordem
+
+		annotation SummarizationSetBy = User
+
+	column ordem
+		dataType: int64
+		isHidden
+		lineageTag: adb47403-05f4-5d9a-9fcb-49cb5cae045e
+		summarizeBy: none
+		sourceColumn: ordem
+
+		annotation SummarizationSetBy = User
+
+	column peso
+		dataType: double
+		formatString: 0%
+		lineageTag: 5481941d-060b-584a-841b-3c70e642d87a
+		summarizeBy: none
+		sourceColumn: peso
+
+		annotation SummarizationSetBy = User
+
+	column percentil
+		dataType: int64
+		lineageTag: d66f791b-3c05-50b2-9642-28e7a29c87ae
+		summarizeBy: none
+		sourceColumn: percentil
+
+		annotation SummarizationSetBy = User
+
+	partition categorias = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "categorias.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumns(Cabecalho, {
+				        {"id", each if _ = "" then null else Number.From(_, "en-US"), Int64.Type},
+				        {"categoria", each if _ = "" then null else _, type text},
+				        {"ordem", each if _ = "" then null else Number.From(_, "en-US"), Int64.Type},
+				        {"peso", each if _ = "" then null else Number.From(_, "en-US"), type number},
+				        {"percentil", each if _ = "" then null else Number.From(_, "en-US"), Int64.Type}
+				    })
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+

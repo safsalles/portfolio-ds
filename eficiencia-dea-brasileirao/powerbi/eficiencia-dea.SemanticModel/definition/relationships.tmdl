@@ -1,0 +1,4 @@
+relationship 274b44e8-cced-59e6-a8ec-17c7a4f603e2
+	fromColumn: categorias.id
+	toColumn: jogadores.id
+
