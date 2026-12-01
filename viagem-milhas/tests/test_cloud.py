@@ -87,7 +87,7 @@ def test_failed_send_stays_pending_and_returns_1(tmp_path):
     bot = Bot()
     assert go(cfg, bot, MONDAY, feed=promo_feed) == 0
 
-    assert len(bot.about("45% de desconto")) == 1 and len(bot.about("Resumo da semana")) == 1
+    assert len(bot.about("45% de desconto")) == 1 and len(bot.about("Resumo do dia")) == 1
 
 
 def test_price_drop_is_resent_if_it_failed(tmp_path):
@@ -125,15 +125,17 @@ def test_two_failed_days_send_one_message_until_it_recovers(tmp_path):
     assert len(bot.about("falhou")) == 2
 
 
-def test_weekly_summary_goes_once_per_week_even_if_monday_was_missed(tmp_path):
+def test_daily_summary_goes_once_per_day(tmp_path):
     cfg, bot = make_cfg(tmp_path), Bot()
     upsert_record(cfg.paths.history, HistoryRecord("2026-11-23", 22000.0, "KLM", "", None, "ok"))
 
     go(cfg, bot, TUESDAY, price=21000.0)
+    go(cfg, bot, TUESDAY, price=21000.0)
     go(cfg, bot, WEDNESDAY, price=21000.0)
 
-    (text,) = bot.about("Resumo da semana")
-    assert "R$ 21.000,00" in text and "-4,5%" in text and "Promoções" in text
+    first, second = bot.about("Resumo do dia")
+    assert "R$ 21.000,00" in first and "-4,5%" in first and "Promoções" in first
+    assert len(bot.about("Resumo do dia")) == 2
 
 
 def test_first_summary_omits_the_variation_without_old_data(tmp_path):
@@ -141,7 +143,7 @@ def test_first_summary_omits_the_variation_without_old_data(tmp_path):
 
     go(cfg, bot, MONDAY)
 
-    (text,) = bot.about("Resumo da semana")
+    (text,) = bot.about("Resumo do dia")
     assert "%" not in text
 
 
