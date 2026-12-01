@@ -223,3 +223,13 @@ def test_miles_tab_asks_for_a_consultation_when_there_is_none(monkeypatch, tmp_p
 
     assert not at.exception
     assert any("Faça uma consulta" in i.value for i in at.info)
+
+
+def test_history_tab_shows_the_miles_price_history(monkeypatch, tmp_path):
+    config = make_config(tmp_path)
+    (tmp_path / "milhas_historico.csv").write_text("date,program,milheiro_brl,obs\n2026-11-30,smiles,80.0,\n", encoding="utf-8")
+    monkeypatch.setattr("verificador.promos.fetch_feed", lambda url: [])
+    at = run_app(monkeypatch, config)
+
+    assert not at.exception
+    assert any("Preço das milhas" in s.value for s in at.subheader)

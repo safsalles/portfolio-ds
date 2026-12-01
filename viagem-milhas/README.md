@@ -68,6 +68,10 @@ Todo dia o Agendador do Windows roda `scripts/run_daily.ps1`, que chama `verific
 4. **Avisos** (`alerts.py`): notificação do Windows + `data/alerts.log` quando o preço cai o suficiente, **cruza para baixo do valor-alvo** (só na travessia, não todo dia), ou a coleta falha ou volta vazia.
 5. **Promoções** (`promos.py`): lê os feeds de blogs de milhas e avisa só quando o **milheiro** citado fica abaixo do limite (Flying Blue, TAP, Livelo e Smiles, ajustável). Cada post é avisado uma vez.
 
+## Avisos no celular (opcional)
+
+O verificador pode rodar no GitHub, com o computador desligado, e avisar no Telegram só quando a passagem cai, quando surge promoção de compra de milhas, num resumo semanal ou se a coleta falhar dois dias seguidos. Passo a passo em [cloud/README.md](cloud/README.md).
+
 ## Leituras sob demanda (parte manual)
 
 Kayak, CVC e programas de milhas têm proteção contra robô ou exigem login, então não rodam sozinhos. Quando você (ou um assistente) lê um preço lá, grave:

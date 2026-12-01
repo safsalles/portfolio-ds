@@ -22,6 +22,10 @@ def _read_rows(path: str) -> list[dict]:
         return list(csv.DictReader(f))
 
 
+def read_rows(path: str) -> list[dict]:
+    return _read_rows(path)
+
+
 def upsert_record(path: str, record: HistoryRecord) -> None:
     rows = [r for r in _read_rows(path) if r["date"] != record.date]
     rows.append(

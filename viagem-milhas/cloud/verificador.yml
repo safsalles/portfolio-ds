@@ -1,0 +1,69 @@
+# Modelo do fluxo. Copie para .github/workflows/verificador.yml do SEU repositorio PRIVADO (veja cloud/README.md).
+name: Verificador de voos
+
+on:
+  schedule:
+    - cron: "0 11 * * *" # 08:00 de Brasilia (o GitHub pode atrasar alguns minutos)
+  workflow_dispatch:
+    inputs:
+      test:
+        description: "So mandar uma mensagem de teste no Telegram"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: verificador
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TZ: America/Sao_Paulo
+    steps:
+      - name: Baixar configuracao e dados (repositorio privado)
+        uses: actions/checkout@v4
+
+      - name: Baixar o codigo
+        uses: actions/checkout@v4
+        with:
+          repository: safsalles/portfolio-ds
+          path: code
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependencias
+        run: pip install -r code/viagem-milhas/requirements.txt
+
+      - name: Copiar configuracao e dados para o codigo
+        run: |
+          cp config.toml code/viagem-milhas/
+          mkdir -p data
+          cp -r data code/viagem-milhas/
+
+      - name: Verificar e avisar
+        working-directory: code/viagem-milhas
+        env:
+          PYTHONPATH: src
+          SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python -m verificador.cloud ${{ inputs.test && '--test' || '' }}
+
+      - name: Guardar os dados no repositorio privado
+        if: always()
+        run: |
+          [ -d code/viagem-milhas/data ] && cp -r code/viagem-milhas/data/. data/
+          git config user.name "verificador"
+          git config user.email "verificador@users.noreply.github.com"
+          git add data
+          if ! git diff --cached --quiet; then
+            git commit -m "dados do dia"
+            git pull --rebase
+            git push
+          fi
