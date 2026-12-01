@@ -4,7 +4,7 @@ O verificador roda todo dia no GitHub Actions, com o computador desligado, e man
 
 - a passagem caiu o percentual configurado ou ficou abaixo do valor-alvo;
 - um blog anunciou desconto ou bônus na **compra** de milhas de um dos seus programas (com a conta de se compensa);
-- resumo semanal;
+- resumo diário (todo dia às 8h, mesmo sem novidade);
 - a coleta falhou dois dias seguidos.
 
 ## O que vai na mensagem de preço

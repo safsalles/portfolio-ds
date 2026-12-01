@@ -61,7 +61,7 @@ def test_weekly_summary_and_price_alert_carry_the_details_once(tmp_path):
     send = lambda text: sent.append(text) or True
     back = Leg("BER", "GIG", ("KLM",), (Layover("AMS", 325),), "2027-07-22 06:00", "2027-07-22 19:45")  # passa nas regras
     run_cloud(cfg, "k", "2026-11-30", send, fetch=lambda c, k: [Offer(30000.0, OUT, back, None)], feed_fn=no_feeds)
-    assert "Resumo da semana" in sent[0] and "Horário de ida: 21:55 (GIG)" in sent[0]
+    assert "Resumo do dia" in sent[0] and "Horário de ida: 21:55 (GIG)" in sent[0]
     sent.clear()
 
     # queda de mais de 5% E abaixo do valor-alvo no mesmo dia: uma mensagem so, com os detalhes
@@ -71,12 +71,12 @@ def test_weekly_summary_and_price_alert_carry_the_details_once(tmp_path):
     assert "Preço caiu" in text and "valor-alvo" in text and text.count("Horário de ida") == 1
 
 
-def test_summary_without_a_valid_offer_today_has_no_details(tmp_path):
+def test_empty_search_sends_no_summary(tmp_path):
     cfg, sent = make_cfg(tmp_path), []
 
     run_cloud(cfg, "k", "2026-11-30", lambda t: sent.append(t) or True, fetch=lambda c, k: [], feed_fn=no_feeds)
 
-    assert "Resumo da semana" in sent[0] and "Horário de ida" not in sent[0]
+    assert sent == []  # sem busca valida nao ha o que resumir
 
 
 def test_message_shows_the_miles_quotes_of_each_program(tmp_path):
@@ -102,7 +102,7 @@ def test_greeting_opens_the_price_messages_only(tmp_path):
     run_cloud(cfg, "k", "2026-12-01", send, fetch=lambda c, k: [Offer(17000.0, OUT, back, None)], feed_fn=no_feeds)
 
     assert len(sent) == 2
-    assert sent[0].startswith("Oi, pessoa!\n\nResumo da semana")
+    assert sent[0].startswith("Oi, pessoa!\n\nResumo do dia")
     assert sent[1].startswith("Oi, pessoa!\n\nVerificador: preço da passagem")
 
 
