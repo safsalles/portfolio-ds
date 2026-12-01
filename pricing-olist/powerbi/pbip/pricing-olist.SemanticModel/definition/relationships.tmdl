@@ -1,0 +1,13 @@
+relationship 329a3ddd-7f0f-4b4b-970d-77fe637e4da7
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dim_mes.data_mes
+	toColumn: LocalDateTable_19191e72-95bc-4e90-ade4-90e7991e359b.Date
+
+relationship AutoDetected_190dc547-aeaf-4435-a072-9443488e64eb
+	fromColumn: fato_itens.mes
+	toColumn: dim_mes.mes
+
+relationship 92c083ca-323a-a87b-1028-26eaf9973172
+	fromColumn: fato_itens.categoria
+	toColumn: elasticidades.categoria
+
