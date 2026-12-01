@@ -27,7 +27,7 @@ SECRETS = ("TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID")
 
 
 def _load_state(path: str) -> dict:
-    state = {"sent_promos": {}, "summary_week": "", "failure_notified": False, "pending": []}
+    state = {"sent_promos": {}, "summary_day": "", "failure_notified": False, "pending": []}
     if os.path.exists(path):
         with open(path, encoding="utf-8") as f:
             state.update(json.load(f))
@@ -80,7 +80,7 @@ def _promo_message(cfg: Config, promo, today: str) -> str:
 def _summary(cfg: Config, state: dict, today: str) -> str:
     week_ago = (date.fromisoformat(today) - timedelta(days=7)).isoformat()
     best = latest_ok(cfg.paths.history)
-    lines = ["Resumo da semana"]
+    lines = ["Resumo do dia"]
     if best is None:
         lines.append("Ainda não há preço válido dentro das suas regras.")
     else:
@@ -159,10 +159,10 @@ def run_cloud(cfg: Config, api_key: str, today: str, send_fn, fetch=fetch_offers
         state["failure_notified"] = deliver("Verificador: a coleta de preços falhou dois dias seguidos. "
                                             "Veja o registro da execução no GitHub.")
 
-    year, week, _ = date.fromisoformat(today).isocalendar()
-    this_week = f"{year}-W{week:02d}"
-    if state["summary_week"] != this_week and deliver((hello if _cash(cfg) is not None else "") + _summary(cfg, state, today) + details):
-        state["summary_week"] = this_week
+    if price_lines:
+        state["summary_day"] = today  # o aviso de preco do dia ja traz os detalhes
+    if status.get(today) == "ok" and state["summary_day"] != today and deliver((hello if _cash(cfg) is not None else "") + _summary(cfg, state, today) + details):
+        state["summary_day"] = today  # resumo todo dia, uma vez so
 
     _save_state(state_path, state)
     return 1 if failed else 0

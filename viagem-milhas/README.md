@@ -70,7 +70,7 @@ Todo dia o Agendador do Windows roda `scripts/run_daily.ps1`, que chama `verific
 
 ## Avisos no celular (opcional)
 
-O verificador pode rodar no GitHub, com o computador desligado, e avisar no Telegram só quando a passagem cai, quando surge promoção de compra de milhas, num resumo semanal ou se a coleta falhar dois dias seguidos. Passo a passo em [cloud/README.md](cloud/README.md).
+O verificador pode rodar no GitHub, com o computador desligado, e avisar no Telegram só quando a passagem cai, quando surge promoção de compra de milhas, num resumo diário ou se a coleta falhar dois dias seguidos. Passo a passo em [cloud/README.md](cloud/README.md).
 
 ## Leituras sob demanda (parte manual)
 
