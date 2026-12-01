@@ -1,0 +1,24 @@
+model Model
+	culture: pt-BR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: pt-BR
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["PastaDados","raw_orders","raw_items","raw_products","raw_categorias","raw_customers","dim_regiao","fato_itens","dim_mes","classificacao","elasticidades"]
+
+annotation PBI_ProTooling = ["DevMode","MCP-PBIModeling"]
+
+ref table fato_itens
+ref table dim_mes
+ref table DateTableTemplate_1fc0080a-4055-4e00-a699-fcc9d159952b
+ref table LocalDateTable_19191e72-95bc-4e90-ade4-90e7991e359b
+ref table classificacao
+ref table elasticidades
+
+ref cultureInfo pt-BR
+

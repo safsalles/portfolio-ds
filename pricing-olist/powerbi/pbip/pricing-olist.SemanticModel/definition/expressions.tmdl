@@ -1,0 +1,105 @@
+expression PastaDados = "C:\caminho\para\pricing-olist\data\"
+	lineageTag: 999ace6f-161b-428a-9e60-ad0b3f603457
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Text
+
+expression raw_orders =
+		let
+		    Fonte = Csv.Document(File.Contents(PastaDados & "raw\olist_orders_dataset.csv"),
+		        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+		    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+		    Colunas = Table.SelectColumns(Cabecalho,
+		        {"order_id", "customer_id", "order_status", "order_purchase_timestamp"}),
+		    Tipos = Table.TransformColumnTypes(Colunas,
+		        {{"order_purchase_timestamp", type datetime}}, "en-US")
+		in
+		    Tipos
+	lineageTag: fac585be-6ae5-495e-b3f5-b89708fef779
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+
+expression raw_items =
+		let
+		    Fonte = Csv.Document(File.Contents(PastaDados & "raw\olist_order_items_dataset.csv"),
+		        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+		    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+		    Colunas = Table.SelectColumns(Cabecalho, {"order_id", "product_id", "price", "freight_value"}),
+		    Tipos = Table.TransformColumnTypes(Colunas,
+		        {{"price", type number}, {"freight_value", type number}}, "en-US")
+		in
+		    Tipos
+	lineageTag: e3ada605-2b9c-4134-8daf-95adcb00afbe
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+
+expression raw_products =
+		let
+		    Fonte = Csv.Document(File.Contents(PastaDados & "raw\olist_products_dataset.csv"),
+		        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+		    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+		    Colunas = Table.SelectColumns(Cabecalho, {"product_id", "product_category_name"}),
+		    SemVazio = Table.ReplaceValue(Colunas, "", null, Replacer.ReplaceValue, {"product_category_name"})
+		in
+		    SemVazio
+	lineageTag: 82e1dd2d-ada2-4b97-9aa7-c2b93bf8429a
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+
+expression raw_categorias =
+		let
+		    Fonte = Csv.Document(File.Contents(PastaDados & "raw\product_category_name_translation.csv"),
+		        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+		    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true])
+		in
+		    Cabecalho
+	lineageTag: beb552b6-7798-42c1-bf4c-e3a14d807e94
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+
+expression raw_customers =
+		let
+		    Fonte = Csv.Document(File.Contents(PastaDados & "raw\olist_customers_dataset.csv"),
+		        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+		    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+		    Colunas = Table.SelectColumns(Cabecalho, {"customer_id", "customer_state"})
+		in
+		    Colunas
+	lineageTag: 6ed270f0-9db5-494b-9765-c1cb26f533e4
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+
+expression dim_regiao =
+		let
+		    Linhas = {
+		        {"SP", "Sudeste"}, {"RJ", "Sudeste"}, {"MG", "Sudeste"}, {"ES", "Sudeste"},
+		        {"PR", "Sul e Centro-Oeste"}, {"SC", "Sul e Centro-Oeste"}, {"RS", "Sul e Centro-Oeste"},
+		        {"MT", "Sul e Centro-Oeste"}, {"MS", "Sul e Centro-Oeste"}, {"GO", "Sul e Centro-Oeste"},
+		        {"DF", "Sul e Centro-Oeste"},
+		        {"AC", "Norte e Nordeste"}, {"AP", "Norte e Nordeste"}, {"AM", "Norte e Nordeste"},
+		        {"PA", "Norte e Nordeste"}, {"RO", "Norte e Nordeste"}, {"RR", "Norte e Nordeste"},
+		        {"TO", "Norte e Nordeste"}, {"AL", "Norte e Nordeste"}, {"BA", "Norte e Nordeste"},
+		        {"CE", "Norte e Nordeste"}, {"MA", "Norte e Nordeste"}, {"PB", "Norte e Nordeste"},
+		        {"PE", "Norte e Nordeste"}, {"PI", "Norte e Nordeste"}, {"RN", "Norte e Nordeste"},
+		        {"SE", "Norte e Nordeste"}
+		    },
+		    Tabela = #table(type table [uf = text, regiao = text], Linhas)
+		in
+		    Tabela
+	lineageTag: f06cad9a-ba52-405f-94e5-8c930a486f56
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+

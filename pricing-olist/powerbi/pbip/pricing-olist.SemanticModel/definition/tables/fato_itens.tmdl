@@ -1,0 +1,172 @@
+table fato_itens
+	lineageTag: 30ef5ec2-1515-41a8-a2aa-d13b6cb8c66b
+
+	/// Soma do preço dos itens vendidos (sem frete). Pedidos cancelados e indisponíveis ficam de fora; janela jan/2017 a ago/2018.
+	measure 'Receita total' = SUM ( fato_itens[receita] )
+		formatString: "R$ "#,0
+		lineageTag: 7ed3d4bf-eb09-416a-883a-3507b776344d
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Número de itens (linhas de pedido).
+	measure 'Itens vendidos' = COUNTROWS ( fato_itens )
+		formatString: #,0
+		lineageTag: d93aec62-dd01-4e23-9e05-49e375dc9502
+
+	/// Número de pedidos distintos.
+	measure Pedidos = DISTINCTCOUNT ( fato_itens[order_id] )
+		formatString: #,0
+		lineageTag: 44fdacbd-bc7b-49e4-8ae6-f332d68d9d9a
+
+	/// Receita total dividida pelo número de pedidos.
+	measure 'Ticket médio' = DIVIDE ( [Receita total], [Pedidos] )
+		formatString: "R$ "#,0.00
+		lineageTag: b29e85f0-6d92-4f82-8f08-7fef2db6edc0
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Frete pago pelo cliente em relação ao valor dos produtos. Não é margem: o dataset não tem custo.
+	measure 'Frete % do preço' = DIVIDE ( SUM ( fato_itens[frete] ), [Receita total] )
+		formatString: 0.0%
+		lineageTag: 5f79aaca-7ee5-4bf2-bc53-b6c52eca3f03
+
+	/// Receita total do mês imediatamente anterior ao mês em contexto.
+	measure 'Receita mês anterior' =
+			
+			VAR atual = MAX ( dim_mes[indice] )
+			RETURN
+			    CALCULATE ( [Receita total], ALL ( dim_mes ), dim_mes[indice] = atual - 1 )
+		formatString: "R$ "#,0
+		lineageTag: be2c7673-d897-4382-a363-5f61fc3a39d4
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Parte da receita total que vem de cada macro-região do cliente.
+	measure 'Participação da região' = DIVIDE ( [Receita total], CALCULATE ( [Receita total], REMOVEFILTERS ( fato_itens[regiao] ) ) )
+		formatString: 0.0%
+		displayFolder: Página inicial
+		lineageTag: 524cf56f-1302-469e-9b19-678f8860ea05
+
+	/// Parte da receita total que vem de clientes do Sudeste (passo 1 da página inicial).
+	measure 'Participação do Sudeste' = CALCULATE ( [Participação da região], fato_itens[regiao] = "Sudeste" )
+		formatString: 0.0%
+		displayFolder: Página inicial
+		lineageTag: 11c72be4-a2dd-45fa-995c-3ab82a567dc1
+
+	/// Vermelho para o Sudeste (o destaque do passo 1) e cinza para as outras regiões.
+	measure 'Cor da região' = IF ( SELECTEDVALUE ( fato_itens[regiao] ) = "Sudeste", "#D62828", "#6C757D" )
+		displayFolder: Formatação
+		lineageTag: 0a6239e0-a95d-48f8-8cb4-a44bf93711f9
+
+	column order_id
+		dataType: string
+		lineageTag: 53b081de-bcb5-4105-9edd-984d0692f0da
+		summarizeBy: none
+		sourceColumn: order_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_id
+		dataType: string
+		lineageTag: 09bc8272-7f3c-4978-9a89-2a69703813c5
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column categoria
+		dataType: string
+		lineageTag: 5c4b93f8-b829-43dd-9f00-3b17336e1f4c
+		summarizeBy: none
+		sourceColumn: categoria
+
+		annotation SummarizationSetBy = Automatic
+
+	column mes
+		dataType: string
+		lineageTag: b2ece447-3154-4b75-be0e-3974c5852c50
+		summarizeBy: none
+		sourceColumn: mes
+
+		annotation SummarizationSetBy = Automatic
+
+	column regiao
+		dataType: string
+		lineageTag: 3b5005b2-3940-4435-b53c-91b908edd116
+		summarizeBy: none
+		sourceColumn: regiao
+
+		annotation SummarizationSetBy = Automatic
+
+	column receita
+		dataType: double
+		formatString: "R$ "#,0.00
+		lineageTag: 463305a1-d7a1-479c-ba60-edb0c73b4d7c
+		summarizeBy: sum
+		sourceColumn: receita
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column frete
+		dataType: double
+		formatString: "R$ "#,0.00
+		lineageTag: 646a38fe-d4f1-462b-8f48-971243139aa4
+		summarizeBy: sum
+		sourceColumn: frete
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column frete_pct_preco
+		dataType: double
+		lineageTag: b2164a6a-704b-4f63-bfea-6bc4cdf25b47
+		summarizeBy: sum
+		sourceColumn: frete_pct_preco
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition fato_itens = m
+		mode: import
+		source =
+				let
+				    PedidosValidos = Table.SelectRows(raw_orders,
+				        each [order_status] <> "canceled" and [order_status] <> "unavailable"),
+				    NaJanela = Table.SelectRows(PedidosValidos,
+				        each let d = DateTime.Date([order_purchase_timestamp])
+				             in d >= #date(2017, 1, 1) and d <= #date(2018, 8, 31)),
+				    ComMes = Table.AddColumn(NaJanela, "mes",
+				        each Date.ToText(DateTime.Date([order_purchase_timestamp]), "yyyy-MM", "en-US"), type text),
+				    Pedidos = Table.SelectColumns(ComMes, {"order_id", "customer_id", "mes"}),
+				
+				    J1 = Table.NestedJoin(raw_items, {"order_id"}, Pedidos, {"order_id"}, "ped", JoinKind.Inner),
+				    E1 = Table.ExpandTableColumn(J1, "ped", {"customer_id", "mes"}),
+				    J2 = Table.NestedJoin(E1, {"product_id"}, raw_products, {"product_id"}, "prod", JoinKind.LeftOuter),
+				    E2 = Table.ExpandTableColumn(J2, "prod", {"product_category_name"}),
+				    J3 = Table.NestedJoin(E2, {"product_category_name"}, raw_categorias, {"product_category_name"},
+				        "cat", JoinKind.LeftOuter),
+				    E3 = Table.ExpandTableColumn(J3, "cat", {"product_category_name_english"}),
+				    J4 = Table.NestedJoin(E3, {"customer_id"}, raw_customers, {"customer_id"}, "cli", JoinKind.LeftOuter),
+				    E4 = Table.ExpandTableColumn(J4, "cli", {"customer_state"}),
+				    J5 = Table.NestedJoin(E4, {"customer_state"}, dim_regiao, {"uf"}, "reg", JoinKind.LeftOuter),
+				    E5 = Table.ExpandTableColumn(J5, "reg", {"regiao"}),
+				
+				    Categoria = Table.AddColumn(E5, "categoria",
+				        each if [product_category_name_english] <> null then [product_category_name_english]
+				             else if [product_category_name] <> null then [product_category_name]
+				             else "sem_categoria", type text),
+				    Renomeadas = Table.RenameColumns(Categoria, {{"price", "receita"}, {"freight_value", "frete"}}),
+				    FretePct = Table.AddColumn(Renomeadas, "frete_pct_preco", each [frete] / [receita], type number),
+				    Final = Table.SelectColumns(FretePct,
+				        {"order_id", "product_id", "categoria", "mes", "regiao", "receita", "frete", "frete_pct_preco"})
+				in
+				    Final
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+
