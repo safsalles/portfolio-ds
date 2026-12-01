@@ -64,7 +64,8 @@ def run(
         if offers:
             save_snapshot(cfg.paths.snapshots, cfg, offers, source)  # guarda a consulta inteira para rever depois
         best, discarded = cheapest_compliant(
-            offers, cfg.rules.min_layover_minutes, cfg.rules.avoid_airports, cfg.rules.max_layover_minutes
+            offers, cfg.rules.min_layover_minutes, cfg.rules.avoid_airports, cfg.rules.max_layover_minutes,
+            cfg.rules.max_stops, cfg.rules.stopover_minutes
         )
         if best is None:
             if not has_ok_record(cfg.paths.history, today):

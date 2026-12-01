@@ -16,6 +16,8 @@ class Rules:
     min_layover_minutes: int
     avoid_airports: frozenset[str]  # aeroportos onde voce NAO aceita fazer escala (opcional)
     max_layover_minutes: int | None = None  # escala maxima aceita; None = sem limite
+    max_stops: int | None = None  # paradas aceitas por trecho; None = sem limite
+    stopover_minutes: tuple[int, int] | None = None  # parada longa tambem aceita (de, ate)
 
 
 @dataclass(frozen=True)
@@ -55,6 +57,7 @@ class Config:
     promos: Promos
     paths: Paths
     baggage: Baggage = Baggage(0, 0, 0.0)
+    greeting: str = ""  # frase que abre os avisos de preco (opcional)
 
 
 def load_config(path: str = "config.toml") -> Config:
@@ -62,6 +65,7 @@ def load_config(path: str = "config.toml") -> Config:
         raw = tomllib.loads(f.read().decode("utf-8-sig"))  # aceita UTF-8 com BOM (Bloco de Notas, PowerShell 5)
     t, r, a, p, d = raw["trip"], raw["rules"], raw["alerts"], raw["promos"], raw["paths"]
     b = raw.get("baggage", {})
+    m = raw.get("message", {})
     return Config(
         trip=Trip(
             outbound=tuple(t["outbound"]),
@@ -74,6 +78,8 @@ def load_config(path: str = "config.toml") -> Config:
             min_layover_minutes=r["min_layover_minutes"],
             avoid_airports=frozenset(r.get("avoid_airports", [])),
             max_layover_minutes=int(r.get("max_layover_minutes", 0)) or None,  # 0 ou ausente = sem limite
+            max_stops=int(r.get("max_stops", 0)) or None,
+            stopover_minutes=tuple(r["stopover_minutes"]) if r.get("stopover_minutes") else None,
         ),
         alerts=Alerts(drop_pct=float(a["drop_pct"]), target_brl=float(a["target_brl"])),
         promos=Promos(
@@ -93,4 +99,5 @@ def load_config(path: str = "config.toml") -> Config:
             checked_bag_fee_brl=float(b.get("checked_bag_fee_brl", 0.0)),
             send_to_api=bool(b.get("send_to_api", False)),
         ),
+        greeting=str(m.get("greeting", "")),
     )

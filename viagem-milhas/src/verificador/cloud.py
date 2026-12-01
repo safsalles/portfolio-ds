@@ -13,13 +13,16 @@ from verificador.calculator import estimated_bag_cost
 from verificador.collector import fetch_offers
 from verificador.config import Config, load_config
 from verificador.history import latest_ok, read_rows
+from verificador.message import describe_offer
 from verificador.percent_promos import base_price, estimate, find_percent_promos, last_miles
 from verificador.programas import history_path, load_price_history
 from verificador.promos import fetch_feed, load_seen
+from verificador.rules import cheapest_compliant
 from verificador.run_daily import run
 from verificador.ui_helpers import format_brl
 
-FORWARDED = ("Verificador: preço da passagem", "Promoção de milhas")  # o resto do run_daily vira regra propria aqui
+PRICE = "Verificador: preço da passagem"
+FORWARDED = (PRICE, "Promoção de milhas")  # o resto do run_daily vira regra propria aqui
 SECRETS = ("TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID")
 
 
@@ -106,11 +109,23 @@ def run_cloud(cfg: Config, api_key: str, today: str, send_fn, fetch=fetch_offers
 
     state["pending"] = [text for text in state["pending"] if not deliver(text)]  # o que nao saiu da ultima vez
 
+    def send_or_keep(text: str) -> None:
+        if not deliver(text):
+            state["pending"].append(text)
+
+    price_lines: list[str] = []
+
     def notify(title: str, message: str, log_path: str) -> None:
-        if title in FORWARDED:
-            text = f"{title}\n{message}"
-            if not deliver(text):
-                state["pending"].append(text)
+        if title == PRICE:
+            price_lines.append(message)  # queda e valor-alvo no mesmo dia saem numa mensagem so
+        elif title in FORWARDED:
+            send_or_keep(f"{title}\n{message}")
+
+    offers: list = []
+
+    def fetch_and_keep(config, key):
+        offers.extend(fetch(config, key))
+        return offers
 
     cache: dict[str, list] = {}
 
@@ -119,7 +134,14 @@ def run_cloud(cfg: Config, api_key: str, today: str, send_fn, fetch=fetch_offers
             cache[url] = feed_fn(url)
         return cache[url]
 
-    run(cfg, api_key, today, fetch=fetch, notify_fn=notify, feed_fn=feed)
+    run(cfg, api_key, today, fetch=fetch_and_keep, notify_fn=notify, feed_fn=feed)
+
+    rules = cfg.rules
+    best, _ = cheapest_compliant(offers, rules.min_layover_minutes, rules.avoid_airports, rules.max_layover_minutes, rules.max_stops, rules.stopover_minutes)
+    details = "" if best is None else "\n\n" + describe_offer(cfg, best)
+    hello = f"{cfg.greeting}\n\n" if cfg.greeting else ""
+    if price_lines:
+        send_or_keep(hello + "\n".join([PRICE, *price_lines]) + details)
 
     entries = [e for found in cache.values() for e in found]
     already = load_seen(cfg.paths.seen_promos)  # ja avisadas pelo preco do milheiro
@@ -139,7 +161,7 @@ def run_cloud(cfg: Config, api_key: str, today: str, send_fn, fetch=fetch_offers
 
     year, week, _ = date.fromisoformat(today).isocalendar()
     this_week = f"{year}-W{week:02d}"
-    if state["summary_week"] != this_week and deliver(_summary(cfg, state, today)):
+    if state["summary_week"] != this_week and deliver((hello if _cash(cfg) is not None else "") + _summary(cfg, state, today) + details):
         state["summary_week"] = this_week
 
     _save_state(state_path, state)

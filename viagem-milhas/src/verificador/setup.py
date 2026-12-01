@@ -157,6 +157,9 @@ def merge_existing(values: dict, cfg) -> dict:
             "snapshots": cfg.paths.snapshots,
         },
         "send_to_api": cfg.baggage.send_to_api,
+        "max_stops": cfg.rules.max_stops,
+        "stopover_minutes": cfg.rules.stopover_minutes,
+        "greeting": cfg.greeting,
     }
 
 
@@ -167,7 +170,12 @@ def _toml_list(items) -> str:
 def build_config_toml(v: dict) -> str:
     milheiro = "\n".join(f'"{k}" = {val:g}' for k, val in v.get("max_milheiro", DEFAULT_MILHEIRO).items())
     paths = {**DEFAULT_PATHS, **v.get("paths", {})}
-    return f"""# Gerado por: python -m verificador.setup  (pode editar a mao)
+    extra_rules = ""
+    if v.get("max_stops"):
+        extra_rules += f"\nmax_stops = {v['max_stops']}  # paradas aceitas por trecho"
+    if v.get("stopover_minutes"):
+        extra_rules += f"\nstopover_minutes = {list(v['stopover_minutes'])}  # parada longa tambem aceita (de, ate)"
+    text = f"""# Gerado por: python -m verificador.setup  (pode editar a mao)
 [trip]
 outbound = {_toml_list(v["outbound"])}
 inbound = {_toml_list(v["inbound"])}
@@ -179,7 +187,7 @@ currency = {json.dumps(v["currency"])}
 [rules]
 min_layover_minutes = {v["min_layover_minutes"]}
 max_layover_minutes = {v["max_layover_minutes"]}
-avoid_airports = {_toml_list(v["avoid_airports"])}
+avoid_airports = {_toml_list(v["avoid_airports"])}{extra_rules}
 
 # Avisa se o preco cair drop_pct % ou mais, ou ficar abaixo de target_brl (0 = desligado).
 [alerts]
@@ -208,6 +216,9 @@ checked = {v["checked"]}
 checked_bag_fee_brl = {v["checked_bag_fee_brl"]:g}
 send_to_api = {"true" if v.get("send_to_api") else "false"}
 """
+    if v.get("greeting"):  # frase que abre os avisos de preco no celular
+        text += f"\n[message]\ngreeting = {json.dumps(v['greeting'], ensure_ascii=False)}\n"
+    return text
 
 
 def parse_form(raw: dict, today: date) -> tuple[dict | None, dict]:
