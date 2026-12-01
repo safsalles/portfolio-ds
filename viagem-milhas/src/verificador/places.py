@@ -186,6 +186,12 @@ def _score(variants: list[str], city_norm: str, city_pt_norm: str, airport_norm:
     return best
 
 
+def country_of(code: str) -> str:
+    """Nome do pais (em portugues) de um aeroporto; vazio se o codigo for desconhecido."""
+    airport = _airports().get(code.upper())
+    return _country(airport["country"]) if airport else ""
+
+
 def describe_codes(codes: str) -> str:
     """Texto legivel para um ou mais codigos de aeroporto (ex.: 'Londres, Reino Unido — LHR, LGW (2 aeroportos)')."""
     parts = [c.strip().upper() for c in codes.split(",") if c.strip()]

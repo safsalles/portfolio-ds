@@ -26,6 +26,8 @@ def _leg_dict(leg: Leg) -> dict:
         "destination": leg.destination,
         "airlines": list(leg.airlines),
         "layovers": [{"airport": l.airport, "minutes": l.minutes} for l in leg.layovers],
+        "departure": leg.departure,
+        "arrival": leg.arrival,
     }
 
 
@@ -37,7 +39,7 @@ def save_snapshot(directory: str, cfg: Config, offers: list[Offer], source: str,
             "total_price_brl": float(o.total_price_brl),
             "outbound": _leg_dict(o.outbound),
             "inbound": _leg_dict(o.inbound),
-            "compliant": is_compliant(o, rules.min_layover_minutes, rules.avoid_airports, rules.max_layover_minutes),
+            "compliant": is_compliant(o, rules.min_layover_minutes, rules.avoid_airports, rules.max_layover_minutes, rules.max_stops, rules.stopover_minutes),
         }
         for o in sorted(offers, key=lambda o: o.total_price_brl)
     ]
