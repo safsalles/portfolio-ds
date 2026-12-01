@@ -38,6 +38,8 @@ def parse_leg_options(payload: dict) -> list[LegOption]:
                 flights[-1]["arrival_airport"]["id"],
                 airlines,
                 layovers,
+                flights[0]["departure_airport"].get("time", ""),
+                flights[-1]["arrival_airport"].get("time", ""),
             )
             options.append(LegOption(float(item["price"]), leg, item.get("departure_token")))
     return options
@@ -80,13 +82,15 @@ def fetch_offers(cfg: Config, api_key: str, max_expand: int = MAX_EXPAND, get=re
     }
     if cfg.baggage.send_to_api and cfg.baggage.carry_on > 0:
         params["bags"] = str(cfg.baggage.carry_on)
+    if cfg.rules.max_stops in (1, 2):  # a SerpApi conta assim: 2 = ate uma parada, 3 = ate duas
+        params["stops"] = str(cfg.rules.max_stops + 1)
     outbound_options = parse_leg_options(_call(get, params))
     rules = cfg.rules
     candidates = sorted(
         (
             o
             for o in outbound_options
-            if o.departure_token and leg_is_compliant(o.leg, rules.min_layover_minutes, rules.avoid_airports, rules.max_layover_minutes)
+            if o.departure_token and leg_is_compliant(o.leg, rules.min_layover_minutes, rules.avoid_airports, rules.max_layover_minutes, rules.max_stops, rules.stopover_minutes)
         ),
         key=lambda o: o.total_price_brl,
     )[:max_expand]

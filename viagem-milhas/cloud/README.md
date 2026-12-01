@@ -7,6 +7,25 @@ O verificador roda todo dia no GitHub Actions, com o computador desligado, e man
 - resumo semanal;
 - a coleta falhou dois dias seguidos.
 
+## O que vai na mensagem de preço
+
+- Ida e volta separadas: empresa, data, horários, escala (com o país), tempo de translado e chegada.
+- Preço total com a estimativa da mala despachada.
+- **Em milhas:** a última cotação anotada de cada programa em `data/outras_fontes.csv`, com a data. Os sites pedem login, então a nuvem não atualiza esses valores sozinha.
+
+## Opções do `config.toml`
+
+```toml
+[rules]
+min_layover_minutes = 240
+max_layover_minutes = 420          # escala curta: de 4h a 7h
+max_stops = 1                      # paradas por trecho
+stopover_minutes = [1440, 2160]    # ou uma parada longa, de 24h a 36h
+
+[message]                          # opcional
+greeting = "Frase que abre os avisos de preço"
+```
+
 ## Configurar (uma vez)
 
 1. **Robô do Telegram:** no Telegram, fale com `@BotFather`, envie `/newbot`, escolha nome e usuário. Ele devolve um **token**. Não o cole em arquivo, conversa ou repositório.
