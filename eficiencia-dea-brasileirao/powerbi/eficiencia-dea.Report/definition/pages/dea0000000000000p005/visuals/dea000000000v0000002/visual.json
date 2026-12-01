@@ -1,0 +1,232 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "dea000000000v0000002",
+  "position": {
+    "x": 32,
+    "y": 240,
+    "z": 1002,
+    "height": 788,
+    "width": 912,
+    "tabOrder": 1002
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Etapas",
+                    "textStyle": {
+                      "fontSize": "16pt",
+                      "color": "#111111",
+                      "fontFamily": "Segoe UI",
+                      "fontWeight": "bold"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "1. Pergunta e método do artigo de 2018 (DEA em sete ligas europeias).",
+                    "textStyle": {
+                      "fontSize": "12pt",
+                      "color": "#495057",
+                      "fontFamily": "Segoe UI"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "2. Dados do FotMob por partida: Séries A e B, Copa do Brasil, Libertadores e Sul-Americana.",
+                    "textStyle": {
+                      "fontSize": "12pt",
+                      "color": "#495057",
+                      "fontFamily": "Segoe UI"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "3. Filtro: metade com mais minutos (a partir de 899), 739 de 1.477 jogadores.",
+                    "textStyle": {
+                      "fontSize": "12pt",
+                      "color": "#495057",
+                      "fontFamily": "Segoe UI"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "4. Dez grupos de posição, com lados separados.",
+                    "textStyle": {
+                      "fontSize": "12pt",
+                      "color": "#495057",
+                      "fontFamily": "Segoe UI"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "5. Entradas: minutos e valor do elenco (log); no ataque, xG + xA. Saídas por posição, sem as redundantes (|r| ≥ 0,60), com erros num índice.",
+                    "textStyle": {
+                      "fontSize": "12pt",
+                      "color": "#495057",
+                      "fontFamily": "Segoe UI"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "6. Pesos por categoria com AHP (julgamentos do autor).",
+                    "textStyle": {
+                      "fontSize": "12pt",
+                      "color": "#495057",
+                      "fontFamily": "Segoe UI"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "7. DEA CCR com restrição de pesos, comparado a CCR livre, BCC, supereficiência, cruzada e TOPSIS.",
+                    "textStyle": {
+                      "fontSize": "12pt",
+                      "color": "#495057",
+                      "fontFamily": "Segoe UI"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "8. Explicação (além da fronteira, critério decisivo) e testes (outros cortes de minutos, xG, valor, idade, clubes).",
+                    "textStyle": {
+                      "fontSize": "12pt",
+                      "color": "#495057",
+                      "fontFamily": "Segoe UI"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "dropShadow": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
+                    }
+                  }
+                }
+              }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#E0E0E0'"
+                    }
+                  }
+                }
+              }
+            },
+            "radius": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            },
+            "width": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

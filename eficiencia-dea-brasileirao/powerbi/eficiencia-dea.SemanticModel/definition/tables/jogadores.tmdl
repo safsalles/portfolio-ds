@@ -1,0 +1,278 @@
+table jogadores
+	lineageTag: 920b7515-2490-5ff2-9700-436dd057c2c1
+
+	/// Jogadores avaliados (metade com mais minutos).
+	measure Jogadores = COUNTROWS ( jogadores )
+		formatString: #,0
+		lineageTag: d2653141-8322-5fcc-a2d8-4a548121839b
+
+	/// Jogadores com nota 1 no modelo principal (CCR com pesos do AHP).
+	measure Eficientes = CALCULATE ( COUNTROWS ( jogadores ), jogadores[eficiente] = TRUE () )
+		formatString: #,0
+		lineageTag: a399b234-fab8-51a3-9f49-b861f9d5bb5d
+
+	/// Parte dos jogadores que é eficiente no modelo principal.
+	measure '% eficientes' = DIVIDE ( [Eficientes], [Jogadores] )
+		formatString: 0.0%
+		lineageTag: 452c32d5-4668-5b98-80f1-fac11afd2e6c
+
+	/// Parte que seria eficiente no CCR sem restrição de pesos, como no artigo de 2018.
+	measure '% eficientes sem pesos' = DIVIDE ( CALCULATE ( COUNTROWS ( jogadores ), jogadores[eficiente_sem_pesos] = TRUE () ), [Jogadores] )
+		formatString: 0.0%
+		lineageTag: 270424a2-78e6-5286-b0e7-33577a7ee34b
+
+	/// Eficientes com valor de mercado abaixo da mediana do grupo. Quem não tem valor na fonte fica fora.
+	measure 'Eficientes baratos' = CALCULATE ( COUNTROWS ( jogadores ), jogadores[barato] = TRUE () )
+		formatString: #,0
+		lineageTag: 22f6fba7-4f41-551a-a692-51b1e6858a39
+
+	/// Nota no modelo principal (1 = eficiente).
+	measure 'Nota do jogador' = AVERAGE ( jogadores[nota] )
+		formatString: 0.00
+		lineageTag: a51b74d8-29ac-56e0-af6d-39981a776812
+
+	/// Supereficiência com os mesmos pesos: 1,60 é ir 60% além da fronteira formada pelo resto do grupo.
+	measure 'Além da fronteira' = AVERAGE ( jogadores[alem_da_fronteira] )
+		formatString: 0.00
+		lineageTag: f032c083-6323-5194-a7b5-ee92c235ec4d
+
+	/// Posição do jogador no ranking do grupo, pela nota.
+	measure 'Posição no grupo' = IF ( HASONEVALUE ( jogadores[id] ), SELECTEDVALUE ( jogadores[posicao_no_grupo] ) & "º de " & SELECTEDVALUE ( jogadores[tamanho_grupo] ), BLANK () )
+		lineageTag: 5f0a48ac-9fc9-5e0e-b5fd-23a302a1c5d9
+
+	/// Valor de mercado do jogador como percentual da mediana do grupo.
+	measure 'Valor em relação à mediana' = IF ( HASONEVALUE ( jogadores[id] ), IF ( ISBLANK ( SELECTEDVALUE ( jogadores[valor_pct_mediana] ) ), "Sem valor na fonte", FORMAT ( SELECTEDVALUE ( jogadores[valor_pct_mediana] ), "0" ) & "% da mediana" ), BLANK () )
+		lineageTag: 08ddcd1a-b0fe-5ce0-b7b4-413bfa2a383a
+
+	/// Eficiente e barato, eficiente ou não eficiente.
+	measure Situação = IF ( HASONEVALUE ( jogadores[id] ), SELECTEDVALUE ( jogadores[situacao] ), "Escolha um jogador" )
+		lineageTag: f5931c75-cb0f-524f-a35b-c07792238eb6
+
+	/// Vermelho para eficiente e barato, preto para eficiente e cinza claro para o resto.
+	measure 'Cor da situação' = SWITCH ( SELECTEDVALUE ( jogadores[situacao] ), "Eficiente e barato", "#D62828", "Eficiente", "#111111", "#BDBDBD" )
+		displayFolder: Formatação
+		lineageTag: e277369a-438c-50c5-9605-6ef638e2df73
+
+	column id
+		dataType: int64
+		isHidden
+		lineageTag: 9f4e8e1d-377c-58f9-8938-fae515980485
+		summarizeBy: none
+		sourceColumn: id
+
+		annotation SummarizationSetBy = User
+
+	column jogador
+		dataType: string
+		lineageTag: ae3276c6-0714-5ca2-8f61-726b06930143
+		summarizeBy: none
+		sourceColumn: jogador
+
+		annotation SummarizationSetBy = User
+
+	column nome
+		dataType: string
+		lineageTag: f4b55599-965b-5dd3-9324-acf0c2ca56ba
+		summarizeBy: none
+		sourceColumn: nome
+
+		annotation SummarizationSetBy = User
+
+	column time
+		dataType: string
+		lineageTag: edab2881-1661-53f8-9b45-b56f4a8a042e
+		summarizeBy: none
+		sourceColumn: time
+
+		annotation SummarizationSetBy = User
+
+	column serie
+		dataType: string
+		lineageTag: 7a8d9d61-2c83-50f8-bf3c-a00d7d6434e6
+		summarizeBy: none
+		sourceColumn: serie
+
+		annotation SummarizationSetBy = User
+
+	column posicao
+		dataType: string
+		lineageTag: 7deca2b5-2b3b-5fc6-8d36-a6ab780f4224
+		summarizeBy: none
+		sourceColumn: posicao
+		sortByColumn: ordem_posicao
+
+		annotation SummarizationSetBy = User
+
+	column ordem_posicao
+		dataType: int64
+		isHidden
+		lineageTag: c78f6b72-94e8-5efc-a711-3e79b1907f78
+		summarizeBy: none
+		sourceColumn: ordem_posicao
+
+		annotation SummarizationSetBy = User
+
+	column grupo
+		dataType: string
+		lineageTag: 0fe27728-993f-55ea-a6f4-aecf8b888c9e
+		summarizeBy: none
+		sourceColumn: grupo
+
+		annotation SummarizationSetBy = User
+
+	column nota
+		dataType: double
+		formatString: 0.00
+		lineageTag: f84f2e8d-5ebe-5eb1-8f78-f4dc60849c26
+		summarizeBy: none
+		sourceColumn: nota
+
+		annotation SummarizationSetBy = User
+
+	column nota_sem_pesos
+		dataType: double
+		formatString: 0.00
+		lineageTag: 0afec0bc-a08b-5495-b936-6541990811ad
+		summarizeBy: none
+		sourceColumn: nota_sem_pesos
+
+		annotation SummarizationSetBy = User
+
+	column nota_leve
+		dataType: double
+		formatString: 0.00
+		lineageTag: 339096c5-401a-5116-86b0-eee660ddaaca
+		summarizeBy: none
+		sourceColumn: nota_leve
+
+		annotation SummarizationSetBy = User
+
+	column cruzada
+		dataType: double
+		formatString: 0.00
+		lineageTag: 0779babc-ef08-5fc9-9937-fde1f2df997f
+		summarizeBy: none
+		sourceColumn: cruzada
+
+		annotation SummarizationSetBy = User
+
+	column posicao_no_grupo
+		dataType: int64
+		lineageTag: 8a732601-526c-501d-b64e-a3d638e89fba
+		summarizeBy: none
+		sourceColumn: posicao_no_grupo
+
+		annotation SummarizationSetBy = User
+
+	column tamanho_grupo
+		dataType: int64
+		lineageTag: 6edaff6f-cf00-53bd-af4b-c3cbc236db56
+		summarizeBy: none
+		sourceColumn: tamanho_grupo
+
+		annotation SummarizationSetBy = User
+
+	column eficiente
+		dataType: boolean
+		lineageTag: f396a8fc-288a-52c8-b645-cf1fbe4e7eda
+		summarizeBy: none
+		sourceColumn: eficiente
+
+		annotation SummarizationSetBy = User
+
+	column eficiente_sem_pesos
+		dataType: boolean
+		lineageTag: 47526b81-b218-5aee-9596-ac452fe618b0
+		summarizeBy: none
+		sourceColumn: eficiente_sem_pesos
+
+		annotation SummarizationSetBy = User
+
+	column barato
+		dataType: boolean
+		lineageTag: 008bce6b-e61e-581a-90cc-266202a5e652
+		summarizeBy: none
+		sourceColumn: barato
+
+		annotation SummarizationSetBy = User
+
+	column valor_pct_mediana
+		dataType: double
+		formatString: 0"%"
+		lineageTag: 51a12756-7766-575a-9f83-7342b1ac46b4
+		summarizeBy: none
+		sourceColumn: valor_pct_mediana
+
+		annotation SummarizationSetBy = User
+
+	column alem_da_fronteira
+		dataType: double
+		formatString: 0.00
+		lineageTag: 0135efbf-5365-5829-93c8-eec468566615
+		summarizeBy: none
+		sourceColumn: alem_da_fronteira
+
+		annotation SummarizationSetBy = User
+
+	column eixo_fronteira
+		dataType: double
+		isHidden
+		formatString: 0.00
+		lineageTag: 0ecee57b-8d5e-56e3-97db-6389d0b6d734
+		summarizeBy: none
+		sourceColumn: eixo_fronteira
+
+		annotation SummarizationSetBy = User
+
+	column criterio_decisivo
+		dataType: string
+		lineageTag: efb0c2ff-1f02-507b-aebf-bbe11b7b59bb
+		summarizeBy: none
+		sourceColumn: criterio_decisivo
+
+		annotation SummarizationSetBy = User
+
+	column situacao
+		dataType: string
+		lineageTag: f6cd0005-bc7e-5328-ac6f-4d76bb5b36ad
+		summarizeBy: none
+		sourceColumn: situacao
+
+		annotation SummarizationSetBy = User
+
+	partition jogadores = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "jogadores.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumns(Cabecalho, {
+				        {"id", each if _ = "" then null else Number.From(_, "en-US"), Int64.Type},
+				        {"jogador", each if _ = "" then null else _, type text},
+				        {"nome", each if _ = "" then null else _, type text},
+				        {"time", each if _ = "" then null else _, type text},
+				        {"serie", each if _ = "" then null else _, type text},
+				        {"posicao", each if _ = "" then null else _, type text},
+				        {"ordem_posicao", each if _ = "" then null else Number.From(_, "en-US"), Int64.Type},
+				        {"grupo", each if _ = "" then null else _, type text},
+				        {"nota", each if _ = "" then null else Number.From(_, "en-US"), type number},
+				        {"nota_sem_pesos", each if _ = "" then null else Number.From(_, "en-US"), type number},
+				        {"nota_leve", each if _ = "" then null else Number.From(_, "en-US"), type number},
+				        {"cruzada", each if _ = "" then null else Number.From(_, "en-US"), type number},
+				        {"posicao_no_grupo", each if _ = "" then null else Number.From(_, "en-US"), Int64.Type},
+				        {"tamanho_grupo", each if _ = "" then null else Number.From(_, "en-US"), Int64.Type},
+				        {"eficiente", each Text.Lower(_) = "true", type logical},
+				        {"eficiente_sem_pesos", each Text.Lower(_) = "true", type logical},
+				        {"barato", each Text.Lower(_) = "true", type logical},
+				        {"valor_pct_mediana", each if _ = "" then null else Number.From(_, "en-US"), type number},
+				        {"alem_da_fronteira", each if _ = "" then null else Number.From(_, "en-US"), type number},
+				        {"eixo_fronteira", each if _ = "" then null else Number.From(_, "en-US"), type number},
+				        {"criterio_decisivo", each if _ = "" then null else _, type text},
+				        {"situacao", each if _ = "" then null else _, type text}
+				    })
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+

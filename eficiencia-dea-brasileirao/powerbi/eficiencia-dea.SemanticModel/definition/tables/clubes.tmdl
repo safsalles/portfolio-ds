@@ -1,0 +1,112 @@
+table clubes
+	lineageTag: 7c4ced97-c006-5e13-84af-d1c288026ead
+
+	/// Média das notas dos jogadores avaliados do clube.
+	measure 'Nota média do clube' = AVERAGE ( clubes[nota_media] )
+		formatString: 0.00
+		lineageTag: a6142041-33aa-51a9-92c6-c593d7f08bb0
+
+	/// Pontos por jogo na tabela da liga, temporada parcial.
+	measure 'Pontos por jogo' = AVERAGE ( clubes[pontos_por_jogo] )
+		formatString: 0.00
+		lineageTag: 9eea2ff6-389e-562f-a24e-c7a40429177b
+
+	/// Correlação de Pearson entre nota média e pontos por jogo dos clubes filtrados.
+	measure 'Correlação nota x pontos' = VAR t = ADDCOLUMNS ( VALUES ( clubes[clube] ), "x", [Nota média do clube], "y", [Pontos por jogo] ) VAR mx = AVERAGEX ( t, [x] ) VAR my = AVERAGEX ( t, [y] ) RETURN DIVIDE ( SUMX ( t, ( [x] - mx ) * ( [y] - my ) ), SQRT ( SUMX ( t, ( [x] - mx ) ^ 2 ) * SUMX ( t, ( [y] - my ) ^ 2 ) ) )
+		formatString: 0.00
+		lineageTag: 5758f885-8828-503f-b919-e97e656e2608
+
+	/// Preto para a Série A, vermelho para a Série B.
+	measure 'Cor da série' = IF ( SELECTEDVALUE ( clubes[serie] ) = "Série A", "#111111", "#D62828" )
+		displayFolder: Formatação
+		lineageTag: 8961cc38-60d7-54c0-bbac-c95c5e722c07
+
+	column clube
+		dataType: string
+		lineageTag: 5b51468e-bed5-5484-8e60-ec7cc40f0378
+		summarizeBy: none
+		sourceColumn: clube
+
+		annotation SummarizationSetBy = User
+
+	column serie
+		dataType: string
+		lineageTag: a9e35df0-3073-5e31-8cea-67854720ba14
+		summarizeBy: none
+		sourceColumn: serie
+
+		annotation SummarizationSetBy = User
+
+	column colocacao
+		dataType: int64
+		lineageTag: c78231fb-112e-5f3c-a3d7-dd4e709494b9
+		summarizeBy: none
+		sourceColumn: colocacao
+
+		annotation SummarizationSetBy = User
+
+	column pontos_por_jogo
+		dataType: double
+		formatString: 0.00
+		lineageTag: 338d7e7a-092f-5cc3-93a5-f1b25daf4cdf
+		summarizeBy: none
+		sourceColumn: pontos_por_jogo
+
+		annotation SummarizationSetBy = User
+
+	column nota_media
+		dataType: double
+		formatString: 0.00
+		lineageTag: e4f310f9-147c-51da-aaba-d726cf780e5d
+		summarizeBy: none
+		sourceColumn: nota_media
+
+		annotation SummarizationSetBy = User
+
+	column avaliados
+		dataType: int64
+		lineageTag: 4ca73d05-adc1-5a41-ac63-8338499b7e70
+		summarizeBy: none
+		sourceColumn: avaliados
+
+		annotation SummarizationSetBy = User
+
+	column eficientes
+		dataType: int64
+		lineageTag: f22e0cd3-7c17-52b5-8a26-5d2c9f9b493c
+		summarizeBy: none
+		sourceColumn: eficientes
+
+		annotation SummarizationSetBy = User
+
+	column pct_eficientes
+		dataType: double
+		formatString: 0%
+		lineageTag: 7311a5b4-7b62-5aec-9168-eb3e28c7b6ee
+		summarizeBy: none
+		sourceColumn: pct_eficientes
+
+		annotation SummarizationSetBy = User
+
+	partition clubes = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "clubes.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumns(Cabecalho, {
+				        {"clube", each if _ = "" then null else _, type text},
+				        {"serie", each if _ = "" then null else _, type text},
+				        {"colocacao", each if _ = "" then null else Number.From(_, "en-US"), Int64.Type},
+				        {"pontos_por_jogo", each if _ = "" then null else Number.From(_, "en-US"), type number},
+				        {"nota_media", each if _ = "" then null else Number.From(_, "en-US"), type number},
+				        {"avaliados", each if _ = "" then null else Number.From(_, "en-US"), Int64.Type},
+				        {"eficientes", each if _ = "" then null else Number.From(_, "en-US"), Int64.Type},
+				        {"pct_eficientes", each if _ = "" then null else Number.From(_, "en-US"), type number}
+				    })
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+

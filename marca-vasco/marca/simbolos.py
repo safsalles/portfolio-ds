@@ -4,6 +4,7 @@ Cada símbolo é uma lista de primitivas em coordenadas do quadrado 0-100:
 - {"tipo": "linha", "pontos": [(x, y), ...], "largura": w}  (pontas e cantos arredondados)
 - {"tipo": "circulo", "centro": (x, y), "raio": r}
 """
+from math import cos, sin, tau
 
 
 def _linha(pontos, largura):
@@ -29,5 +30,12 @@ SIMBOLOS = {
         _linha([(58, 44), (74, 44), (84, 54), (84, 64), (58, 64)], 6),
         _circulo(30, 72, 6),
         _circulo(72, 72, 6),
+    ],
+    # Vasco Scout (análise de jogadores): bola com pentágono no centro
+    "bola": [
+        _linha([(50 + 30 * cos(a / 24 * tau), 50 + 30 * sin(a / 24 * tau)) for a in range(25)], 6),
+        _linha([(50 + 11 * cos(-tau / 4 + k * tau / 5), 50 + 11 * sin(-tau / 4 + k * tau / 5)) for k in range(6)], 5),
+        *[_linha([(50 + 11 * cos(-tau / 4 + k * tau / 5), 50 + 11 * sin(-tau / 4 + k * tau / 5)),
+                  (50 + 29 * cos(-tau / 4 + k * tau / 5), 50 + 29 * sin(-tau / 4 + k * tau / 5))], 4) for k in range(5)],
     ],
 }
