@@ -8,6 +8,8 @@ Who delivers more than their minutes on the pitch and the size of their club wou
 
 **[Open the interactive dashboard](https://safsalles.github.io/portfolio-ds/eficiencia-dea-brasileirao/painel/)** (in Portuguese): efficient players by position, efficient low-priced players, a page for each player, the clubs and the method step by step.
 
+Also in **Power BI** (`powerbi/eficiencia-dea.pbip`, 6 pages, e.g. [home](docs/painel-1-inicio.jpg), [low-priced](docs/painel-3-baratos.jpg), [clubs](docs/painel-5-clubes.jpg)). To refresh it, set the `PastaDados` parameter in Transform data to the `powerbi/dados/` folder on your machine.
+
 ## Objective and source paper
 
 The objective of this analysis comes from a paper I published in 2018 with three co-authors:
@@ -377,5 +379,7 @@ The scripts run from this folder and expect a dataset in `../../dados-fotmob`, w
 | `06_sensibilidade_minutos.py` | Runs the model again with other minute cut-offs |
 | `07_explicacao.py` | Distance beyond the frontier, deciding category and decision trees |
 | `08_painel.py` | Builds the interactive dashboard from `painel/modelo.html` |
+| `09_powerbi_dados.py` | Writes the Power BI dashboard CSVs (`powerbi/dados/`) from the HTML dashboard |
+| `powerbi/construir_pbip.py` | Builds the Power BI project (TMDL model and PBIR report) |
 
 The models are in [dea.py](dea.py) and the weights in [ahp.py](ahp.py) and [ahp_respostas.json](ahp_respostas.json).

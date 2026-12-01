@@ -8,6 +8,8 @@ Quem entrega mais do que os minutos em campo e o tamanho do clube fariam esperar
 
 **[Abrir o painel interativo](https://safsalles.github.io/portfolio-ds/eficiencia-dea-brasileirao/painel/)**: eficientes por posição, eficientes e baratos, ficha de cada jogador, clubes e o passo a passo do método.
 
+Também em **Power BI** (`powerbi/eficiencia-dea.pbip`, 6 páginas, ex.: [início](docs/painel-1-inicio.jpg), [baratos](docs/painel-3-baratos.jpg), [clubes](docs/painel-5-clubes.jpg)). Para atualizar, troque o parâmetro `PastaDados` em Transformar dados pelo caminho da pasta `powerbi/dados/` na sua máquina.
+
 ## Objetivo e artigo de origem
 
 O objetivo desta análise vem de um artigo que publiquei em 2018 com três coautores:
@@ -377,5 +379,7 @@ Os scripts rodam nesta pasta e esperam uma base em `../../dados-fotmob`, que nã
 | `06_sensibilidade_minutos.py` | Repete o modelo com outros cortes de minutos |
 | `07_explicacao.py` | Quanto cada um passa da fronteira, critério decisivo e árvores de decisão |
 | `08_painel.py` | Gera o painel interativo a partir de `painel/modelo.html` |
+| `09_powerbi_dados.py` | Gera os CSVs do painel Power BI (`powerbi/dados/`) a partir do painel HTML |
+| `powerbi/construir_pbip.py` | Monta o projeto Power BI (modelo TMDL e relatório PBIR) |
 
 Os modelos estão em [dea.py](dea.py) e os pesos em [ahp.py](ahp.py) e [ahp_respostas.json](ahp_respostas.json).
