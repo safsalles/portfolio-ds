@@ -1,0 +1,51 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "c5a0000000000000p005",
+  "position": {
+    "x": 32,
+    "y": 124,
+    "z": 100,
+    "width": 1856,
+    "height": 98,
+    "tabOrder": 100
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "O que este painel não mostra, e por quê",
+                    "textStyle": {
+                      "fontSize": "22pt",
+                      "color": "#111111",
+                      "fontFamily": "Segoe UI",
+                      "fontWeight": "bold"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Os limites vêm dos dados disponíveis. Eles estão aqui para que ninguém tire do painel uma conclusão que os dados não sustentam.",
+                    "textStyle": {
+                      "fontSize": "14pt",
+                      "color": "#495057",
+                      "fontFamily": "Segoe UI"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

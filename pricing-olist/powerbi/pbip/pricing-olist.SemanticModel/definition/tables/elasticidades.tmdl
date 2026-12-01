@@ -1,0 +1,169 @@
+table elasticidades
+	lineageTag: 11a60c13-a26b-49bd-8aab-8a240b16f0ad
+
+	/// Elasticidade-preço da categoria (regressão log-log). Abaixo de -1: a quantidade cai mais que proporcionalmente quando o preço sobe. Mede associação, não causa.
+	measure 'Elasticidade média' = AVERAGE ( elasticidades[elasticidade] )
+		formatString: 0.00
+		lineageTag: 620f9a1b-c270-455d-b76c-cea2f59ea5d6
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Cor das barras da página Sensibilidade: preto se o intervalo de 95% não inclui zero, cinza claro se inclui.
+	measure 'Cor da evidência' = IF ( SELECTEDVALUE ( elasticidades[significativa] ), "#111111", "#BDBDBD" )
+		displayFolder: Formatação
+		lineageTag: 51cbda30-0fd1-452a-ac3e-7664137a3db1
+
+	/// Parte da receita total de todas as categorias que está em cada grupo de ação.
+	measure 'Participação por grupo de ação' = DIVIDE ( [Receita total], CALCULATE ( [Receita total], REMOVEFILTERS ( elasticidades ) ) )
+		formatString: 0.0%
+		displayFolder: Página inicial
+		lineageTag: 804c55e8-afcd-4bb6-9be3-70efd81f62df
+
+	/// Parte da receita total nas categorias do grupo Vigiar concorrência (passo 2 da página inicial).
+	measure 'Participação vigiar' = CALCULATE ( [Participação por grupo de ação], elasticidades[Grupo de ação] = "Vigiar concorrência" )
+		formatString: 0.0%
+		displayFolder: Página inicial
+		lineageTag: e56f196f-2b2d-4bfd-b4b5-e2ed8ff18391
+
+	/// Quantas categorias estão no grupo Vigiar concorrência.
+	measure 'Categorias vigiar' = CALCULATE ( COUNTROWS ( elasticidades ), elasticidades[Grupo de ação] = "Vigiar concorrência" )
+		formatString: #,0
+		displayFolder: Página inicial
+		lineageTag: 349549f5-f477-4ae0-ba3b-4c685d9801a8
+
+	/// Categorias com volume suficiente para estimar a elasticidade.
+	measure 'Categorias estimadas' = COUNTROWS ( elasticidades )
+		formatString: #,0
+		displayFolder: Página inicial
+		lineageTag: 6cd0ea1a-6ccc-4974-ad0a-20221e3723f3
+
+	/// Categorias cuja elasticidade tem intervalo de 95% que não inclui zero (passo 3 da página inicial).
+	measure 'Categorias com evidência' = CALCULATE ( COUNTROWS ( elasticidades ), elasticidades[significativa] = TRUE () )
+		formatString: #,0
+		displayFolder: Página inicial
+		lineageTag: 5ac50aae-fc3b-4ac1-8c83-4cccccd73939
+
+	/// Vermelho para Vigiar concorrência, preto para Promoção rende menos e cinza claro para o resto.
+	measure 'Cor do grupo' = SWITCH ( SELECTEDVALUE ( elasticidades[Grupo de ação] ), "Vigiar concorrência", "#D62828", "Promoção rende menos", "#111111", "#BDBDBD" )
+		displayFolder: Formatação
+		lineageTag: c07bb1e6-87d3-46a1-a8c0-bb11cde7d68b
+
+	/// Cor dos pontos da página Início: preto com evidência, cinza escuro sem evidência (os pontos não têm rótulo, então o cinza claro sumiria).
+	measure 'Cor do ponto' = IF ( SELECTEDVALUE ( elasticidades[significativa] ), "#111111", "#6C757D" )
+		displayFolder: Formatação
+		lineageTag: b770f6c5-4c7e-4881-850d-5ecac40ab5e2
+
+	column categoria
+		dataType: string
+		lineageTag: e09eecba-fe77-49ba-84ac-55f52c20f460
+		summarizeBy: none
+		sourceColumn: categoria
+
+		annotation SummarizationSetBy = Automatic
+
+	column elasticidade
+		dataType: double
+		formatString: 0.00
+		lineageTag: 43a0d13f-71d2-4b5b-ac64-5d45889e7739
+		summarizeBy: none
+		sourceColumn: elasticidade
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column erro_padrao
+		dataType: double
+		formatString: 0.000
+		lineageTag: 6b1f6514-c143-49d4-9cf4-23dc3145de9c
+		summarizeBy: none
+		sourceColumn: erro_padrao
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ic_inf
+		dataType: double
+		formatString: 0.00
+		lineageTag: 22003fca-9ea2-4370-97e8-240e9b5e3efe
+		summarizeBy: none
+		sourceColumn: ic_inf
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ic_sup
+		dataType: double
+		formatString: 0.00
+		lineageTag: bd7a8a95-f726-40a4-9f2c-ecd9188ddc12
+		summarizeBy: none
+		sourceColumn: ic_sup
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column produtos
+		dataType: int64
+		formatString: 0
+		lineageTag: cc44ba10-1739-437a-bdb6-b75be4b13b27
+		summarizeBy: none
+		sourceColumn: produtos
+
+		annotation SummarizationSetBy = Automatic
+
+	column observacoes
+		dataType: int64
+		formatString: 0
+		lineageTag: 343e1a7e-e197-4d3c-95f0-0950aba74d0d
+		summarizeBy: none
+		sourceColumn: observacoes
+
+		annotation SummarizationSetBy = Automatic
+
+	column significativa
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 2b4bf76a-373c-4663-84db-eaec7ae16c49
+		summarizeBy: none
+		sourceColumn: significativa
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Grupo de ação' = VAR part = DIVIDE ( CALCULATE ( [Receita total] ), CALCULATE ( [Receita total], ALL ( fato_itens ) ) ) RETURN IF ( part < 0.03, "Receita menor", IF ( elasticidades[significativa] = FALSE (), "Sem evidência de sensibilidade", IF ( elasticidades[elasticidade] <= -1, "Vigiar concorrência", "Promoção rende menos" ) ) )
+		lineageTag: 4767e6eb-979d-48ef-b31f-c494b9332b14
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Se a elasticidade da categoria é estatisticamente diferente de zero (intervalo de 95% não inclui zero).
+	column Evidência = IF ( elasticidades[significativa], "Significativa", "Sem evidência" )
+		lineageTag: 0d10f168-56c2-4d09-8557-c9f004d4564c
+		summarizeBy: none
+
+	/// Posição vertical (1 a 4) de cada categoria na faixa de pontos da página inicial, só para os pontos não se sobreporem. Não tem significado analítico.
+	column 'Linha do ponto' = MOD ( RANKX ( ALL ( elasticidades ), elasticidades[elasticidade],, ASC ) - 1, 4 ) + 1
+		lineageTag: b640928f-d2fc-44cb-bf80-5e59c14b2911
+		summarizeBy: none
+
+	partition elasticidades = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "elasticidades.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Numeros = Table.TransformColumnTypes(Cabecalho, {
+				        {"elasticidade", type number}, {"erro_padrao", type number}, {"ic_inf", type number},
+				        {"ic_sup", type number}, {"produtos", Int64.Type}, {"observacoes", Int64.Type}}, "en-US"),
+				    Booleano = Table.TransformColumns(Numeros,
+				        {{"significativa", each Text.Lower(_) = "true", type logical}})
+				in
+				    Booleano
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+

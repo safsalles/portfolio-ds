@@ -1,0 +1,157 @@
+{
+  "base": {
+    "itens": 111752,
+    "pedidos": 97905,
+    "receita": 13449529.68,
+    "ticket_medio": 137.37,
+    "frete_pct_preco": 0.166116,
+    "categorias": 74,
+    "produtos": 32578,
+    "meses": 20,
+    "participacao_regiao": {
+      "Norte e Nordeste": 0.138652,
+      "Sudeste": 0.653903,
+      "Sul e Centro-Oeste": 0.207445
+    },
+    "top10_categorias": 0.624095
+  },
+  "abc": {
+    "categorias_a": 18,
+    "receita_categorias_a": 0.812682,
+    "produtos_a": 8430,
+    "produtos_um_pedido": 0.592793
+  },
+  "elasticidade": {
+    "estimadas": 28,
+    "significativas": 15,
+    "mediana": -0.66,
+    "por_categoria": {
+      "luggage_accessories": -1.47,
+      "watches_gifts": -1.39,
+      "bed_bath_table": -1.35,
+      "office_furniture": -1.3,
+      "toys": -1.13,
+      "books_general_interest": -1.09,
+      "cool_stuff": -0.99,
+      "perfumery": -0.91,
+      "garden_tools": -0.9,
+      "health_beauty": -0.89,
+      "small_appliances": -0.76,
+      "furniture_decor": -0.76,
+      "computers_accessories": -0.75,
+      "housewares": -0.66,
+      "consoles_games": -0.66,
+      "construction_tools_construction": -0.64,
+      "baby": -0.58,
+      "electronics": -0.47,
+      "telephony": -0.43,
+      "fashion_bags_accessories": -0.42,
+      "auto": -0.41,
+      "sports_leisure": -0.29,
+      "home_appliances": -0.28,
+      "pet_shop": -0.26,
+      "sem_categoria": -0.08,
+      "musical_instruments": 0.03,
+      "stationery": 0.31,
+      "furniture_living_room": 0.46
+    }
+  },
+  "classificacao_geral": {
+    "contagem": {
+      "C-baixa": 12876,
+      "B-baixa": 10423,
+      "A-baixa": 5609,
+      "A-alta": 2821,
+      "B-alta": 757,
+      "C-alta": 92
+    },
+    "receita_a_alta": 0.443153,
+    "corte_meses": 4.0,
+    "a_alta_por_sensibilidade": {
+      "inelástica": 1269,
+      "indefinida": 836,
+      "elástica": 716
+    }
+  },
+  "grupo_de_acao": {
+    "categorias_relevantes": 12,
+    "receita_relevantes": 0.68987,
+    "grupos": {
+      "Promoção rende menos": {
+        "categorias": [
+          "health_beauty",
+          "computers_accessories",
+          "furniture_decor",
+          "housewares",
+          "cool_stuff",
+          "garden_tools",
+          "baby"
+        ],
+        "receita": 0.372467
+      },
+      "Sem evidência de sensibilidade": {
+        "categorias": [
+          "sports_leisure",
+          "auto"
+        ],
+        "receita": 0.116205
+      },
+      "Vigiar concorrência": {
+        "categorias": [
+          "watches_gifts",
+          "bed_bath_table",
+          "toys"
+        ],
+        "receita": 0.201198
+      }
+    }
+  },
+  "previsao": {
+    "categorias": 18,
+    "previsoes": 2160,
+    "wape": {
+      "Holt amortecido": [
+        0.2485,
+        0.3138,
+        0.3699
+      ],
+      "ingênuo": [
+        0.243,
+        0.278,
+        0.3424
+      ],
+      "média móvel 3": [
+        0.2573,
+        0.3069,
+        0.3291
+      ],
+      "suavização simples": [
+        0.2361,
+        0.2848,
+        0.3363
+      ]
+    },
+    "ganho_sobre_ingenuo": {
+      "Holt amortecido": [
+        -0.0224,
+        -0.1286,
+        -0.0802
+      ],
+      "ingênuo": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "média móvel 3": [
+        -0.0587,
+        -0.1039,
+        0.039
+      ],
+      "suavização simples": [
+        0.0286,
+        -0.0245,
+        0.0178
+      ]
+    }
+  }
+}

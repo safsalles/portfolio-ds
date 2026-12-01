@@ -1,0 +1,82 @@
+-- Medidas DAX do modelo. Nome de medida não pode repetir nome de coluna (por isso "Receita total", não "Receita"). Crie numa tabela vazia "Medidas" (Inserir dados > Tabela em branco).
+-- Relacionamentos: fato_itens[mes] -> dim_mes[mes]; fato_itens[categoria] -> elasticidades[categoria].
+
+Receita total = SUM ( fato_itens[receita] )
+
+Itens vendidos = COUNTROWS ( fato_itens )
+
+Pedidos = DISTINCTCOUNT ( fato_itens[order_id] )
+
+Ticket médio = DIVIDE ( [Receita total], [Pedidos] )
+
+-- frete pago pelo cliente em relação ao valor dos produtos (não é margem: o dataset não tem custo)
+Frete % do preço = DIVIDE ( SUM ( fato_itens[frete] ), [Receita total] )
+
+Receita mês anterior =
+VAR atual = MAX ( dim_mes[indice] )
+RETURN
+    CALCULATE ( [Receita total], ALL ( dim_mes ), dim_mes[indice] = atual - 1 )
+
+Variação vs mês anterior = DIVIDE ( [Receita total] - [Receita mês anterior], [Receita mês anterior] )
+
+-- participação da seleção atual no total da categoria/mês/região escolhidos
+Participação na receita =
+DIVIDE ( [Receita total], CALCULATE ( [Receita total], ALLSELECTED ( fato_itens ) ) )
+
+-- Medidas da tabela classificacao (use com o segmentador "recorte"):
+Produtos classificados = CALCULATE ( DISTINCTCOUNT ( classificacao[product_id] ), classificacao[classe_6] <> "sem classificação" )
+
+Receita da classificação = SUM ( classificacao[receita] )
+
+Participação por classe =
+DIVIDE ( [Receita da classificação], CALCULATE ( [Receita da classificação], ALL ( classificacao[classe_6] ) ) )
+
+-- Medidas da tabela elasticidades:
+Elasticidade média = AVERAGE ( elasticidades[elasticidade] )
+
+Categoria sensível a preço = IF ( [Elasticidade média] <= -1 && SELECTEDVALUE ( elasticidades[significativa] ) = TRUE (), "Elástica", "Não elástica ou indefinida" )
+
+-- cor das barras na página "Sensibilidade por categoria" (formatação condicional por valor do campo)
+Cor da evidência = IF ( SELECTEDVALUE ( elasticidades[significativa] ), "#111111", "#BDBDBD" )
+
+-- Colunas calculadas usadas no painel:
+-- elasticidades[Grupo de ação] =
+--     VAR part = DIVIDE ( CALCULATE ( [Receita total] ), CALCULATE ( [Receita total], ALL ( fato_itens ) ) )
+--     RETURN IF ( part < 0.03, "Receita menor",
+--         IF ( elasticidades[significativa] = FALSE (), "Sem evidência de sensibilidade",
+--             IF ( elasticidades[elasticidade] <= -1, "Vigiar concorrência", "Promoção rende menos" ) ) )
+-- elasticidades[Evidência] = IF ( elasticidades[significativa], "Significativa", "Sem evidência" )
+-- classificacao[Produto] = LEFT ( classificacao[product_id], 8 ) & "…"
+
+-- Formatos: Receita total, Receita mês anterior e Receita da classificação "R$ "#,0; Ticket médio "R$ "#,0.00;
+-- Pedidos, Itens vendidos e Produtos classificados #,0; Frete % do preço e Participação por classe 0.0%;
+-- Elasticidade média 0.00.
+
+
+// ===== Página inicial (Vasco Mercados), criadas pelo MCP em 2026-11-30 =====
+
+// fato_itens
+Participação da região = DIVIDE ( [Receita total], CALCULATE ( [Receita total], REMOVEFILTERS ( fato_itens[regiao] ) ) )   // 0.0%
+Participação do Sudeste = CALCULATE ( [Participação da região], fato_itens[regiao] = "Sudeste" )                          // 0.0%
+Cor da região = IF ( SELECTEDVALUE ( fato_itens[regiao] ) = "Sudeste", "#D62828", "#6C757D" )                           // pasta Formatação
+
+// elasticidades
+Participação por grupo de ação = DIVIDE ( [Receita total], CALCULATE ( [Receita total], REMOVEFILTERS ( elasticidades ) ) )   // 0.0%
+Participação vigiar = CALCULATE ( [Participação por grupo de ação], elasticidades[Grupo de ação] = "Vigiar concorrência" )      // 0.0%
+Categorias vigiar = CALCULATE ( COUNTROWS ( elasticidades ), elasticidades[Grupo de ação] = "Vigiar concorrência" )
+Categorias estimadas = COUNTROWS ( elasticidades )
+Categorias com evidência = CALCULATE ( COUNTROWS ( elasticidades ), elasticidades[significativa] = TRUE () )
+Cor do grupo = SWITCH ( SELECTEDVALUE ( elasticidades[Grupo de ação] ), "Vigiar concorrência", "#D62828", "Promoção rende menos", "#111111", "#BDBDBD" )
+// Início: pontos sem rótulo, por isso cinza escuro em vez do claro
+Cor do ponto = IF ( SELECTEDVALUE ( elasticidades[significativa] ), "#111111", "#6C757D" )
+// coluna calculada:
+// Linha do ponto = MOD ( RANKX ( ALL ( elasticidades ), elasticidades[elasticidade],, ASC ) - 1, 4 ) + 1
+
+// classificacao
+Produtos A-alta = CALCULATE ( COUNTROWS ( classificacao ), classificacao[recorte] = "Geral", classificacao[classe_6] = "A-alta" )
+Receita A-alta % = DIVIDE (
+    CALCULATE ( SUM ( classificacao[receita] ), REMOVEFILTERS ( classificacao ), classificacao[recorte] = "Geral", classificacao[classe_6] = "A-alta" ),
+    CALCULATE ( SUM ( classificacao[receita] ), REMOVEFILTERS ( classificacao ), classificacao[recorte] = "Geral" ) )   // 0.0%
+Cor da sensibilidade = SWITCH ( SELECTEDVALUE ( classificacao[Sensibilidade] ), "Sensíveis", "#D62828", "Pouco sensíveis", "#111111", "#BDBDBD" )
+// coluna calculada:
+// Sensibilidade = SWITCH ( classificacao[sensibilidade_categoria], "elástica", "Sensíveis", "inelástica", "Pouco sensíveis", "indefinida", "Sem conclusão", classificacao[sensibilidade_categoria] )

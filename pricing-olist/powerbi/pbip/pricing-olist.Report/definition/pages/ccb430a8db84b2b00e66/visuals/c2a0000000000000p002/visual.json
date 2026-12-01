@@ -1,0 +1,51 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "c2a0000000000000p002",
+  "position": {
+    "x": 32,
+    "y": 124,
+    "z": 100,
+    "width": 1856,
+    "height": 98,
+    "tabOrder": 100
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Em quais categorias o preço pesa na venda?",
+                    "textStyle": {
+                      "fontSize": "22pt",
+                      "color": "#111111",
+                      "fontFamily": "Segoe UI",
+                      "fontWeight": "bold"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Das 12 categorias que somam 69% da receita, 3 são sensíveis a preço (20% da receita): vigiar a concorrência. Outras 7 respondem pouco a preço (37%): promoção rende menos.",
+                    "textStyle": {
+                      "fontSize": "14pt",
+                      "color": "#495057",
+                      "fontFamily": "Segoe UI"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

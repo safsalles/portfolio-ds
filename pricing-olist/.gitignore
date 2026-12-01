@@ -1,0 +1,8 @@
+data/raw/
+__pycache__/
+.pytest_cache/
+*.pbix
+# projeto PBIP: o cache tem os dados carregados e as configurações são locais
+**/.pbi/cache.abf
+**/.pbi/localSettings.json
+powerbi/backup/
