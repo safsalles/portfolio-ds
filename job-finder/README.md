@@ -9,7 +9,7 @@ Bot que busca vagas em várias fontes, separa por categoria, prioriza futebol, a
 1. **Coleta** vagas em oito fontes:
    - [Remotar](https://remotar.com.br/): vagas remotas no Brasil, lidas com o Playwright.
    - [Gupy](https://portal.gupy.io/): vagas brasileiras, pela API pública do portal.
-   - LinkedIn: pela busca pública de vagas, **sem login**, para a conta não correr risco de ser banida. São poucas buscas por dia, com pausa entre elas; se o LinkedIn bloquear, o bot segue com as outras fontes.
+   - LinkedIn: pela busca pública de vagas, **sem login**, para a conta não correr risco de ser banida. São poucas buscas por dia, com pausa entre elas; se o LinkedIn bloquear, o bot segue com as outras fontes. A descrição só é aberta quando o título serve, e fica guardada por 30 dias: nas rodadas seguintes, só as vagas que vão para o e-mail são conferidas de novo (uma vez por dia), para tirar as encerradas.
    - Empresas de dados de futebol (Hudl, Genius Sports, Kitman Labs, Sportradar): pelas APIs públicas dos sistemas de vagas delas, que só listam vagas abertas.
    - [Jobs In Football](https://jobsinfootball.com/): vagas de clubes do mundo todo, com o Playwright.
    - [Glassdoor](https://www.glassdoor.com.br/): busca com o filtro de trabalho remoto do site, com o Playwright. O trecho da descrição no card entra na afinidade.
@@ -20,6 +20,8 @@ Bot que busca vagas em várias fontes, separa por categoria, prioriza futebol, a
 2. **Classifica** cada vaga pelo título em uma categoria: Analytics Futebol, Análise de Dados, Analista de BI, Automação com IA (automação e adoção de IA nas áreas, sem vagas de engenharia de IA), Supply, Revenue e Inteligência Comercial, Analista/Assistente Administrativo ou Outras (Engenharia de Produção/Planejamento). Vagas fora delas, estágios e títulos com termos de exclusão são descartados.
    O que o bot descarta pelo título ou pela descrição, nos dois e-mails:
    - **Data science / machine learning** só em nível de abertura (analista de dados e de BI sênior continuam entrando) (júnior, jr, entry, associate ou "I"); sem nível no título, cai fora.
+   - **Finanças e contabilidade** (contador, analista financeiro, orçamento, tesouraria) ficam de fora, mas "analista de dados em finanças" ou "em contabilidade" entra, porque é vaga de dados.
+   - **Vagas já resolvidas ou encerradas**: a Gupy e o LinkedIn ainda listam vagas fechadas, então o bot confere a página e tira as que fecharam. Vaga que você já respondeu não volta, mesmo republicada com outro link ou código.
    - **Engenharia de dados** (data engineer, analytics engineer...), inclusive nas vagas de futebol.
    - **Vagas exclusivas para PcD ou minorias** (PcD, vaga afirmativa, exclusiva para mulheres, pessoas negras, LGBT, 50+...). "PcD são bem-vindas" não conta como exclusiva.
    - **Vagas em inglês** só entram se aceitarem o Brasil: as que exigem residência ou permissão de trabalho em outros países saem. As funções operacionais em inglês (data entry, data operator, administrative assistant e administrative analyst) são buscadas no LinkedIn.

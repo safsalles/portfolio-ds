@@ -20,6 +20,8 @@ A bot that collects jobs from several sources, sorts them into categories, puts 
 2. **Classifies** each job by title into a category: Football Analytics, Data Analysis, BI Analyst, AI Automation (automating and adopting AI across business areas, excluding AI engineering), Supply, Revenue and Commercial Intelligence, Administrative Analyst/Assistant, or Other (Production/Planning Engineering). Jobs outside these, internships, and titles with excluded terms are dropped.
    What the bot drops by title or description, in both emails:
    - **Data science / machine learning** only at entry level (senior data and BI analysts are still kept) (junior, jr, entry, associate or "I"); with no level in the title, it is dropped.
+   - **Finance and accounting** roles (accountant, financial analyst, budgeting, treasury) are dropped, but "data analyst in finance" or "in accounting" is kept, because it is a data job.
+   - **Jobs already handled or closed**: Gupy and LinkedIn still list closed jobs, so the bot checks the page and drops the ones that closed. A job you already answered does not come back, even if reposted with another link or code.
    - **Data engineering** (data engineer, analytics engineer...), football jobs included.
    - **Jobs exclusive to people with disabilities or minorities** (PcD, affirmative positions, women only, Black candidates, LGBT, 50+...). "PcD are welcome" doesn't count as exclusive.
    - **English-language jobs** are kept only if they accept Brazil: those requiring residence or work authorization elsewhere are dropped. Operational roles in English (data entry, data operator, administrative assistant and administrative analyst) are searched on LinkedIn.
