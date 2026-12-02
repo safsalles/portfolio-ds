@@ -1,0 +1,39 @@
+table dim_causa
+	lineageTag: b983ea41-c7cc-5c99-8433-a672a39035e5
+
+	/// Cor fixa de cada causa nos gráficos.
+	measure 'Cor da causa' = SWITCH ( SELECTEDVALUE ( dim_causa[causa] ), "Compra", "#111111", "Supply", "#D62828", "Logística", "#6C757D", "Fornecedor", "#ADB5BD", "Desbalanceamento", "#8E1B1B", "#BDBDBD" )
+		lineageTag: be3e84ca-98d3-59af-997d-e4fa0c0c450f
+
+	column causa_id
+		dataType: int64
+		formatString: 0
+		lineageTag: ccb45a39-bec7-5ce4-9380-e4642c26d27f
+		summarizeBy: none
+		sourceColumn: causa_id
+
+	column causa
+		dataType: string
+		lineageTag: e0fc8174-13a2-5735-87b1-102427c4262b
+		summarizeBy: none
+		sourceColumn: causa
+
+	column dono
+		dataType: string
+		lineageTag: b586fa86-a13d-581a-a370-ecc2bf785eab
+		summarizeBy: none
+		sourceColumn: dono
+
+	partition dim_causa = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "dim_causa.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"causa_id", Int64.Type}, {"causa", type text}, {"dono", type text}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+

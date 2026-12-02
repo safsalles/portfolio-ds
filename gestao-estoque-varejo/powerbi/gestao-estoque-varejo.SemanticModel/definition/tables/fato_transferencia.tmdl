@@ -1,0 +1,89 @@
+table fato_transferencia
+	lineageTag: f93bc8ca-b6ba-5164-878a-387be874a6f2
+
+	/// Transferências sugeridas entre lojas.
+	measure Transferências = COUNTROWS ( fato_transferencia )
+		formatString: #,0
+		lineageTag: 16456da0-51f2-5b7a-af7d-49a906b859fd
+
+	/// Caixas das transferências sugeridas.
+	measure 'Caixas a transferir' = SUM ( fato_transferencia[caixas] )
+		formatString: #,0
+		lineageTag: 6716fdae-60c5-50a9-ad3a-cb52c34971a4
+
+	/// Venda que deixa de se perder se o item zerado receber a transferência amanhã em vez de esperar o abastecimento normal (pedido de compra + prazo do fornecedor + prazo CD→loja).
+	measure 'Perda evitada' = SUM ( fato_transferencia[perda_evitada] )
+		formatString: "US$ "#,0
+		lineageTag: a6df5877-afe6-539d-8e53-894fe4a0797a
+
+	column prioridade
+		dataType: int64
+		formatString: 0
+		lineageTag: 3e19166f-fbc3-56cd-a83d-592870d7f8ad
+		summarizeBy: sum
+		sourceColumn: prioridade
+
+	column regiao
+		dataType: string
+		lineageTag: 25052ff5-bc65-54d6-ad73-eb95f0561118
+		summarizeBy: none
+		sourceColumn: regiao
+
+	column produto
+		dataType: string
+		lineageTag: 3522d6af-65cd-5b49-bba2-08488b194b8c
+		summarizeBy: none
+		sourceColumn: produto
+
+	column loja_origem
+		dataType: string
+		lineageTag: b93d30a1-1a62-585c-8eb9-c68a7e5c6983
+		summarizeBy: none
+		sourceColumn: loja_origem
+
+	column loja_destino
+		dataType: string
+		lineageTag: 9d141b3e-6047-5793-a18b-ca4e78123842
+		summarizeBy: none
+		sourceColumn: loja_destino
+
+	column caixas
+		dataType: int64
+		formatString: 0
+		lineageTag: 8728df0a-38b3-5baa-8f3e-f7887fc9e19b
+		summarizeBy: sum
+		sourceColumn: caixas
+
+	column unidades
+		dataType: int64
+		formatString: 0
+		lineageTag: d864e775-aa52-52c0-816c-791c44089644
+		summarizeBy: sum
+		sourceColumn: unidades
+
+	column tipo
+		dataType: string
+		lineageTag: a9612c2a-7436-5894-a8c0-cf47b463bbde
+		summarizeBy: none
+		sourceColumn: tipo
+
+	column perda_evitada
+		dataType: double
+		formatString: "US$ "#,0.00
+		lineageTag: 39b28cbf-cdad-5464-96cb-87994e5a57bc
+		summarizeBy: sum
+		sourceColumn: perda_evitada
+
+	partition fato_transferencia = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "fato_transferencia.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"prioridade", Int64.Type}, {"regiao", type text}, {"produto", type text}, {"loja_origem", type text}, {"loja_destino", type text}, {"caixas", Int64.Type}, {"unidades", Int64.Type}, {"tipo", type text}, {"perda_evitada", type number}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+
