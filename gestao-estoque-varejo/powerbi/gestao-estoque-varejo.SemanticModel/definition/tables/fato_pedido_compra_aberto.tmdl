@@ -1,0 +1,93 @@
+table fato_pedido_compra_aberto
+	lineageTag: 90a4e174-17fd-50d0-9932-6b55e109b90a
+
+	/// Pedidos ao fornecedor ainda não entregues (do CD e de entrega direta na loja).
+	measure 'Pedidos em aberto' = COUNTROWS ( fato_pedido_compra_aberto )
+		formatString: #,0
+		lineageTag: 461f707c-ac96-5157-bc2d-b7082627b354
+
+	/// Pedidos abertos há mais dias que o prazo médio do fornecedor.
+	measure 'Pedidos atrasados' = CALCULATE ( COUNTROWS ( fato_pedido_compra_aberto ), fato_pedido_compra_aberto[atrasado] = 1 )
+		formatString: #,0
+		lineageTag: 19b3ea93-8dd7-52cb-8ca4-927b334ae6a9
+
+	column regiao
+		dataType: string
+		lineageTag: ded27274-a4a4-5ba2-a578-2e8ff7232ad3
+		summarizeBy: none
+		sourceColumn: regiao
+
+	column produto
+		dataType: string
+		lineageTag: bf13df44-f435-5554-9d17-9d48051be2c7
+		summarizeBy: none
+		sourceColumn: produto
+
+	column fornecedor_id
+		dataType: int64
+		formatString: 0
+		lineageTag: cf7fa45d-851c-5a0f-8d1b-13dd4a9e1bfa
+		summarizeBy: none
+		sourceColumn: fornecedor_id
+
+	column data_pedido
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: dc0657a2-f2b7-51a1-98a1-3058bcf148f7
+		summarizeBy: none
+		sourceColumn: data_pedido
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column idade_dias
+		dataType: int64
+		formatString: 0
+		lineageTag: b0041113-984c-53ce-9c09-58ae752b69fb
+		summarizeBy: sum
+		sourceColumn: idade_dias
+
+	column caixas
+		dataType: int64
+		formatString: 0
+		lineageTag: 038380b7-e72f-535b-b44a-4e2da9fc1e90
+		summarizeBy: sum
+		sourceColumn: caixas
+
+	column prazo_medio_dias
+		dataType: double
+		lineageTag: 4647e5d1-2686-5723-811e-6c56daeb33f7
+		summarizeBy: sum
+		sourceColumn: prazo_medio_dias
+
+	column atrasado
+		dataType: int64
+		formatString: 0
+		lineageTag: 920abfb4-9cb6-5e74-a107-115416ea8256
+		summarizeBy: sum
+		sourceColumn: atrasado
+
+	column tipo
+		dataType: string
+		lineageTag: 13287074-066c-5309-9f39-546ea8475905
+		summarizeBy: none
+		sourceColumn: tipo
+
+	column loja
+		dataType: string
+		lineageTag: 5b142018-55d3-5e6e-9b54-c1b3187370d9
+		summarizeBy: none
+		sourceColumn: loja
+
+	partition fato_pedido_compra_aberto = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "fato_pedido_compra_aberto.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"regiao", type text}, {"produto", type text}, {"fornecedor_id", Int64.Type}, {"data_pedido", type date}, {"idade_dias", Int64.Type}, {"caixas", Int64.Type}, {"prazo_medio_dias", type number}, {"atrasado", Int64.Type}, {"tipo", type text}, {"loja", type text}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,373 @@
+table fato_estoque_hoje
+	lineageTag: c3b9abb7-6c6a-5030-8980-02dde9898ddc
+
+	/// Combinações loja x produto ativas (situação de compra simulada).
+	measure 'Itens ativos' = CALCULATE ( COUNTROWS ( fato_estoque_hoje ), fato_estoque_hoje[ativo] = 1 )
+		formatString: #,0
+		lineageTag: 78b217e6-462b-551d-a1cb-d8eb006d8597
+
+	/// Combinações loja x produto ativas com estoque zero na loja hoje.
+	measure 'Itens zerados' = CALCULATE ( COUNTROWS ( fato_estoque_hoje ), fato_estoque_hoje[ruptura] = 1 )
+		formatString: #,0
+		lineageTag: c0493ba0-57b8-5176-937e-4ab7f587af52
+
+	/// Itens zerados dividido pelos itens ativos. Num produto: lojas zeradas / lojas onde ele está ativo.
+	measure 'Ruptura loja x produto %' = DIVIDE ( [Itens zerados], [Itens ativos] )
+		formatString: 0.0%
+		lineageTag: ffa5ef26-435b-5682-a3fe-232d21f88a88
+
+	/// Produtos ativos em pelo menos uma loja.
+	measure 'Produtos ativos' = CALCULATE ( DISTINCTCOUNT ( fato_estoque_hoje[produto] ), fato_estoque_hoje[ativo] = 1 )
+		formatString: #,0
+		lineageTag: 72bb23bd-a88b-5ba2-b527-a56fb604f8a9
+
+	/// Produtos zerados em pelo menos uma loja.
+	measure 'Produtos com ruptura' = CALCULATE ( DISTINCTCOUNT ( fato_estoque_hoje[produto] ), fato_estoque_hoje[ruptura] = 1 )
+		formatString: #,0
+		lineageTag: b27373de-38e3-569d-ab90-77a0e2cf112b
+
+	/// Produtos zerados em alguma loja dividido pelos produtos ativos.
+	measure 'Ruptura total %' = DIVIDE ( [Produtos com ruptura], [Produtos ativos] )
+		formatString: 0.0%
+		lineageTag: 51f650d5-e518-5c73-9f7f-b97d5f6d89d7
+
+	/// Itens zerados cuja causa é atraso do fornecedor.
+	measure 'Zerados por fornecedor' = CALCULATE ( [Itens zerados], dim_causa[causa] = "Fornecedor" )
+		formatString: #,0
+		lineageTag: f4f4b2c3-5890-526f-a8a7-c63a00aeb7bd
+
+	/// Itens zerados cuja área responsável é Compras.
+	measure 'Zerados por Compras' = CALCULATE ( [Itens zerados], dim_causa[dono] = "Compras" )
+		formatString: #,0
+		lineageTag: 438f6f52-ede7-5f0b-b310-a1947f79021b
+
+	/// Itens zerados que são curva A na loja.
+	measure 'Curva A zerados' = CALCULATE ( [Itens zerados], fato_estoque_hoje[curva] = "A" )
+		formatString: #,0
+		lineageTag: 7bd65e01-a310-5eaf-8d90-2cabc950c6e3
+
+	/// Parte da ruptura loja x produto que vem de cada causa, área ou departamento; as partes somam a ruptura total.
+	measure 'Ruptura da área (p.p.)' = DIVIDE ( [Itens zerados], CALCULATE ( [Itens ativos], REMOVEFILTERS ( dim_causa ), REMOVEFILTERS ( dim_produto ) ) )
+		formatString: 0.00%
+		lineageTag: b044fe71-e1f5-53a3-8d08-37c52abb8041
+
+	/// Pontos de ruptura cuja área responsável é Compras.
+	measure 'Ruptura Compras' = CALCULATE ( [Ruptura da área (p.p.)], dim_causa[dono] = "Compras" )
+		formatString: 0.0%
+		lineageTag: 59bcc97f-2200-5d32-899a-c1a4a87a21f7
+
+	/// Pontos de ruptura cuja área responsável é Supply (inclui desbalanceamento).
+	measure 'Ruptura Supply' = CALCULATE ( [Ruptura da área (p.p.)], dim_causa[dono] = "Supply" )
+		formatString: 0.0%
+		lineageTag: cc33c652-1faa-58fe-9452-21a408f9da38
+
+	/// Pontos de ruptura cuja área responsável é Logística.
+	measure 'Ruptura Logística' = CALCULATE ( [Ruptura da área (p.p.)], dim_causa[dono] = "Logística" )
+		formatString: 0.0%
+		lineageTag: 8552d195-0153-5789-87b5-57e6a61a89cc
+
+	/// Pontos de ruptura cuja área responsável é o fornecedor.
+	measure 'Ruptura Fornecedor' = CALCULATE ( [Ruptura da área (p.p.)], dim_causa[dono] = "Fornecedor" )
+		formatString: 0.0%
+		lineageTag: 4479b1cf-0ef8-541c-b674-c921818cf9d8
+
+	/// Caixas acima do estoque ideal, que poderiam ser transferidas entre lojas.
+	measure 'Excedente transferível (caixas)' = SUMX ( fato_estoque_hoje, MAX ( fato_estoque_hoje[excedente_cx], 0 ) )
+		formatString: #,0
+		lineageTag: a660c6ec-e09c-536d-9c72-6e48d5372204
+
+	/// Venda perdida desde que o item zerou: dias zerado × venda média diária (90 dias) × preço de hoje.
+	measure 'Perda até hoje' = SUM ( fato_estoque_hoje[perda_ate_hoje] )
+		formatString: "US$ "#,0
+		lineageTag: 29051bfb-f7c0-5354-88be-fc958ba6c148
+
+	/// Venda que ainda vai se perder até a volta prevista do produto: dias até voltar × venda média × preço.
+	measure 'Perda projetada' = SUM ( fato_estoque_hoje[perda_projetada] )
+		formatString: "US$ "#,0
+		lineageTag: 2b809499-6271-5d92-b64c-07a161ec90e1
+
+	/// Perda até hoje mais a projetada.
+	measure 'Perda total' = [Perda até hoje] + [Perda projetada]
+		formatString: "US$ "#,0
+		lineageTag: 8d278148-7974-5a6b-a98c-9e013f1cb66b
+
+	/// Venda média diária dos últimos 90 dias a preço de hoje, só dos itens ativos.
+	measure 'Venda diária (US$)' = SUMX ( FILTER ( fato_estoque_hoje, fato_estoque_hoje[ativo] = 1 ), fato_estoque_hoje[venda_media_un] * fato_estoque_hoje[preco] )
+		formatString: "US$ "#,0
+		lineageTag: c96ad0fa-cba1-51e1-a403-1ce8cd710675
+
+	/// Parte da venda diária de cada curva da loja.
+	measure '% da venda' = DIVIDE ( [Venda diária (US$)], CALCULATE ( [Venda diária (US$)], REMOVEFILTERS ( fato_estoque_hoje[curva] ) ) )
+		formatString: 0.0%
+		lineageTag: da502d4b-d88b-5514-8b75-79ae2ef35b82
+
+	/// Parte dos itens zerados de cada curva da loja.
+	measure '% dos zerados' = DIVIDE ( [Itens zerados], CALCULATE ( [Itens zerados], REMOVEFILTERS ( fato_estoque_hoje[curva] ) ) )
+		formatString: 0.0%
+		lineageTag: 3f5c0012-a865-54d5-b8e3-15bc6d6b5b4e
+
+	/// Itens ativos com estoque na loja.
+	measure 'Itens com estoque' = CALCULATE ( COUNTROWS ( fato_estoque_hoje ), fato_estoque_hoje[ativo] = 1, fato_estoque_hoje[estoque_loja_un] > 0 )
+		formatString: #,0
+		lineageTag: e7b49d41-43e1-5fdf-9395-d6e753e94138
+
+	/// Itens com estoque no sistema e sem venda há mais de 3 (A), 7 (B) ou 14 (C) dias, com venda esperada de 3 unidades ou mais.
+	measure 'Ruptura de venda (itens)' = CALCULATE ( COUNTROWS ( fato_estoque_hoje ), fato_estoque_hoje[ruptura_venda] = 1 )
+		formatString: #,0
+		lineageTag: 410897fc-e527-51e5-bd5d-0ce07d378aac
+
+	/// Itens com ruptura de venda sobre os itens ativos com estoque. Dono: Loja.
+	measure 'Ruptura de venda %' = DIVIDE ( [Ruptura de venda (itens)], [Itens com estoque] )
+		formatString: 0.0%
+		lineageTag: 9faeb7e1-4b2f-5aab-a537-2d29d3fe7b5a
+
+	/// Venda esperada e não feita nos itens com ruptura de venda: dias sem venda × venda média × preço.
+	measure 'Venda perdida na gôndola' = SUMX ( FILTER ( fato_estoque_hoje, fato_estoque_hoje[ruptura_venda] = 1 ), fato_estoque_hoje[dias_sem_venda] * fato_estoque_hoje[venda_media_un] * fato_estoque_hoje[preco] )
+		formatString: "US$ "#,0
+		lineageTag: 3d03a639-0c6f-59a0-b1f2-a4d02f920c1a
+
+	/// Estoque das lojas a custo.
+	measure 'Valor do estoque nas lojas' = SUM ( fato_estoque_hoje[valor_custo_loja] )
+		formatString: "US$ "#,0
+		lineageTag: 665b43bb-985f-517d-ae63-7672558e21ff
+
+	/// Itens ativos com estoque na faixa 'abaixo' em relação ao estoque ideal.
+	measure 'Itens abaixo' = CALCULATE ( COUNTROWS ( fato_estoque_hoje ), fato_estoque_hoje[faixa_ideal] = "abaixo" )
+		formatString: #,0
+		lineageTag: e50c310c-38f1-5909-a22e-66e418128809
+
+	/// Itens ativos com estoque na faixa 'ok' em relação ao estoque ideal.
+	measure 'Itens ok' = CALCULATE ( COUNTROWS ( fato_estoque_hoje ), fato_estoque_hoje[faixa_ideal] = "ok" )
+		formatString: #,0
+		lineageTag: eb3c9b70-1f30-53b6-905f-425a4da216e1
+
+	/// Itens ativos com estoque na faixa 'acima' em relação ao estoque ideal.
+	measure 'Itens acima' = CALCULATE ( COUNTROWS ( fato_estoque_hoje ), fato_estoque_hoje[faixa_ideal] = "acima" )
+		formatString: #,0
+		lineageTag: dd25335d-06aa-571a-98b1-f4d54974faa8
+
+	/// Parte dos itens ativos com estoque que está abaixo do ideal (zerados ficam de fora: são ruptura).
+	measure 'Itens abaixo %' = DIVIDE ( [Itens abaixo], [Itens com estoque] )
+		formatString: 0.0%
+		lineageTag: d1ff97a0-e84f-566d-90a3-4bbf2c207230
+
+	/// Parte dos itens ativos com estoque que está ok do ideal (zerados ficam de fora: são ruptura).
+	measure 'Itens ok %' = DIVIDE ( [Itens ok], [Itens com estoque] )
+		formatString: 0.0%
+		lineageTag: 40f27098-f0ab-5478-8ed2-b4941c2b5634
+
+	/// Parte dos itens ativos com estoque que está acima do ideal (zerados ficam de fora: são ruptura).
+	measure 'Itens acima %' = DIVIDE ( [Itens acima], [Itens com estoque] )
+		formatString: 0.0%
+		lineageTag: 290cff4f-35d3-51c1-b3fe-c7317e7d1512
+
+	/// Dinheiro parado: unidades acima do ideal, a custo, nos itens com mais de 1,5× o ideal e 1 caixa de sobra.
+	measure 'Valor acima do ideal' = SUM ( fato_estoque_hoje[valor_acima_ideal] )
+		formatString: "US$ "#,0
+		lineageTag: 37ddb11a-bc05-50be-9b42-ca1a788bc739
+
+	column loja
+		dataType: string
+		lineageTag: 5a4d7784-8129-5f46-88aa-0c61ac388f51
+		summarizeBy: none
+		sourceColumn: loja
+
+	column produto
+		dataType: string
+		lineageTag: 66498d36-13f4-507e-bb7e-6f97640c29df
+		summarizeBy: none
+		sourceColumn: produto
+
+	column ativo
+		dataType: int64
+		formatString: 0
+		lineageTag: 3b4fe88c-0f03-5bf6-a1c2-7d61fc096a08
+		summarizeBy: none
+		sourceColumn: ativo
+
+	column curva
+		dataType: string
+		lineageTag: ac430bfd-138e-5960-823f-cdd43025e430
+		summarizeBy: none
+		sourceColumn: curva
+
+	column estoque_loja_un
+		dataType: int64
+		formatString: 0
+		lineageTag: ae138590-2360-5487-aada-9ec184549bdd
+		summarizeBy: sum
+		sourceColumn: estoque_loja_un
+
+	column estoque_loja_cx
+		dataType: int64
+		formatString: 0
+		lineageTag: a7acad8f-9809-5232-8ca8-39b2a2d63947
+		summarizeBy: sum
+		sourceColumn: estoque_loja_cx
+
+	column ideal_cx
+		dataType: int64
+		formatString: 0
+		lineageTag: cc04ef90-7d32-5705-a752-6bafe1007c46
+		summarizeBy: sum
+		sourceColumn: ideal_cx
+
+	column excedente_cx
+		dataType: int64
+		formatString: 0
+		lineageTag: 59481672-9610-5300-8b44-4c8a170a216a
+		summarizeBy: sum
+		sourceColumn: excedente_cx
+
+	column em_transito
+		dataType: int64
+		formatString: 0
+		lineageTag: c709334d-8dd2-50cb-8184-dbc1543a79a9
+		summarizeBy: sum
+		sourceColumn: em_transito
+
+	column transito_idade_dias
+		dataType: int64
+		formatString: 0
+		lineageTag: 91cdb806-1518-5344-989e-3308eea23878
+		summarizeBy: sum
+		sourceColumn: transito_idade_dias
+
+	column reposicao_aberta
+		dataType: int64
+		formatString: 0
+		lineageTag: 58a92b63-10bc-54ae-bedb-3e86e5bedc44
+		summarizeBy: sum
+		sourceColumn: reposicao_aberta
+
+	column ruptura
+		dataType: int64
+		formatString: 0
+		lineageTag: 1adb863c-6bac-51ba-a3c5-57454a728a8f
+		summarizeBy: none
+		sourceColumn: ruptura
+
+	column causa_id
+		dataType: int64
+		formatString: 0
+		lineageTag: b89b0328-a173-5c03-bbf2-678d433b72f1
+		summarizeBy: none
+		sourceColumn: causa_id
+
+	column subtipo
+		dataType: string
+		lineageTag: 67f2bfd1-c3fb-5721-9e19-408a6ea52b1d
+		summarizeBy: none
+		sourceColumn: subtipo
+
+	column dias_zerado
+		dataType: int64
+		formatString: 0
+		lineageTag: 938bb993-cc11-5dc5-8459-ffac5176dcee
+		summarizeBy: sum
+		sourceColumn: dias_zerado
+
+	column volta_prevista
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 031e538a-2b2f-552c-9428-014e8657c649
+		summarizeBy: none
+		sourceColumn: volta_prevista
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column venda_media_un
+		dataType: double
+		formatString: 0.00
+		lineageTag: 630a2155-afa8-5447-9299-8ac250c3e571
+		summarizeBy: sum
+		sourceColumn: venda_media_un
+
+	column preco
+		dataType: double
+		formatString: "US$ "#,0.00
+		lineageTag: 066ab65c-5097-5506-8657-bcd2f5febd69
+		summarizeBy: sum
+		sourceColumn: preco
+
+	column custo_un
+		dataType: double
+		formatString: "US$ "#,0.00
+		lineageTag: c2e35a1a-1be4-514e-9973-b94c9cf22604
+		summarizeBy: sum
+		sourceColumn: custo_un
+
+	column perda_ate_hoje
+		dataType: double
+		formatString: "US$ "#,0.00
+		lineageTag: c369f2bc-69e6-55db-8144-4613a8f443f8
+		summarizeBy: sum
+		sourceColumn: perda_ate_hoje
+
+	column perda_projetada
+		dataType: double
+		formatString: "US$ "#,0.00
+		lineageTag: 628610e9-8b20-5d15-a764-7de6cf6f53e6
+		summarizeBy: sum
+		sourceColumn: perda_projetada
+
+	column dias_sem_venda
+		dataType: int64
+		formatString: 0
+		lineageTag: 51ab8c22-ae13-54fe-a166-3579d0131816
+		summarizeBy: sum
+		sourceColumn: dias_sem_venda
+
+	column ruptura_venda
+		dataType: int64
+		formatString: 0
+		lineageTag: 06222bd2-fe2d-58dc-ab6f-85d4371a7bf8
+		summarizeBy: sum
+		sourceColumn: ruptura_venda
+
+	column faixa_ideal
+		dataType: string
+		lineageTag: 5e2c1ad4-fee4-5a09-8440-1355e7070f19
+		summarizeBy: none
+		sourceColumn: faixa_ideal
+
+	column valor_custo_loja
+		dataType: double
+		formatString: "US$ "#,0.00
+		lineageTag: 3466ee52-2a08-5cd9-956e-9433b1eeba7e
+		summarizeBy: sum
+		sourceColumn: valor_custo_loja
+
+	column curva_grupo
+		dataType: string
+		lineageTag: 3aa436a4-4922-5b62-aafe-8f170372b079
+		summarizeBy: none
+		sourceColumn: curva_grupo
+
+	column valor_acima_ideal
+		dataType: double
+		formatString: "US$ "#,0.00
+		lineageTag: 779d3676-0aa1-5713-9bec-44a5cd801cf3
+		summarizeBy: sum
+		sourceColumn: valor_acima_ideal
+
+	column ddv_produto
+		dataType: double
+		formatString: 0
+		lineageTag: a51e3157-1bea-572b-8e39-e1aa56e7a308
+		summarizeBy: sum
+		sourceColumn: ddv_produto
+
+	partition fato_estoque_hoje = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "fato_estoque_hoje.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"loja", type text}, {"produto", type text}, {"ativo", Int64.Type}, {"curva", type text}, {"estoque_loja_un", Int64.Type}, {"estoque_loja_cx", Int64.Type}, {"ideal_cx", Int64.Type}, {"excedente_cx", Int64.Type}, {"em_transito", Int64.Type}, {"transito_idade_dias", Int64.Type}, {"reposicao_aberta", Int64.Type}, {"ruptura", Int64.Type}, {"causa_id", Int64.Type}, {"subtipo", type text}, {"dias_zerado", Int64.Type}, {"volta_prevista", type date}, {"venda_media_un", type number}, {"preco", type number}, {"custo_un", type number}, {"perda_ate_hoje", type number}, {"perda_projetada", type number}, {"dias_sem_venda", Int64.Type}, {"ruptura_venda", Int64.Type}, {"faixa_ideal", type text}, {"valor_custo_loja", type number}, {"curva_grupo", type text}, {"valor_acima_ideal", type number}, {"ddv_produto", type number}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+

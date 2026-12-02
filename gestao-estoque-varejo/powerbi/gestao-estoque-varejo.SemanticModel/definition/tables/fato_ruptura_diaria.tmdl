@@ -1,0 +1,61 @@
+table fato_ruptura_diaria
+	lineageTag: 4ca9ab7f-55dc-538f-84d1-264b40abf96c
+
+	/// Itens zerados somados no período em contexto.
+	measure 'Zerados no dia' = SUM ( fato_ruptura_diaria[itens_zerados] )
+		formatString: #,0
+		lineageTag: 429b6486-9a74-5853-804a-cac3f62954d0
+
+	/// Média diária de itens zerados sobre itens ativos (loja x produto), últimos 90 dias.
+	measure 'Ruptura diária %' = DIVIDE ( [Zerados no dia], SUM ( fato_ativos[itens_ativos] ) * DISTINCTCOUNT ( dim_data[data] ) )
+		formatString: 0.0%
+		lineageTag: b597b766-6b3c-5db2-bc4e-2130ce1152b3
+
+	column data
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: e9626e29-ee86-5d3d-866e-9911969ec31c
+		summarizeBy: none
+		sourceColumn: data
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column loja
+		dataType: string
+		lineageTag: 8f1dc8cb-83a3-5285-a7d7-4b118bd21164
+		summarizeBy: none
+		sourceColumn: loja
+
+	column categoria
+		dataType: string
+		lineageTag: f8b26a57-f9e9-5096-a866-6975b641399b
+		summarizeBy: none
+		sourceColumn: categoria
+
+	column causa_id
+		dataType: int64
+		formatString: 0
+		lineageTag: be28efaa-b1b3-51e4-ada6-b5502a5a6e32
+		summarizeBy: none
+		sourceColumn: causa_id
+
+	column itens_zerados
+		dataType: int64
+		formatString: 0
+		lineageTag: db197a9f-139a-5e9b-ba5d-85eb835bfbfc
+		summarizeBy: sum
+		sourceColumn: itens_zerados
+
+	partition fato_ruptura_diaria = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "fato_ruptura_diaria.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"data", type date}, {"loja", type text}, {"categoria", type text}, {"causa_id", Int64.Type}, {"itens_zerados", Int64.Type}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+
