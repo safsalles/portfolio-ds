@@ -1,0 +1,35 @@
+table dim_comprador
+	lineageTag: 2ae999da-ac65-5289-9074-c7c2c4964ae1
+
+	column comprador_id
+		dataType: int64
+		formatString: 0
+		lineageTag: f381fd90-2a44-5d4f-8b5a-4126dbc74e9a
+		summarizeBy: none
+		sourceColumn: comprador_id
+
+	column comprador
+		dataType: string
+		lineageTag: 60787d49-9c4f-56f6-8a5d-07347a7e37dd
+		summarizeBy: none
+		sourceColumn: comprador
+
+	column departamentos
+		dataType: string
+		lineageTag: a3eaefbb-f19a-5461-adc1-a1d5deed6827
+		summarizeBy: none
+		sourceColumn: departamentos
+
+	partition dim_comprador = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "dim_comprador.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"comprador_id", Int64.Type}, {"comprador", type text}, {"departamentos", type text}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+

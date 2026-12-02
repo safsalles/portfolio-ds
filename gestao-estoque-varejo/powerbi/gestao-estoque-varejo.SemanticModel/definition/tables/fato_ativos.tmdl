@@ -1,0 +1,35 @@
+table fato_ativos
+	lineageTag: 8f52b42a-1e21-5ac6-9159-74c99559a524
+
+	column loja
+		dataType: string
+		lineageTag: fef2ea58-c7c3-57e9-a63c-200d0796c072
+		summarizeBy: none
+		sourceColumn: loja
+
+	column categoria
+		dataType: string
+		lineageTag: 32dcd92c-0e9a-523c-8220-3f43d475adec
+		summarizeBy: none
+		sourceColumn: categoria
+
+	column itens_ativos
+		dataType: int64
+		formatString: 0
+		lineageTag: 7bb77261-dc4f-5ec8-ada2-4e613e5441db
+		summarizeBy: sum
+		sourceColumn: itens_ativos
+
+	partition fato_ativos = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "fato_ativos.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"loja", type text}, {"categoria", type text}, {"itens_ativos", Int64.Type}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+

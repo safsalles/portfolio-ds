@@ -1,0 +1,136 @@
+"""Gera as imagens da página Início: ícones das áreas e o fluxograma de responsabilidade.
+
+Precisa do Windows (fontes Segoe UI e Segoe Fluent Icons). Uso: python gerar_icones.py
+"""
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFont
+
+PASTA = Path(__file__).resolve().parent / "assets" / "icones"
+FONTES = Path(r"C:\Windows\Fonts")
+ICONES = {"compras": 0xE7BF, "supply": 0xE895, "logistica": 0xE806, "fornecedor": 0xE7B8, "loja": 0xE719}
+
+ESC = 2                      # desenha em 2x para ficar nítido
+W, H = 1250, 880             # tamanho do visual na página (px do relatório)
+PRETO, VERMELHO, CINZA, BORDA, FUNDO_Q = "#111111", "#D62828", "#495057", "#BDBDBD", "#F2F2F2"
+
+
+def fonte(nome, pt):
+    return ImageFont.truetype(str(FONTES / nome), pt * ESC)
+
+
+def icone(nome, lado):
+    im = Image.new("RGBA", (lado, lado), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.ellipse((0, 0, lado - 1, lado - 1), fill=VERMELHO)
+    d.text((lado / 2, lado / 2), chr(ICONES[nome]), font=ImageFont.truetype(str(FONTES / "SegoeIcons.ttf"), lado // 2),
+           fill="white", anchor="mm")
+    return im
+
+
+def gerar_icones():
+    PASTA.mkdir(parents=True, exist_ok=True)
+    for nome in ICONES:
+        icone(nome, 240).save(PASTA / f"icone-{nome}.png")
+
+
+def fluxograma():
+    img = Image.new("RGB", (W * ESC, H * ESC), "white")
+    d = ImageDraw.Draw(img)
+    f_q, f_b, f_s, f_lbl = fonte("segoeui.ttf", 15), fonte("seguisb.ttf", 16), fonte("segoeui.ttf", 13), \
+        fonte("seguisb.ttf", 12)
+    s = lambda *v: [x * ESC for x in v]
+
+    def caixa(x, y, w, h, texto, tipo="q"):
+        """x, y = canto esquerdo e centro vertical."""
+        r = (x, y - h / 2, x + w, y + h / 2)
+        if tipo == "q":
+            d.rounded_rectangle(s(*r), radius=10 * ESC, fill=FUNDO_Q, outline=BORDA, width=2)
+            d.multiline_text(s(x + w / 2, y), texto, font=f_q, fill=PRETO, anchor="mm", align="center", spacing=4)
+        elif tipo == "raiz":
+            d.rounded_rectangle(s(*r), radius=10 * ESC, fill=PRETO)
+            d.multiline_text(s(x + w / 2, y), texto, font=f_b, fill="white", anchor="mm", align="center", spacing=4)
+        return r
+
+    def folha(x, y, area, nome, detalhe):
+        w, h = 200, 58
+        d.rounded_rectangle(s(x, y - h / 2, x + w, y + h / 2), radius=10 * ESC, fill="white", outline=BORDA, width=2)
+        ic = icone(area, 40 * ESC)
+        img.paste(ic, (int((x + 9) * ESC), int((y - 20) * ESC)), ic)
+        d.text(s(x + 58, y - 11), nome, font=f_b, fill=PRETO, anchor="lm")
+        d.text(s(x + 58, y + 12), detalhe, font=f_s, fill=CINZA, anchor="lm")
+        return (x, y)
+
+    def liga(r_pai, alvo, rotulo):
+        """Seta em cotovelo da borda direita do pai até a borda esquerda do alvo (x, y)."""
+        x0, y0 = r_pai[2], (r_pai[1] + r_pai[3]) / 2
+        x1, y1 = alvo
+        xm = x0 + 10
+        pts = [(x0, y0), (xm, y0), (xm, y1), (x1 - 2, y1)]
+        d.line([tuple(s(*p)) for p in pts], fill=CINZA, width=2 * ESC, joint="curve")
+        d.polygon([tuple(s(x1, y1)), tuple(s(x1 - 9, y1 - 5)), tuple(s(x1 - 9, y1 + 5))], fill=CINZA)
+        cor = VERMELHO if rotulo == "Sim" else CINZA
+        d.text(s(xm + 4, y1 - 4), rotulo, font=f_lbl, fill=cor, anchor="ld")
+
+    # colunas e linhas (em px do relatório); em cima o fluxo do CD, embaixo o da entrega direta
+    xL = W - 202                                  # folhas
+    ys = [48, 120, 200, 272, 352, 432, 504]       # folhas do CD
+    yd = [604, 676, 756, 828]                     # folhas da entrega direta
+    raiz = caixa(4, 494, 114, 84, "Produto ativo\nzerado na loja", "raiz")
+    q0 = caixa(146, 494, 118, 64, "Entregue direto\nna loja?")
+    q1 = caixa(306, 276, 124, 74, "Tem mercadoria\nem trânsito\npara a loja?")
+    q2 = caixa(472, 84, 150, 74, "O pedido tem mais\ndias que o prazo\nCD→loja?")
+    q3 = caixa(472, 352, 150, 64, "O CD tem estoque\ndo produto?")
+    q4 = caixa(664, 236, 162, 64, "O pedido de reposição\nfoi digitado?")
+    q5 = caixa(664, 392, 162, 64, "Outra loja da região\ntem excedente?")
+    q6 = caixa(868, 468, 124, 92, "Pedido de compra\nalém do prazo\ndo fornecedor?")
+    q7 = caixa(472, 716, 150, 64, "Pedido da loja ao\nfornecedor aberto?")
+    q8 = caixa(664, 640, 162, 74, "Aberto há mais dias\nque o prazo do\nfornecedor?")
+    q9 = caixa(664, 792, 162, 64, "Outra loja da região\ntem excedente?")
+
+    liga(raiz, (146, 494), "")
+    liga(q0, (306, 276), "Não")
+    liga(q0, (472, 716), "Sim")
+    liga(q1, (472, 84), "Sim")
+    liga(q1, (472, 352), "Não")
+    liga(q2, (xL, ys[0]), "Sim")
+    liga(q2, (xL, ys[1]), "Não")
+    liga(q3, (664, 236), "Sim")
+    liga(q3, (664, 392), "Não")
+    liga(q4, (xL, ys[2]), "Sim")
+    liga(q4, (xL, ys[3]), "Não")
+    liga(q5, (xL, ys[4]), "Sim")
+    liga(q5, (868, 468), "Não")
+    liga(q6, (xL, ys[5]), "Sim")
+    liga(q6, (xL, ys[6]), "Não")
+    liga(q7, (664, 640), "Sim")
+    liga(q7, (664, 792), "Não")
+    liga(q8, (xL, yd[0]), "Sim")
+    liga(q8, (xL, yd[1]), "Não")
+    liga(q9, (xL, yd[2]), "Sim")
+    liga(q9, (xL, yd[3]), "Não")
+
+    folha(xL, ys[0], "logistica", "Logística", "trânsito demorado")
+    folha(xL, ys[1], "supply", "Supply", "pedido tardio")
+    folha(xL, ys[2], "logistica", "Logística", "sem despacho")
+    folha(xL, ys[3], "supply", "Supply", "sem pedido")
+    folha(xL, ys[4], "supply", "Supply", "desbalanceamento")
+    folha(xL, ys[5], "fornecedor", "Fornecedor", "entrega atrasada")
+    folha(xL, ys[6], "compras", "Compras", "sem pedido ou tardio")
+    folha(xL, yd[0], "fornecedor", "Fornecedor", "entrega atrasada")
+    folha(xL, yd[1], "compras", "Compras", "pedido tardio")
+    folha(xL, yd[2], "supply", "Supply", "desbalanceamento")
+    folha(xL, yd[3], "compras", "Compras", "sem pedido")
+    # separa os dois fluxos
+    d.line([tuple(s(470, 560)), tuple(s(W - 4, 560))], fill=BORDA, width=ESC)
+    d.text(s(472, 572), "Entrega direta na loja (não passa pelo CD)", font=f_lbl, fill=CINZA, anchor="lt")
+    img.save(PASTA / "fluxograma.png")
+
+
+def main():
+    gerar_icones()
+    fluxograma()
+
+
+if __name__ == "__main__":
+    main()

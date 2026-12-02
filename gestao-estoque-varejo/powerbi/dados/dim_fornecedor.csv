@@ -1,0 +1,25 @@
+fornecedor_id,fornecedor,prazo_medio_dias,entregas_no_historico,prazo_pagamento_dias,curva_fornecedor
+0,Fornecedor 01,20.99,521,90,C
+1,Fornecedor 02,23.87,382,28,C
+2,Fornecedor 03,14.46,702,28,C
+3,Fornecedor 04,22.39,1372,60,A
+4,Fornecedor 05,18.65,1460,28,B
+5,Fornecedor 06,26.38,1304,60,A
+6,Fornecedor 07,19.16,3338,60,A
+7,Fornecedor 08,9.63,4969,60,A
+8,Fornecedor 09,9.76,4980,28,A
+9,Fornecedor 10,9.13,3567,90,A
+10,Fornecedor 11,6.5,4208,45,A
+11,Fornecedor 12,11.25,3583,28,A
+12,Fornecedor 13,8.88,626,45,B
+13,Fornecedor 14,16.88,585,90,B
+14,Fornecedor 15,22.5,542,90,B
+15,Fornecedor 16,15.62,1250,28,A
+16,Fornecedor 17,16.2,1064,60,A
+17,Fornecedor 18,21.67,847,28,A
+18,Fornecedor 19,24.43,959,90,A
+19,Fornecedor 20,11.65,1597,28,A
+20,Fornecedor 21,7.11,1784,60,A
+21,Fornecedor 22,23.29,389,90,B
+22,Fornecedor 23,21.89,383,45,B
+23,Fornecedor 24,17.76,391,45,C

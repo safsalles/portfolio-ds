@@ -1,0 +1,46 @@
+table dim_data
+	lineageTag: 349b8812-d9c7-588f-8794-0ddae6a24f18
+
+	column data
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 878129ce-0e2e-5691-b10e-7cc68555daac
+		summarizeBy: none
+		sourceColumn: data
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column dia_semana_num
+		dataType: int64
+		formatString: 0
+		lineageTag: fab0f066-66bc-5bf8-b73f-2bf319429622
+		summarizeBy: none
+		sourceColumn: dia_semana_num
+
+	column dia_semana
+		dataType: string
+		lineageTag: 1a37c914-a859-5e9e-8def-3219170d5efd
+		summarizeBy: none
+		sourceColumn: dia_semana
+		sortByColumn: dia_semana_num
+
+	column eh_hoje
+		dataType: int64
+		formatString: 0
+		lineageTag: 1b3ea431-4b30-5460-9873-efcfad243978
+		summarizeBy: none
+		sourceColumn: eh_hoje
+
+	partition dim_data = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "dim_data.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"data", type date}, {"dia_semana_num", Int64.Type}, {"dia_semana", type text}, {"eh_hoje", Int64.Type}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+

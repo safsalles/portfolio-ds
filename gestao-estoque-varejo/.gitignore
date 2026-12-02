@@ -1,0 +1,8 @@
+.venv/
+data/raw/
+__pycache__/
+.pytest_cache/
+.ledger/
+ledger.md
+powerbi/**/.pbi/
+*.pbix
