@@ -1,0 +1,47 @@
+table fato_estoque_cd
+	lineageTag: a73fc5de-faee-5d82-8e78-91cbf875f743
+
+	/// Caixas em estoque nos centros de distribuição.
+	measure 'Estoque CD (caixas)' = SUM ( fato_estoque_cd[estoque_cd_cx] )
+		formatString: #,0
+		lineageTag: c98d0a04-746a-5343-b8a2-b8a7bf0fbd3c
+
+	column regiao
+		dataType: string
+		lineageTag: f91388fd-8056-523d-aced-4505d4c5d793
+		summarizeBy: none
+		sourceColumn: regiao
+
+	column produto
+		dataType: string
+		lineageTag: 8ad81ee8-5627-527b-b437-8dd55feac0ba
+		summarizeBy: none
+		sourceColumn: produto
+
+	column estoque_cd_un
+		dataType: int64
+		formatString: 0
+		lineageTag: 28270767-ea87-58c3-a84c-e338ec298c37
+		summarizeBy: sum
+		sourceColumn: estoque_cd_un
+
+	column estoque_cd_cx
+		dataType: int64
+		formatString: 0
+		lineageTag: d2bf5767-0b18-516e-9d74-7307ab941967
+		summarizeBy: sum
+		sourceColumn: estoque_cd_cx
+
+	partition fato_estoque_cd = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "fato_estoque_cd.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"regiao", type text}, {"produto", type text}, {"estoque_cd_un", Int64.Type}, {"estoque_cd_cx", Int64.Type}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,7 @@
+expression PastaDados = "C:\caminho\para\gestao-estoque-varejo\powerbi\dados\"
+	lineageTag: 6ea8b5c6-9d5b-5e8b-bb1a-2ce383b03773
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Text
+

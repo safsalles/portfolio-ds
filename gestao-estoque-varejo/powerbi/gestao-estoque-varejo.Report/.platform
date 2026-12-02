@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "gestao-estoque-varejo"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "0cf3b56b-20d4-5ae1-a921-a4a9630ce7aa"
+  }
+}

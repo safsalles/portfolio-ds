@@ -1,0 +1,58 @@
+table dim_loja
+	lineageTag: 9fe1a4d4-abe7-59b9-800f-a4b9226388aa
+
+	/// Cor do mapa: vermelho acima de 5%, rosa de 4% a 5%, cinza escuro abaixo de 4%.
+	measure 'Cor da região' = VAR r = [Ruptura loja x produto %] RETURN IF ( r >= 0.05, "#D62828", IF ( r >= 0.04, "#E57373", "#495057" ) )
+		lineageTag: e59167b4-6279-5170-8c18-8bb9c353eb37
+
+	column loja
+		dataType: string
+		lineageTag: 45f54b9d-f41f-50fb-8849-954f1405d3e1
+		summarizeBy: none
+		sourceColumn: loja
+
+	column regiao
+		dataType: string
+		lineageTag: f4d5910b-11b2-5411-b8bc-7623d94c4f1e
+		summarizeBy: none
+		sourceColumn: regiao
+
+	column regiao_nome
+		dataType: string
+		lineageTag: 5e819746-9cfb-5ab7-9a71-f3045f62c575
+		summarizeBy: none
+		sourceColumn: regiao_nome
+
+	column estado_mapa
+		dataType: string
+		lineageTag: 2668dfe6-8c1d-5a05-aebd-db180bd4a83a
+		dataCategory: StateOrProvince
+		summarizeBy: none
+		sourceColumn: estado_mapa
+
+	column cd
+		dataType: string
+		lineageTag: 470fd4c3-b841-5edd-b1d1-d5a85a2be4e8
+		summarizeBy: none
+		sourceColumn: cd
+
+	column prazo_cd_loja_dias
+		dataType: int64
+		formatString: 0
+		lineageTag: f5631e7e-58d4-52cc-887d-e57330007407
+		summarizeBy: sum
+		sourceColumn: prazo_cd_loja_dias
+
+	partition dim_loja = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "dim_loja.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"loja", type text}, {"regiao", type text}, {"regiao_nome", type text}, {"estado_mapa", type text}, {"cd", type text}, {"prazo_cd_loja_dias", Int64.Type}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+

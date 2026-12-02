@@ -1,0 +1,76 @@
+relationship 85a88009-aecf-5b9f-8308-0596e4bb9666
+	fromColumn: fato_estoque_hoje.loja
+	toColumn: dim_loja.loja
+
+relationship 68b957d4-b09f-5f21-a29b-02bd03b955a8
+	fromColumn: fato_estoque_hoje.produto
+	toColumn: dim_produto.produto
+
+relationship 399aec2a-a4f9-5eeb-a96d-6d9e04d2fcd4
+	fromColumn: fato_estoque_hoje.causa_id
+	toColumn: dim_causa.causa_id
+
+relationship 6eb2d35a-3076-5a1b-94b4-6580b1f7cbfb
+	fromColumn: fato_rupturas_hoje.loja
+	toColumn: dim_loja.loja
+
+relationship d487208e-3303-58de-95ab-538a6328b5ce
+	fromColumn: fato_rupturas_hoje.produto
+	toColumn: dim_produto.produto
+
+relationship fe6e0a0f-aa1b-5c9c-a359-0078abf56c96
+	fromColumn: fato_rupturas_hoje.causa_id
+	toColumn: dim_causa.causa_id
+
+relationship 266d02c0-e207-5d36-8e1a-21604079007c
+	fromColumn: fato_ruptura_venda.loja
+	toColumn: dim_loja.loja
+
+relationship 2fa60c1d-fb8d-516a-ab01-147bafa2bb5b
+	fromColumn: fato_ruptura_venda.produto
+	toColumn: dim_produto.produto
+
+relationship 913c87ef-39f0-5aa6-9a77-f6f3cb91ab39
+	fromColumn: fato_ruptura_diaria.loja
+	toColumn: dim_loja.loja
+
+relationship 6b484252-73d8-5247-8d2b-3f4f18b1a69a
+	fromColumn: fato_ruptura_diaria.data
+	toColumn: dim_data.data
+
+relationship 7be056d8-86ee-5c76-a4b1-574b0d843baa
+	fromColumn: fato_ruptura_diaria.causa_id
+	toColumn: dim_causa.causa_id
+
+relationship d4223b1a-7625-5dca-bcb4-1e5083088932
+	fromColumn: fato_ativos.loja
+	toColumn: dim_loja.loja
+
+relationship e182b3b0-e8dd-5435-bf53-d592ea8e040c
+	fromColumn: fato_estoque_cd.produto
+	toColumn: dim_produto.produto
+
+relationship fa57f09c-1883-532e-b0fe-b2329a6403b9
+	fromColumn: fato_pedido_compra_aberto.produto
+	toColumn: dim_produto.produto
+
+relationship 222852a5-7d7b-5090-891f-6b9347d4cbc1
+	fromColumn: fato_transferencia.produto
+	toColumn: dim_produto.produto
+
+relationship 9b7969a7-01ac-5963-bfd8-37320cc3f4e8
+	fromColumn: fato_transferencia.loja_destino
+	toColumn: dim_loja.loja
+
+relationship 3f28975e-2a77-52e1-8f28-36afd5247c5e
+	fromColumn: fato_estoque_produto.produto
+	toColumn: dim_produto.produto
+
+relationship 08d98b8b-f2d8-54c5-8139-7287c459bdcc
+	fromColumn: dim_produto.fornecedor_id
+	toColumn: dim_fornecedor.fornecedor_id
+
+relationship e5b5ad23-ba75-5f60-8521-626c51948c66
+	fromColumn: dim_produto.comprador_id
+	toColumn: dim_comprador.comprador_id
+
