@@ -1,0 +1,214 @@
+table fato_ruptura_venda
+	lineageTag: 30319538-2f43-51ac-a2d7-a6716d2c95e6
+
+	/// Expected and missed sales on the item with a sales gap: days without sales × average sales × price.
+	measure 'Lost sales (item)' = SUMX ( fato_ruptura_venda, fato_ruptura_venda[dias_sem_venda] * fato_ruptura_venda[venda_media_un] * fato_ruptura_venda[preco] )
+		formatString: "$"#,0
+		lineageTag: 38b4208c-87aa-5152-86e2-7aa1c6dfe950
+
+	column loja
+		dataType: string
+		lineageTag: 858306c2-5c19-5428-a823-b5958dd0d931
+		summarizeBy: none
+		sourceColumn: loja
+
+	column produto
+		dataType: string
+		lineageTag: 2733aefa-708a-540d-baac-c5be07000e92
+		summarizeBy: none
+		sourceColumn: produto
+
+	column ativo
+		dataType: int64
+		formatString: 0
+		lineageTag: 222e8d25-7084-5bed-b2ca-dc7fa656b550
+		summarizeBy: none
+		sourceColumn: ativo
+
+	column curva
+		dataType: string
+		lineageTag: 7fdbc223-7975-5cf0-a080-e1ec7a7fef5a
+		summarizeBy: none
+		sourceColumn: curva
+
+	column estoque_loja_un
+		dataType: int64
+		formatString: 0
+		lineageTag: 8262ad35-93a6-5b93-adfd-a53e57d27c35
+		summarizeBy: sum
+		sourceColumn: estoque_loja_un
+
+	column estoque_loja_cx
+		dataType: int64
+		formatString: 0
+		lineageTag: 84b5d3ef-d131-5fc4-98c1-ccb4d1e83b63
+		summarizeBy: sum
+		sourceColumn: estoque_loja_cx
+
+	column ideal_cx
+		dataType: int64
+		formatString: 0
+		lineageTag: c05f0066-4813-5fc2-9f51-7832c30cf7e5
+		summarizeBy: sum
+		sourceColumn: ideal_cx
+
+	column excedente_cx
+		dataType: int64
+		formatString: 0
+		lineageTag: d9f9a74d-7df8-588a-98f7-e102bc6f0c36
+		summarizeBy: sum
+		sourceColumn: excedente_cx
+
+	column em_transito
+		dataType: int64
+		formatString: 0
+		lineageTag: a9d8f020-1f30-51a9-9839-2ebec1858773
+		summarizeBy: sum
+		sourceColumn: em_transito
+
+	column transito_idade_dias
+		dataType: int64
+		formatString: 0
+		lineageTag: dc9f7fc8-6b86-575b-9494-56571c5b83e8
+		summarizeBy: sum
+		sourceColumn: transito_idade_dias
+
+	column reposicao_aberta
+		dataType: int64
+		formatString: 0
+		lineageTag: fd1396a1-ade1-52b6-8366-291c3e5f4263
+		summarizeBy: sum
+		sourceColumn: reposicao_aberta
+
+	column ruptura
+		dataType: int64
+		formatString: 0
+		lineageTag: a9f5b5ff-1ffc-52fe-b9c4-34dba6527f1c
+		summarizeBy: none
+		sourceColumn: ruptura
+
+	column causa_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 3a8ad891-6ffd-5721-a610-94128c0865e6
+		summarizeBy: none
+		sourceColumn: causa_id
+
+	column subtipo
+		dataType: string
+		lineageTag: 1d4749c2-2b4c-59ff-984f-9d5691c60047
+		summarizeBy: none
+		sourceColumn: subtipo
+
+	column dias_zerado
+		dataType: int64
+		formatString: 0
+		lineageTag: c1e8b761-7f50-535c-ae0e-ace4917c8077
+		summarizeBy: sum
+		sourceColumn: dias_zerado
+
+	column volta_prevista
+		dataType: dateTime
+		formatString: mm/dd/yyyy
+		lineageTag: c4a9255f-865c-530f-aa10-7b666cbb87b0
+		summarizeBy: none
+		sourceColumn: volta_prevista
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column venda_media_un
+		dataType: double
+		formatString: 0.00
+		lineageTag: c5e7c59a-aa6f-5902-8a2a-c4feb192a227
+		summarizeBy: sum
+		sourceColumn: venda_media_un
+
+	column preco
+		dataType: double
+		formatString: "$"#,0.00
+		lineageTag: d339e779-f9a1-5c51-950e-632e234d49b2
+		summarizeBy: sum
+		sourceColumn: preco
+
+	column custo_un
+		dataType: double
+		formatString: "$"#,0.00
+		lineageTag: 0e9947f0-eb08-5069-a7f2-2a790b8f127a
+		summarizeBy: sum
+		sourceColumn: custo_un
+
+	column perda_ate_hoje
+		dataType: double
+		formatString: "$"#,0.00
+		lineageTag: 84611e1f-511c-59cb-a8d2-7851bc419c97
+		summarizeBy: sum
+		sourceColumn: perda_ate_hoje
+
+	column perda_projetada
+		dataType: double
+		formatString: "$"#,0.00
+		lineageTag: 0e647afb-eb9c-53b2-b91e-b3aeeb122952
+		summarizeBy: sum
+		sourceColumn: perda_projetada
+
+	column dias_sem_venda
+		dataType: int64
+		formatString: 0
+		lineageTag: b8152a8a-e828-504f-8ab2-4bf4a892945b
+		summarizeBy: sum
+		sourceColumn: dias_sem_venda
+
+	column ruptura_venda
+		dataType: int64
+		formatString: 0
+		lineageTag: b00d7fad-901f-5df9-b610-1229939eb242
+		summarizeBy: sum
+		sourceColumn: ruptura_venda
+
+	column faixa_ideal
+		dataType: string
+		lineageTag: 78d8ae3d-7c7d-5007-803c-9510f1249353
+		summarizeBy: none
+		sourceColumn: faixa_ideal
+
+	column valor_custo_loja
+		dataType: double
+		formatString: "$"#,0.00
+		lineageTag: b03528c3-c5e0-5630-8ba2-26ef80fd2888
+		summarizeBy: sum
+		sourceColumn: valor_custo_loja
+
+	column curva_grupo
+		dataType: string
+		lineageTag: c33adbd9-929b-565c-bac0-a30ae458132b
+		summarizeBy: none
+		sourceColumn: curva_grupo
+
+	column valor_acima_ideal
+		dataType: double
+		formatString: "$"#,0.00
+		lineageTag: ce6c7003-fd73-521f-9797-acd706af4abf
+		summarizeBy: sum
+		sourceColumn: valor_acima_ideal
+
+	column ddv_produto
+		dataType: double
+		formatString: 0
+		lineageTag: b342484a-4b80-5664-aac2-93d36f013b1b
+		summarizeBy: sum
+		sourceColumn: ddv_produto
+
+	partition fato_ruptura_venda = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "fato_estoque_hoje.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"loja", type text}, {"produto", type text}, {"ativo", Int64.Type}, {"curva", type text}, {"estoque_loja_un", Int64.Type}, {"estoque_loja_cx", Int64.Type}, {"ideal_cx", Int64.Type}, {"excedente_cx", Int64.Type}, {"em_transito", Int64.Type}, {"transito_idade_dias", Int64.Type}, {"reposicao_aberta", Int64.Type}, {"ruptura", Int64.Type}, {"causa_id", Int64.Type}, {"subtipo", type text}, {"dias_zerado", Int64.Type}, {"volta_prevista", type date}, {"venda_media_un", type number}, {"preco", type number}, {"custo_un", type number}, {"perda_ate_hoje", type number}, {"perda_projetada", type number}, {"dias_sem_venda", Int64.Type}, {"ruptura_venda", Int64.Type}, {"faixa_ideal", type text}, {"valor_custo_loja", type number}, {"curva_grupo", type text}, {"valor_acima_ideal", type number}, {"ddv_produto", type number}}, "en-US"),
+				    Filtrado = Table.SelectRows(Tipos, each [ruptura_venda] = 1)
+				in
+				    Filtrado
+
+	annotation PBI_ResultType = Table
+

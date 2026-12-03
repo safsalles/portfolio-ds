@@ -6,9 +6,9 @@ A dashboard that answers **what is missing in the stores today, what it costs an
 
 > **What is real and what is simulated.** Daily sales, prices, stores and products are **real** (M5 dataset, Walmart). Store stock, distribution center stock, orders, transit, suppliers, buyers, direct store delivery, margin and payment terms are **simulated** with rules documented here. None of these numbers describes a real operation. The company, "Vasco Mercados", is fictitious. The dashboard is in Portuguese.
 
-![Home](docs/telas/painel-0-inicio.jpg)
+![Home](docs/telas-en/painel-0-inicio.jpg)
 
-![Overview](docs/telas/painel-1-visao-geral.jpg)
+![Overview](docs/telas-en/painel-1-visao-geral.jpg)
 
 ## Result on 2016-05-22 (last day of the data)
 
@@ -136,10 +136,10 @@ The generator runs 150 days up to 2016-05-22 using each day's real sales. Stores
 
 | | |
 |---|---|
-| ![By team](docs/telas/painel-2-por-area.jpg) | ![Lost sales](docs/telas/painel-3-perda-de-venda.jpg) |
-| ![Transfers](docs/telas/painel-4-transferencias.jpg) | ![Inventory](docs/telas/painel-5-estoque.jpg) |
-| ![Stores and regions](docs/telas/painel-6-lojas.jpg) | ![Suppliers and buyers](docs/telas/painel-7-fornecedores.jpg) |
-| ![Product × store detail](docs/telas/painel-8-detalhe.jpg) | |
+| ![By team](docs/telas-en/painel-2-por-area.jpg) | ![Lost sales](docs/telas-en/painel-3-perda-de-venda.jpg) |
+| ![Transfers](docs/telas-en/painel-4-transferencias.jpg) | ![Inventory](docs/telas-en/painel-5-estoque.jpg) |
+| ![Stores and regions](docs/telas-en/painel-6-lojas.jpg) | ![Suppliers and buyers](docs/telas-en/painel-7-fornecedores.jpg) |
+| ![Product × store detail](docs/telas-en/painel-8-detalhe.jpg) | |
 
 ## Limits you should know
 
@@ -166,6 +166,8 @@ python -m venv .venv
 
 Open `powerbi/gestao-estoque-varejo.pbip` in Power BI Desktop and click **Refresh** to load the CSVs. The data folder is the `PastaDados` parameter (Transform data → Parameters); `gerar_pbip.py` already writes it with this machine's path.
 
+**English version of the dashboard.** `powerbi-en/` holds the same dashboard in English (titles, measures, categories, flowchart and brand banner "Vasco Markets"); it is generated from the Portuguese one by `traduzir_en.py`, which translates the texts without touching the logic, and the screenshots above come from it. Open `powerbi-en/gestao-estoque-varejo.pbip`, set `PastaDados` to the `powerbi-en/dados/` folder and click **Refresh**. Two details depend on Power BI's own language, which here is Portuguese: the base-map labels and the "All" text of the dropdown filters.
+
 ## Source and license
 
-Sales and prices: [M5 Forecasting Accuracy](https://zenodo.org/records/12636070) (Walmart), CC BY 4.0 license. Stock, DC, orders, transit, suppliers, buyers, margin and payment terms: simulated in this project. Fictitious company "Vasco Mercados".
+Sales and prices: [M5 Forecasting Accuracy](https://zenodo.org/records/12636070) (Walmart), CC BY 4.0 license. Stock, DC, orders, transit, suppliers, buyers, margin and payment terms: simulated in this project. Fictitious company "Vasco Mercados" ("Vasco Markets" in the English dashboard).

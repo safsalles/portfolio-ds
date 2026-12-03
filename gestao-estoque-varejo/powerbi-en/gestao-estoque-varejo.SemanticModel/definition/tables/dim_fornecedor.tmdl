@@ -1,0 +1,65 @@
+table dim_fornecedor
+	lineageTag: eede4534-2fcb-5c3f-aafb-1bd102d7a158
+
+	/// Average supplier lead time, calculated from orders already delivered in the history.
+	measure 'Average lead time (days)' = AVERAGE ( dim_fornecedor[prazo_medio_dias] )
+		formatString: 0.0
+		lineageTag: 5184e39a-86a2-5743-9c8e-3b708b363e15
+
+	/// Supplier payment terms (simulated: 28, 45, 60 or 90 days).
+	measure 'Payment terms (days)' = AVERAGE ( dim_fornecedor[prazo_pagamento_dias] )
+		formatString: 0
+		lineageTag: f3cc691c-0f5d-5e82-a99a-18d7e795c8df
+
+	column fornecedor_id
+		dataType: int64
+		formatString: 0
+		lineageTag: d964e17d-6ec6-523e-8ee0-16b5ed2f66fe
+		summarizeBy: none
+		sourceColumn: fornecedor_id
+
+	column fornecedor
+		dataType: string
+		lineageTag: 8bed6f29-ff2d-5294-8f58-5dc1975cff7c
+		summarizeBy: none
+		sourceColumn: fornecedor
+
+	column prazo_medio_dias
+		dataType: double
+		lineageTag: 6512a2a3-3bd6-5f58-ac39-6b8be22e2498
+		summarizeBy: sum
+		sourceColumn: prazo_medio_dias
+
+	column entregas_no_historico
+		dataType: int64
+		formatString: 0
+		lineageTag: d007b4be-8234-5fba-a1a2-1dcade074a3f
+		summarizeBy: sum
+		sourceColumn: entregas_no_historico
+
+	column prazo_pagamento_dias
+		dataType: int64
+		formatString: 0
+		lineageTag: 8f9290ce-f875-5c36-851d-9d9aa9ffb4b8
+		summarizeBy: sum
+		sourceColumn: prazo_pagamento_dias
+
+	column curva_fornecedor
+		dataType: string
+		lineageTag: 34af1160-81cd-5b66-89a9-d7cc23c4ff44
+		summarizeBy: none
+		sourceColumn: curva_fornecedor
+
+	partition dim_fornecedor = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "dim_fornecedor.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"fornecedor_id", Int64.Type}, {"fornecedor", type text}, {"prazo_medio_dias", type number}, {"entregas_no_historico", Int64.Type}, {"prazo_pagamento_dias", Int64.Type}, {"curva_fornecedor", type text}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+

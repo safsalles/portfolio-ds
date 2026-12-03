@@ -1,0 +1,209 @@
+table fato_rupturas_hoje
+	lineageTag: ea920b60-b381-541e-a327-30a57d775f95
+
+	column loja
+		dataType: string
+		lineageTag: f7e68918-b158-5e83-800a-8551336cb2a6
+		summarizeBy: none
+		sourceColumn: loja
+
+	column produto
+		dataType: string
+		lineageTag: abf74571-a748-588b-849d-da2a65cd3276
+		summarizeBy: none
+		sourceColumn: produto
+
+	column ativo
+		dataType: int64
+		formatString: 0
+		lineageTag: a35d3b07-c17f-5e5b-bdef-43d2a642f8d6
+		summarizeBy: none
+		sourceColumn: ativo
+
+	column curva
+		dataType: string
+		lineageTag: 34c69469-44d7-520c-b43f-441007f3f583
+		summarizeBy: none
+		sourceColumn: curva
+
+	column estoque_loja_un
+		dataType: int64
+		formatString: 0
+		lineageTag: 5b238b97-23f3-57fa-8877-ccfdab396bc5
+		summarizeBy: sum
+		sourceColumn: estoque_loja_un
+
+	column estoque_loja_cx
+		dataType: int64
+		formatString: 0
+		lineageTag: db4556b2-b73a-56fa-b2f8-62c952c8d603
+		summarizeBy: sum
+		sourceColumn: estoque_loja_cx
+
+	column ideal_cx
+		dataType: int64
+		formatString: 0
+		lineageTag: 669e195b-16b9-5e2f-894e-e9aac12830a9
+		summarizeBy: sum
+		sourceColumn: ideal_cx
+
+	column excedente_cx
+		dataType: int64
+		formatString: 0
+		lineageTag: 212ea2a0-2dce-55e2-984e-203972e7aba7
+		summarizeBy: sum
+		sourceColumn: excedente_cx
+
+	column em_transito
+		dataType: int64
+		formatString: 0
+		lineageTag: 0f4720c9-3739-5cd9-9603-1fccb9ce5872
+		summarizeBy: sum
+		sourceColumn: em_transito
+
+	column transito_idade_dias
+		dataType: int64
+		formatString: 0
+		lineageTag: 547d5f75-d569-549b-a941-f56b9234a039
+		summarizeBy: sum
+		sourceColumn: transito_idade_dias
+
+	column reposicao_aberta
+		dataType: int64
+		formatString: 0
+		lineageTag: aacf4794-2f06-58b2-a3f0-0b51e246dd57
+		summarizeBy: sum
+		sourceColumn: reposicao_aberta
+
+	column ruptura
+		dataType: int64
+		formatString: 0
+		lineageTag: cea89243-fed0-5bf3-b81c-1ab447f7c627
+		summarizeBy: none
+		sourceColumn: ruptura
+
+	column causa_id
+		dataType: int64
+		formatString: 0
+		lineageTag: fdccb428-720c-5176-8c4d-db18e5ce4c1e
+		summarizeBy: none
+		sourceColumn: causa_id
+
+	column subtipo
+		dataType: string
+		lineageTag: e535b556-67a8-5ab7-b02d-75472b0e404a
+		summarizeBy: none
+		sourceColumn: subtipo
+
+	column dias_zerado
+		dataType: int64
+		formatString: 0
+		lineageTag: 9ed2fdc2-7171-5bdd-a49c-5aab8ae69743
+		summarizeBy: sum
+		sourceColumn: dias_zerado
+
+	column volta_prevista
+		dataType: dateTime
+		formatString: mm/dd/yyyy
+		lineageTag: 8394ca62-a95e-5199-b4f5-4382f43b2d7a
+		summarizeBy: none
+		sourceColumn: volta_prevista
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column venda_media_un
+		dataType: double
+		formatString: 0.00
+		lineageTag: 729523bd-4e8b-57b7-a260-480f583752ea
+		summarizeBy: sum
+		sourceColumn: venda_media_un
+
+	column preco
+		dataType: double
+		formatString: "$"#,0.00
+		lineageTag: ca46d422-c8df-540f-884d-60f7f72827a8
+		summarizeBy: sum
+		sourceColumn: preco
+
+	column custo_un
+		dataType: double
+		formatString: "$"#,0.00
+		lineageTag: 638afb90-d803-584d-aa58-68f8b0abcfa2
+		summarizeBy: sum
+		sourceColumn: custo_un
+
+	column perda_ate_hoje
+		dataType: double
+		formatString: "$"#,0.00
+		lineageTag: 3961412d-0c4c-5e9c-b984-e17e9c2423c5
+		summarizeBy: sum
+		sourceColumn: perda_ate_hoje
+
+	column perda_projetada
+		dataType: double
+		formatString: "$"#,0.00
+		lineageTag: 8a78de9f-fcc5-57d3-9412-71341ac2ec34
+		summarizeBy: sum
+		sourceColumn: perda_projetada
+
+	column dias_sem_venda
+		dataType: int64
+		formatString: 0
+		lineageTag: 8e1e5205-7143-5a09-aabb-434ef050b9e7
+		summarizeBy: sum
+		sourceColumn: dias_sem_venda
+
+	column ruptura_venda
+		dataType: int64
+		formatString: 0
+		lineageTag: 835ed755-e906-5f50-bf25-95857d084356
+		summarizeBy: sum
+		sourceColumn: ruptura_venda
+
+	column faixa_ideal
+		dataType: string
+		lineageTag: 54c7380d-d773-59e7-9329-fc36cebd9130
+		summarizeBy: none
+		sourceColumn: faixa_ideal
+
+	column valor_custo_loja
+		dataType: double
+		formatString: "$"#,0.00
+		lineageTag: 6be73f4c-5a6b-574b-871c-d47e7a3fd71d
+		summarizeBy: sum
+		sourceColumn: valor_custo_loja
+
+	column curva_grupo
+		dataType: string
+		lineageTag: 27537f51-413e-5a54-be60-91b6d775a567
+		summarizeBy: none
+		sourceColumn: curva_grupo
+
+	column valor_acima_ideal
+		dataType: double
+		formatString: "$"#,0.00
+		lineageTag: b402406e-8a32-5621-b415-807cf23e0e10
+		summarizeBy: sum
+		sourceColumn: valor_acima_ideal
+
+	column ddv_produto
+		dataType: double
+		formatString: 0
+		lineageTag: 1ca38914-ad3e-5a29-8a84-c99e3a59fda9
+		summarizeBy: sum
+		sourceColumn: ddv_produto
+
+	partition fato_rupturas_hoje = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "fato_estoque_hoje.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"loja", type text}, {"produto", type text}, {"ativo", Int64.Type}, {"curva", type text}, {"estoque_loja_un", Int64.Type}, {"estoque_loja_cx", Int64.Type}, {"ideal_cx", Int64.Type}, {"excedente_cx", Int64.Type}, {"em_transito", Int64.Type}, {"transito_idade_dias", Int64.Type}, {"reposicao_aberta", Int64.Type}, {"ruptura", Int64.Type}, {"causa_id", Int64.Type}, {"subtipo", type text}, {"dias_zerado", Int64.Type}, {"volta_prevista", type date}, {"venda_media_un", type number}, {"preco", type number}, {"custo_un", type number}, {"perda_ate_hoje", type number}, {"perda_projetada", type number}, {"dias_sem_venda", Int64.Type}, {"ruptura_venda", Int64.Type}, {"faixa_ideal", type text}, {"valor_custo_loja", type number}, {"curva_grupo", type text}, {"valor_acima_ideal", type number}, {"ddv_produto", type number}}, "en-US"),
+				    Filtrado = Table.SelectRows(Tipos, each [ruptura] = 1)
+				in
+				    Filtrado
+
+	annotation PBI_ResultType = Table
+
