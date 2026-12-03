@@ -1,4 +1,4 @@
-# football-analytics
+# Escalação e contratações ideais
 
 *Leia em: [English](README.en.md)*
 

@@ -1,4 +1,4 @@
-# Résumé Generator
+# Multilingual Résumé Generator
 
 *Read in: [Português](README.md)*
 

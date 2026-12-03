@@ -1,4 +1,4 @@
-# Flight Price Tracker
+# Flight and Miles Tracker
 
 *Leia em: [Português](README.md)*
 

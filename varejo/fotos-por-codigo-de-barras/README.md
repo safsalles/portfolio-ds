@@ -1,4 +1,4 @@
-# EAN → foto
+# Fotos de produtos pelo código de barras
 
 *Leia em: [English](README.en.md)*
 

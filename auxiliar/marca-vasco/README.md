@@ -1,4 +1,4 @@
-# Marca Vasco
+# Identidade visual dos painéis
 
 *Leia em: [English](README.en.md)*
 

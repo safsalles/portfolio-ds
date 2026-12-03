@@ -1,6 +1,6 @@
 [English](README.en.md) · **Português**
 
-# Como a Câmara dos Deputados vota: os partidos explicam os blocos?
+# Como a Câmara realmente vota
 
 Em 2016 a Câmara tinha 25 partidos com deputados votando. Se os partidos refletissem posições diferentes, os votos de 498 deputados em 195 votações deveriam formar muitos grupos. Este projeto usa **k-means** para descobrir quantos blocos de voto existem de fato e uma **árvore de decisão** para achar as votações que separam esses blocos.
 

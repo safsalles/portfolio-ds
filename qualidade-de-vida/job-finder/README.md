@@ -1,4 +1,4 @@
-# Job Finder
+# Buscador de vagas
 
 *Leia em: [English](README.en.md)*
 

@@ -1,4 +1,4 @@
-# EAN → photo
+# Product Photos from Barcodes
 
 *Read in: [Português](README.md)*
 

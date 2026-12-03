@@ -1,4 +1,4 @@
-# Pricing and revenue in e-commerce (Olist data)
+# E-commerce Pricing and Revenue
 
 *Read in: [Português](README.md)*
 

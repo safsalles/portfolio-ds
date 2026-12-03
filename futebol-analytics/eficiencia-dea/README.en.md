@@ -1,4 +1,4 @@
-# Player efficiency in the 2026 Brazilian Championship (DEA)
+# Efficient, Low-Cost Players
 
 *Read in: [Português](README.md)*
 

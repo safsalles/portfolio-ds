@@ -1,4 +1,4 @@
-# mem-ga
+# Group Formation Method (memga)
 
 *Read in: [Português](README.md)*
 

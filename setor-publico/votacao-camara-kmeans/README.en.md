@@ -1,6 +1,6 @@
 **English** · [Português](README.md)
 
-# How the Brazilian Chamber of Deputies votes: do parties explain the blocs?
+# How Brazil's Congress Really Votes
 
 In 2016 the Chamber had 25 parties with deputies voting. If parties reflected distinct positions, the votes of 498 deputies on 195 roll calls should form many groups. This project uses **k-means** to find how many voting blocs actually exist and a **decision tree** to find the votes that separate them.
 
