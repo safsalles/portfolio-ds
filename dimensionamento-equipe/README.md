@@ -1,4 +1,6 @@
-# Dimensionamento de equipe a partir da previsão de demanda por hora
+# Dimensionamento de Equipe (WFM)
+
+*Previsão por hora, Erlang C e simulação de filas*
 
 [English version](README.en.md)
 

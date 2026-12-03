@@ -1,4 +1,6 @@
-# Staffing from hourly demand forecasts
+# Workforce Staffing (WFM)
+
+*Hourly forecast, Erlang C and queue simulation*
 
 [Versão em português](README.md)
 
