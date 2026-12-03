@@ -44,7 +44,7 @@ def test_app_prefills_the_form_from_the_existing_config(monkeypatch, tmp_path):
 
     assert not at.exception
     assert at.text_input(key="f_origin").value == "GIG"
-    assert at.text_input(key="f_dest").value == "BUD"
+    assert at.text_input(key="f_dest").value == "LIS"
     assert at.number_input(key="f_checked").value == 1
 
 
@@ -85,8 +85,8 @@ def test_app_shows_errors_and_does_not_save_an_invalid_trip(monkeypatch, tmp_pat
 def test_consult_now_runs_the_search_and_saves_the_whole_consultation(monkeypatch, tmp_path):
     config = make_config(tmp_path)
     offers = [
-        Offer(19152.0, Leg("GIG", "BUD", ("KLM",), (Layover("AMS", 420),)), Leg("BER", "GIG", ("KLM",), (Layover("AMS", 325),)), None),
-        Offer(17243.0, Leg("GIG", "BUD", ("TK",), (Layover("IST", 65),)), Leg("BER", "GIG", ("TK",), (Layover("IST", 195),)), None),
+        Offer(19152.0, Leg("GIG", "LIS", ("KLM",), (Layover("AMS", 420),)), Leg("MAD", "GIG", ("KLM",), (Layover("AMS", 325),)), None),
+        Offer(17243.0, Leg("GIG", "LIS", ("TK",), (Layover("IST", 65),)), Leg("MAD", "GIG", ("TK",), (Layover("IST", 195),)), None),
     ]
     monkeypatch.setattr("verificador.collector.fetch_offers", lambda cfg, key: offers)
     monkeypatch.setenv("SERPAPI_KEY", "chave-falsa")
@@ -174,7 +174,7 @@ def test_app_saves_a_trip_typed_with_city_names(monkeypatch, tmp_path):
 def test_save_and_consult_saves_the_trip_and_runs_the_search(monkeypatch, tmp_path):
     config = make_config(tmp_path)
     offers = [
-        Offer(19152.0, Leg("GIG", "BUD", ("KLM",), (Layover("AMS", 420),)), Leg("BER", "GIG", ("KLM",), (Layover("AMS", 325),)), None),
+        Offer(19152.0, Leg("GIG", "LIS", ("KLM",), (Layover("AMS", 420),)), Leg("MAD", "GIG", ("KLM",), (Layover("AMS", 325),)), None),
     ]
     monkeypatch.setattr("verificador.collector.fetch_offers", lambda cfg, key: offers)
     monkeypatch.setenv("SERPAPI_KEY", "chave-falsa")
@@ -208,7 +208,7 @@ def test_save_and_consult_without_api_key_saves_the_trip_but_explains(monkeypatc
 def test_miles_tab_uses_the_last_consultation_without_any_typing(monkeypatch, tmp_path):
     config = make_config(tmp_path)
     monkeypatch.setattr("verificador.promos.fetch_feed", lambda url: [])
-    offers = [Offer(20000.0, Leg("GIG", "BUD", ("KLM",), (Layover("AMS", 420),)), Leg("BER", "GIG", ("KLM",), (Layover("AMS", 325),)), None)]
+    offers = [Offer(20000.0, Leg("GIG", "LIS", ("KLM",), (Layover("AMS", 420),)), Leg("MAD", "GIG", ("KLM",), (Layover("AMS", 325),)), None)]
     from verificador.snapshots import save_snapshot
     save_snapshot(str(tmp_path / "snaps"), load_config(str(config)), offers, "manual")
     at = run_app(monkeypatch, config)

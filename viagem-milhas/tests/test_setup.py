@@ -37,11 +37,11 @@ def test_wizard_writes_a_config_that_loads(tmp_path):
 def test_wizard_open_jaw_return_from_another_city(tmp_path):
     path = tmp_path / "config.toml"
     answers = list(BASE)
-    answers[3], answers[4] = "ber", "gig"  # volta sai de Berlim e chega no Rio
+    answers[3], answers[4] = "mad", "gig"  # volta sai de Madri e chega no Rio
 
     run(answers, path)
 
-    assert load_config(str(path)).trip.inbound == ("BER", "GIG", "2027-03-24")
+    assert load_config(str(path)).trip.inbound == ("MAD", "GIG", "2027-03-24")
 
 
 def test_wizard_skips_fee_question_when_no_checked_bags(tmp_path):

@@ -13,7 +13,7 @@ RULES = {"min_layover_minutes": 240, "avoid_airports": frozenset(), "max_layover
 
 
 def leg(*minutes):
-    return Leg("GIG", "BUD", ("X",), tuple(Layover("AMS", m) for m in minutes))
+    return Leg("GIG", "LIS", ("X",), tuple(Layover("AMS", m) for m in minutes))
 
 
 @pytest.mark.parametrize("minutes, ok", [

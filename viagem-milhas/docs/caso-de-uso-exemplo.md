@@ -1,8 +1,8 @@
-# Caso de uso real: Rio → Budapeste, volta de Berlim
+# Exemplo de uso: Rio → Lisboa, volta de Madri
 
-Este documento mostra o verificador aplicado a uma viagem de verdade (preços lidos em 23/11/2026). É só um exemplo: a sua viagem é configurada por você (`python -m verificador.setup`).
+Este documento mostra o verificador aplicado a uma viagem de exemplo, com números ilustrativos. A sua viagem é configurada por você (`python -m verificador.setup`).
 
-**A viagem:** ida GIG → Budapeste (sáb 10/07/2027), volta Berlim → GIG (qui 22/07/2027), 2 adultos, econômica. A volta **não** sai de Budapeste ("open-jaw").
+**A viagem:** ida GIG → Lisboa (10/03/2027), volta Madri → GIG (22/03/2027), 2 adultos, econômica. A volta **não** sai de Lisboa ("open-jaw").
 
 **As escolhas feitas na configuração:**
 - Escala mínima de **4 horas** em toda conexão (tempo de imigração).
