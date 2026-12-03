@@ -63,8 +63,8 @@ def test_parse_form_skips_fee_when_no_checked_bags():
 def test_form_defaults_from_existing_config():
     d = form_defaults(load_config(CONFIG))
 
-    assert d["origin"] == "GIG" and d["dest"] == "BUD" and d["out_date"] == "2027-07-10"
-    assert d["back_from"] == "BER" and d["back_to"] == "GIG" and d["back_date"] == "2027-07-22"
+    assert d["origin"] == "GIG" and d["dest"] == "LIS" and d["out_date"] == "2027-03-10"
+    assert d["back_from"] == "MAD" and d["back_to"] == "GIG" and d["back_date"] == "2027-03-22"
     assert d["adults"] == "2" and d["cabin"] == "economy"
     assert d["carry_on"] == "2" and d["checked"] == "1" and d["fee"] == "600"
     assert d["hours"] == "4" and d["max_hours"] == "0" and d["avoid"] == "" and d["currency"] == "BRL"

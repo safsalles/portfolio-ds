@@ -6,8 +6,8 @@ CONFIG = "tests/fixtures/config_test.toml"
 def test_load_config_has_expected_values():
     cfg = load_config(CONFIG)
 
-    assert cfg.trip.outbound == ("GIG", "BUD", "2027-07-10")
-    assert cfg.trip.inbound == ("BER", "GIG", "2027-07-22")
+    assert cfg.trip.outbound == ("GIG", "LIS", "2027-03-10")
+    assert cfg.trip.inbound == ("MAD", "GIG", "2027-03-22")
     assert cfg.trip.adults == 2
     assert cfg.rules.min_layover_minutes == 240
     assert cfg.rules.avoid_airports == frozenset()

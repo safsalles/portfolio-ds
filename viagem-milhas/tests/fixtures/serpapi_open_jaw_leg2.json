@@ -20,21 +20,21 @@
     "adults": 2,
     "departure_token": "WyJDalJJTlVnM1RXa3dMVlJ5YVhOQlpERjVNbWRDUnkwdExTMHRMUzB0TFc5NVkyZGtOVUZCUVVGQlIzTkZZbmxqUTFsNVNYbEJFZ3hMVERjd05ueExUREV6TnpFYUN3akNzM1lRQWhvRFFsSk1PQnh3MGVrVCIsW1siR0lHIiwiMjAyNy0wNy0xMCIsIkFNUyIsbnVsbCwiS0wiLCI3MDYiXSxbIkFNUyIsIjIwMjctMDctMTEiLCJCVUQiLG51bGwsIktMIiwiMTM3MSJdXV0=",
     "currency": "BRL",
-    "multi_city_json": "[{\"departure_id\": \"GIG\", \"arrival_id\": \"BUD\", \"date\": \"2027-07-10\"}, {\"departure_id\": \"BER\", \"arrival_id\": \"GIG\", \"date\": \"2027-07-22\"}]"
+    "multi_city_json": "[{\"departure_id\": \"GIG\", \"arrival_id\": \"LIS\", \"date\": \"2027-03-10\"}, {\"departure_id\": \"MAD\", \"arrival_id\": \"GIG\", \"date\": \"2027-03-22\"}]"
   },
   "other_flights": [
     {
       "flights": [
         {
           "departure_airport": {
-            "name": "Aeroporto de Berlim-Brandemburgo",
-            "id": "BER",
-            "time": "2027-07-22 09:05"
+            "name": "Aeroporto de Madri-Brandemburgo",
+            "id": "MAD",
+            "time": "2027-03-22 09:05"
           },
           "arrival_airport": {
             "name": "Aeroporto de Amesterdão Schiphol",
             "id": "AMS",
-            "time": "2027-07-22 10:30"
+            "time": "2027-03-22 10:30"
           },
           "duration": 85,
           "airplane": "Airbus A321neo",
@@ -54,12 +54,12 @@
           "departure_airport": {
             "name": "Aeroporto de Amesterdão Schiphol",
             "id": "AMS",
-            "time": "2027-07-22 12:50"
+            "time": "2027-03-22 12:50"
           },
           "arrival_airport": {
             "name": "Aeroporto Internacional do Rio de Janeiro - Galeão – Antonio Carlos Jobim",
             "id": "GIG",
-            "time": "2027-07-22 19:45"
+            "time": "2027-03-22 19:45"
           },
           "duration": 715,
           "airplane": "Boeing 777",
@@ -99,14 +99,14 @@
       "flights": [
         {
           "departure_airport": {
-            "name": "Aeroporto de Berlim-Brandemburgo",
-            "id": "BER",
-            "time": "2027-07-22 18:25"
+            "name": "Aeroporto de Madri-Brandemburgo",
+            "id": "MAD",
+            "time": "2027-03-22 18:25"
           },
           "arrival_airport": {
             "name": "Aeroporto de Paris-Charles de Gaulle",
             "id": "CDG",
-            "time": "2027-07-22 20:15"
+            "time": "2027-03-22 20:15"
           },
           "duration": 110,
           "airplane": "Airbus A220-300 Passenger",
@@ -125,12 +125,12 @@
           "departure_airport": {
             "name": "Aeroporto de Paris-Charles de Gaulle",
             "id": "CDG",
-            "time": "2027-07-23 10:10"
+            "time": "2027-03-23 10:10"
           },
           "arrival_airport": {
             "name": "Aeroporto Internacional do Rio de Janeiro - Galeão – Antonio Carlos Jobim",
             "id": "GIG",
-            "time": "2027-07-23 16:40"
+            "time": "2027-03-23 16:40"
           },
           "duration": 690,
           "airplane": "Airbus A350",
@@ -169,14 +169,14 @@
       "flights": [
         {
           "departure_airport": {
-            "name": "Aeroporto de Berlim-Brandemburgo",
-            "id": "BER",
-            "time": "2027-07-22 06:15"
+            "name": "Aeroporto de Madri-Brandemburgo",
+            "id": "MAD",
+            "time": "2027-03-22 06:15"
           },
           "arrival_airport": {
             "name": "Aeroporto de Paris-Charles de Gaulle",
             "id": "CDG",
-            "time": "2027-07-22 08:10"
+            "time": "2027-03-22 08:10"
           },
           "duration": 115,
           "airplane": "Airbus A220-300 Passenger",
@@ -195,12 +195,12 @@
           "departure_airport": {
             "name": "Aeroporto de Paris-Charles de Gaulle",
             "id": "CDG",
-            "time": "2027-07-22 10:10"
+            "time": "2027-03-22 10:10"
           },
           "arrival_airport": {
             "name": "Aeroporto Internacional do Rio de Janeiro - Galeão – Antonio Carlos Jobim",
             "id": "GIG",
-            "time": "2027-07-22 16:40"
+            "time": "2027-03-22 16:40"
           },
           "duration": 690,
           "airplane": "Airbus A350",
@@ -239,14 +239,14 @@
       "flights": [
         {
           "departure_airport": {
-            "name": "Aeroporto de Berlim-Brandemburgo",
-            "id": "BER",
-            "time": "2027-07-22 09:50"
+            "name": "Aeroporto de Madri-Brandemburgo",
+            "id": "MAD",
+            "time": "2027-03-22 09:50"
           },
           "arrival_airport": {
             "name": "Aeroporto de Paris-Charles de Gaulle",
             "id": "CDG",
-            "time": "2027-07-22 11:40"
+            "time": "2027-03-22 11:40"
           },
           "duration": 110,
           "airplane": "Airbus A220-300 Passenger",
@@ -265,12 +265,12 @@
           "departure_airport": {
             "name": "Aeroporto de Paris-Charles de Gaulle",
             "id": "CDG",
-            "time": "2027-07-22 13:25"
+            "time": "2027-03-22 13:25"
           },
           "arrival_airport": {
             "name": "Aeroporto Internacional do Rio de Janeiro - Galeão – Antonio Carlos Jobim",
             "id": "GIG",
-            "time": "2027-07-22 19:45"
+            "time": "2027-03-22 19:45"
           },
           "duration": 680,
           "airplane": "Airbus A350",
@@ -324,10 +324,10 @@
       "arrival": [
         {
           "airport": {
-            "id": "BUD",
-            "name": "Aeroporto de Budapeste Ferenc Liszt"
+            "id": "LIS",
+            "name": "Aeroporto de Lisboa Ferenc Liszt"
           },
-          "city": "Budapeste",
+          "city": "Lisboa",
           "country": "Hungria",
           "country_code": "HU",
           "image": "https://encrypted-tbn2.gstatic.com/images?q=tbn:ANd9GcQP77q3BrVyZRN5ZSUF9U5C6fVVdi5Xrj1rUre1GQGm-lDVvm7MYIkI2sXsr9H9jTZgRkRmDNOuqpmTGQ",
@@ -339,10 +339,10 @@
       "departure": [
         {
           "airport": {
-            "id": "BER",
-            "name": "Aeroporto de Berlim-Brandemburgo"
+            "id": "MAD",
+            "name": "Aeroporto de Madri-Brandemburgo"
           },
-          "city": "Berlim",
+          "city": "Madri",
           "country": "Alemanha",
           "country_code": "DE",
           "image": "https://encrypted-tbn3.gstatic.com/images?q=tbn:ANd9GcQt2sQ7Aqn9XDqztmoYElQwE26oMklrcGD7-ZuKOUPZVDpWlL-yn0uHraRpfjA9kXtiLrBxI-YW45Rn4g",

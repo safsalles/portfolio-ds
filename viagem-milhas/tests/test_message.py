@@ -9,9 +9,9 @@ from verificador.models import Layover, Leg, Offer
 from verificador.setup import build_config_toml, merge_existing
 from test_run_daily import make_cfg, no_feeds
 
-OUT = Leg("GIG", "BUD", ("KLM",), (Layover("AMS", 420),), "2027-07-10 21:55", "2027-07-11 23:15")
-BACK = Leg("BER", "GIG", ("KLM", "Air France"), (Layover("AMS", 325), Layover("CDG", None)),
-           "2027-07-22 06:00", "2027-07-22 19:45")
+OUT = Leg("GIG", "LIS", ("KLM",), (Layover("AMS", 420),), "2027-03-10 21:55", "2027-03-11 23:15")
+BACK = Leg("MAD", "GIG", ("KLM", "Air France"), (Layover("AMS", 325), Layover("CDG", None)),
+           "2027-03-22 06:00", "2027-03-22 19:45")
 OFFER = Offer(20505.0, OUT, BACK, None)
 
 
@@ -30,11 +30,11 @@ def test_message_describes_each_leg(tmp_path):
 
     outbound, rest = text.split("\nVolta\n")
     assert outbound.splitlines() == [
-        "Ida", "Empresa: KLM", "Data da ida: 10/07/2027", "Horário de ida: 21:55 (GIG)", "Escala: AMS (Países Baixos)",
-        "Tempo de translado: 7h00", "Horário de chegada: 23:15 de 11/07 (BUD)"]
-    for line in ("Empresa: KLM + Air France", "Data da volta: 22/07/2027", "Horário de volta: 06:00 (BER)",
+        "Ida", "Empresa: KLM", "Data da ida: 10/03/2027", "Horário de ida: 21:55 (GIG)", "Escala: AMS (Países Baixos)",
+        "Tempo de translado: 7h00", "Horário de chegada: 23:15 de 11/03 (LIS)"]
+    for line in ("Empresa: KLM + Air France", "Data da volta: 22/03/2027", "Horário de volta: 06:00 (MAD)",
                  "Escala: AMS (Países Baixos), CDG (França)", "Tempo de translado: 5h25, não informado",
-                 "Horário de chegada: 19:45 de 22/07 (GIG)"):
+                 "Horário de chegada: 19:45 de 22/03 (GIG)"):
         assert line in rest
 
 
@@ -59,7 +59,7 @@ def test_message_without_times_or_stops_says_so(tmp_path):
 def test_weekly_summary_and_price_alert_carry_the_details_once(tmp_path):
     cfg, sent = make_cfg(tmp_path), []
     send = lambda text: sent.append(text) or True
-    back = Leg("BER", "GIG", ("KLM",), (Layover("AMS", 325),), "2027-07-22 06:00", "2027-07-22 19:45")  # passa nas regras
+    back = Leg("MAD", "GIG", ("KLM",), (Layover("AMS", 325),), "2027-03-22 06:00", "2027-03-22 19:45")  # passa nas regras
     run_cloud(cfg, "k", "2026-11-30", send, fetch=lambda c, k: [Offer(30000.0, OUT, back, None)], feed_fn=no_feeds)
     assert "Resumo do dia" in sent[0] and "Horário de ida: 21:55 (GIG)" in sent[0]
     sent.clear()
@@ -96,7 +96,7 @@ def test_message_shows_the_miles_quotes_of_each_program(tmp_path):
 def test_greeting_opens_the_price_messages_only(tmp_path):
     cfg, sent = replace(make_cfg(tmp_path), greeting="Oi, pessoa!"), []
     send = lambda text: sent.append(text) or True
-    back = Leg("BER", "GIG", ("KLM",), (Layover("AMS", 325),), "2027-07-22 06:00", "2027-07-22 19:45")
+    back = Leg("MAD", "GIG", ("KLM",), (Layover("AMS", 325),), "2027-03-22 06:00", "2027-03-22 19:45")
 
     run_cloud(cfg, "k", "2026-11-30", send, fetch=lambda c, k: [Offer(30000.0, OUT, back, None)], feed_fn=no_feeds)
     run_cloud(cfg, "k", "2026-12-01", send, fetch=lambda c, k: [Offer(17000.0, OUT, back, None)], feed_fn=no_feeds)
@@ -108,7 +108,7 @@ def test_greeting_opens_the_price_messages_only(tmp_path):
 
 def test_greeting_survives_saving_the_configuration(tmp_path):
     cfg = replace(make_cfg(tmp_path), greeting='Oi, "pessoa"!')
-    values = {"outbound": ["GIG", "BUD", "2027-07-10"], "inbound": ["BER", "GIG", "2027-07-22"], "adults": 2,
+    values = {"outbound": ["GIG", "LIS", "2027-03-10"], "inbound": ["MAD", "GIG", "2027-03-22"], "adults": 2,
               "cabin": "economy", "currency": "BRL", "min_layover_minutes": 240, "max_layover_minutes": 0,
               "avoid_airports": [], "drop_pct": 5.0, "target_brl": 0.0, "carry_on": 1, "checked": 1,
               "checked_bag_fee_brl": 600.0}

@@ -15,8 +15,8 @@ CONFIG = "tests/fixtures/config_test.toml"
 
 
 def offer(price, out_min=420, in_min=325, in_airport="AMS"):
-    outbound = Leg("GIG", "BUD", ("KLM",), (Layover("AMS", out_min),))
-    inbound = Leg("BER", "GIG", ("KLM",), (Layover(in_airport, in_min),))
+    outbound = Leg("GIG", "LIS", ("KLM",), (Layover("AMS", out_min),))
+    inbound = Leg("MAD", "GIG", ("KLM",), (Layover(in_airport, in_min),))
     return Offer(price, outbound, inbound, None)
 
 
@@ -29,7 +29,7 @@ def test_save_and_load_roundtrip(tmp_path):
     assert path.endswith("2026-11-23_15-33-00.json")
     snap = load_snapshot(path)
     assert snap["source"] == "manual"
-    assert snap["trip"]["outbound"] == ["GIG", "BUD", "2027-07-10"]
+    assert snap["trip"]["outbound"] == ["GIG", "LIS", "2027-03-10"]
     assert [o["total_price_brl"] for o in snap["offers"]] == [17243.0, 19152.0]  # do mais barato ao mais caro
     assert [o["compliant"] for o in snap["offers"]] == [False, True]
     assert snap["best_total_brl"] == 19152.0  # o mais barato que passa nas regras

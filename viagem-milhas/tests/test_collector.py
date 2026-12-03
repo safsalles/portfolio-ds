@@ -41,7 +41,7 @@ def test_parse_outbound_options_from_fixture():
     assert len(options) == 9
     first = options[0]
     assert first.total_price_brl == 19400
-    assert first.leg.origin == "GIG" and first.leg.destination == "BUD"
+    assert first.leg.origin == "GIG" and first.leg.destination == "LIS"
     assert first.leg.airlines == ("KLM",)
     assert first.leg.layovers == (Layover("AMS", 420),)
     assert first.departure_token
@@ -51,7 +51,7 @@ def test_parse_inbound_options_from_fixture():
     options = parse_leg_options(LEG2)
 
     assert len(options) == 4
-    assert options[0].leg.origin == "BER" and options[0].leg.destination == "GIG"
+    assert options[0].leg.origin == "MAD" and options[0].leg.destination == "GIG"
     assert options[0].total_price_brl == 19400
     assert options[0].leg.layovers == (Layover("AMS", 140),)
     assert options[0].departure_token is None
@@ -80,7 +80,7 @@ def test_fetch_expands_only_cheapest_compliant_outbounds():
     reprovada_cdg_85 = next(o for o in outbound if o.leg.layovers and o.leg.layovers[0].minutes == 85)
     assert reprovada_cdg_85.departure_token not in [c["departure_token"] for c in expansions]
     assert len(offers) == 8  # 2 idas x 4 voltas
-    assert all(o.outbound.origin == "GIG" and o.inbound.origin == "BER" for o in offers)
+    assert all(o.outbound.origin == "GIG" and o.inbound.origin == "MAD" for o in offers)
     assert {o.outbound.layovers[0].airport for o in offers} <= {"AMS", "FCO"}
 
 
@@ -94,8 +94,8 @@ def test_fetch_sends_trip_from_config_and_key_as_param():
     assert first["api_key"] == "chave-falsa"
     assert first["adults"] == "2" and first["currency"] == "BRL" and first["type"] == "3"
     legs = json.loads(first["multi_city_json"])
-    assert legs[0] == {"departure_id": "GIG", "arrival_id": "BUD", "date": "2027-07-10"}
-    assert legs[1] == {"departure_id": "BER", "arrival_id": "GIG", "date": "2027-07-22"}
+    assert legs[0] == {"departure_id": "GIG", "arrival_id": "LIS", "date": "2027-03-10"}
+    assert legs[1] == {"departure_id": "MAD", "arrival_id": "GIG", "date": "2027-03-22"}
 
 
 def test_fetch_raises_on_api_error_field():

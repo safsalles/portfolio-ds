@@ -4,7 +4,7 @@
 
 Tracks **every day** the price of a trip that **you choose** (destinations, dates, passengers, baggage and minimum layover), keeps the price history, **alerts you when the price drops** and when a **cheap miles promotion** shows up. It also compares cash vs miles and puts readings from other sites (Kayak, CVC, the airline, mileage programs) into one report.
 
-It works for round trips and for **open-jaw trips** (e.g. arrive in Budapest, fly home from Berlin). A real case is in [docs/caso-de-uso-exemplo.md](docs/caso-de-uso-exemplo.md) (Portuguese).
+It works for round trips and for **open-jaw trips** (e.g. arrive in Lisbon, fly home from Madrid). An example is in [docs/caso-de-uso-exemplo.md](docs/caso-de-uso-exemplo.md) (Portuguese).
 
 ## Getting started (Windows)
 
@@ -112,4 +112,3 @@ Data files (git-ignored): `config.toml`, `data/history.csv`, `data/snapshots/`, 
 - If the blog feeds are down, only the promotions watcher goes quiet (the ticket price keeps being tracked).
 - SerpApi limits and prices change; check their site. The key must never go into the repository.
 
-Documents: design `docs/2026-11-23-verificador-passagens-design.md` · plan `docs/superpowers/plans/` · SerpApi notes `docs/spike-serpapi.md` (written in Portuguese for the original use case).

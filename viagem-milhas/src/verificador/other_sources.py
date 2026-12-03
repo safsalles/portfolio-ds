@@ -1,6 +1,6 @@
 """Leituras feitas fora do coletor automatico (Kayak, CVC, Flying Blue, TAP...).
 
-Quem faz a leitura (o Claude, a pedido do Sergio) grava aqui com:
+Quem faz a leitura (por exemplo, um assistente de IA) grava aqui com:
   python -m verificador.other_sources --source kayak --price 19152 --note "KLM Light"
 """
 import argparse

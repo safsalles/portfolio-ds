@@ -24,8 +24,8 @@ def make_cfg(tmp_path):
 
 
 def offer(price, out_min=420, in_min=325, in_airport="AMS"):
-    outbound = Leg("GIG", "BUD", ("KLM",), (Layover("AMS", out_min),))
-    inbound = Leg("BER", "GIG", ("KLM",), (Layover(in_airport, in_min),))
+    outbound = Leg("GIG", "LIS", ("KLM",), (Layover("AMS", out_min),))
+    inbound = Leg("MAD", "GIG", ("KLM",), (Layover(in_airport, in_min),))
     return Offer(price, outbound, inbound, None)
 
 
@@ -70,7 +70,7 @@ def test_run_empty_offers_records_status_empty_and_notifies_failure(tmp_path):
 
 def test_run_no_compliant_offer_mentions_unknown_duration(tmp_path):
     cfg, notes = make_cfg(tmp_path), Notes()
-    unknown = Offer(15000, Leg("GIG", "BUD", ("KLM",), (Layover("AMS", None),)), Leg("BER", "GIG", ("KLM",), ()), None)
+    unknown = Offer(15000, Leg("GIG", "LIS", ("KLM",), (Layover("AMS", None),)), Leg("MAD", "GIG", ("KLM",), ()), None)
 
     code = run(cfg, "k", "2026-11-23", fetch=lambda c, k: [unknown], notify_fn=notes, feed_fn=no_feeds)
 

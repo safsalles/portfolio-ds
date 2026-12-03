@@ -19,7 +19,7 @@
     "travel_class": 1,
     "adults": 2,
     "currency": "BRL",
-    "multi_city_json": "[{\"departure_id\": \"GIG\", \"arrival_id\": \"BUD\", \"date\": \"2027-07-10\"}, {\"departure_id\": \"BER\", \"arrival_id\": \"GIG\", \"date\": \"2027-07-22\"}]"
+    "multi_city_json": "[{\"departure_id\": \"GIG\", \"arrival_id\": \"LIS\", \"date\": \"2027-03-10\"}, {\"departure_id\": \"MAD\", \"arrival_id\": \"GIG\", \"date\": \"2027-03-22\"}]"
   },
   "best_flights": [
     {
@@ -28,12 +28,12 @@
           "departure_airport": {
             "name": "Aeroporto Internacional do Rio de Janeiro - Galeão – Antonio Carlos Jobim",
             "id": "GIG",
-            "time": "2027-07-10 21:55"
+            "time": "2027-03-10 21:55"
           },
           "arrival_airport": {
             "name": "Aeroporto de Amesterdão Schiphol",
             "id": "AMS",
-            "time": "2027-07-11 14:20"
+            "time": "2027-03-11 14:20"
           },
           "duration": 685,
           "airplane": "Boeing 777",
@@ -55,12 +55,12 @@
           "departure_airport": {
             "name": "Aeroporto de Amesterdão Schiphol",
             "id": "AMS",
-            "time": "2027-07-11 21:20"
+            "time": "2027-03-11 21:20"
           },
           "arrival_airport": {
-            "name": "Aeroporto de Budapeste Ferenc Liszt",
-            "id": "BUD",
-            "time": "2027-07-11 23:15"
+            "name": "Aeroporto de Lisboa Ferenc Liszt",
+            "id": "LIS",
+            "time": "2027-03-11 23:15"
           },
           "duration": 115,
           "airplane": "Boeing 737",
@@ -100,12 +100,12 @@
           "departure_airport": {
             "name": "Aeroporto Internacional do Rio de Janeiro - Galeão – Antonio Carlos Jobim",
             "id": "GIG",
-            "time": "2027-07-10 18:55"
+            "time": "2027-03-10 18:55"
           },
           "arrival_airport": {
             "name": "Aeroporto de Frankfurt",
             "id": "FRA",
-            "time": "2027-07-11 11:15"
+            "time": "2027-03-11 11:15"
           },
           "duration": 680,
           "airplane": "Boeing 787",
@@ -127,12 +127,12 @@
           "departure_airport": {
             "name": "Aeroporto de Frankfurt",
             "id": "FRA",
-            "time": "2027-07-11 16:25"
+            "time": "2027-03-11 16:25"
           },
           "arrival_airport": {
-            "name": "Aeroporto de Budapeste Ferenc Liszt",
-            "id": "BUD",
-            "time": "2027-07-11 18:00"
+            "name": "Aeroporto de Lisboa Ferenc Liszt",
+            "id": "LIS",
+            "time": "2027-03-11 18:00"
           },
           "duration": 95,
           "airplane": "Airbus A321neo",
@@ -172,12 +172,12 @@
           "departure_airport": {
             "name": "Aeroporto Internacional do Rio de Janeiro - Galeão – Antonio Carlos Jobim",
             "id": "GIG",
-            "time": "2027-07-10 22:00"
+            "time": "2027-03-10 22:00"
           },
           "arrival_airport": {
             "name": "Aeroporto de Paris-Charles de Gaulle",
             "id": "CDG",
-            "time": "2027-07-11 14:15"
+            "time": "2027-03-11 14:15"
           },
           "duration": 675,
           "airplane": "Airbus A350",
@@ -198,12 +198,12 @@
           "departure_airport": {
             "name": "Aeroporto de Paris-Charles de Gaulle",
             "id": "CDG",
-            "time": "2027-07-11 15:40"
+            "time": "2027-03-11 15:40"
           },
           "arrival_airport": {
-            "name": "Aeroporto de Budapeste Ferenc Liszt",
-            "id": "BUD",
-            "time": "2027-07-11 17:50"
+            "name": "Aeroporto de Lisboa Ferenc Liszt",
+            "id": "LIS",
+            "time": "2027-03-11 17:50"
           },
           "duration": 130,
           "airplane": "Airbus A220-300 Passenger",
@@ -243,12 +243,12 @@
           "departure_airport": {
             "name": "Aeroporto Internacional do Rio de Janeiro - Galeão – Antonio Carlos Jobim",
             "id": "GIG",
-            "time": "2027-07-10 19:00"
+            "time": "2027-03-10 19:00"
           },
           "arrival_airport": {
             "name": "Aeroporto de Londres-Heathrow",
             "id": "LHR",
-            "time": "2027-07-11 10:10"
+            "time": "2027-03-11 10:10"
           },
           "duration": 670,
           "airplane": "Boeing 787",
@@ -269,12 +269,12 @@
           "departure_airport": {
             "name": "Aeroporto de Londres-Heathrow",
             "id": "LHR",
-            "time": "2027-07-11 12:45"
+            "time": "2027-03-11 12:45"
           },
           "arrival_airport": {
-            "name": "Aeroporto de Budapeste Ferenc Liszt",
-            "id": "BUD",
-            "time": "2027-07-11 16:20"
+            "name": "Aeroporto de Lisboa Ferenc Liszt",
+            "id": "LIS",
+            "time": "2027-03-11 16:20"
           },
           "duration": 155,
           "airplane": "Airbus A319",
@@ -316,12 +316,12 @@
           "departure_airport": {
             "name": "Aeroporto Internacional do Rio de Janeiro - Galeão – Antonio Carlos Jobim",
             "id": "GIG",
-            "time": "2027-07-10 14:25"
+            "time": "2027-03-10 14:25"
           },
           "arrival_airport": {
             "name": "Aeroporto Internacional de Roma",
             "id": "FCO",
-            "time": "2027-07-11 06:40"
+            "time": "2027-03-11 06:40"
           },
           "duration": 675,
           "airplane": "Airbus A330-900neo",
@@ -343,12 +343,12 @@
           "departure_airport": {
             "name": "Aeroporto Internacional de Roma",
             "id": "FCO",
-            "time": "2027-07-11 21:00"
+            "time": "2027-03-11 21:00"
           },
           "arrival_airport": {
             "name": "Aeroporto Internacional de Belgrado",
             "id": "BEG",
-            "time": "2027-07-11 22:35"
+            "time": "2027-03-11 22:35"
           },
           "duration": 95,
           "airplane": "Airbus A319",
@@ -370,12 +370,12 @@
           "departure_airport": {
             "name": "Aeroporto Internacional de Belgrado",
             "id": "BEG",
-            "time": "2027-07-12 13:30"
+            "time": "2027-03-12 13:30"
           },
           "arrival_airport": {
-            "name": "Aeroporto de Budapeste Ferenc Liszt",
-            "id": "BUD",
-            "time": "2027-07-12 14:40"
+            "name": "Aeroporto de Lisboa Ferenc Liszt",
+            "id": "LIS",
+            "time": "2027-03-12 14:40"
           },
           "duration": 70,
           "airplane": "ATR 72",
@@ -422,12 +422,12 @@
           "departure_airport": {
             "name": "Aeroporto Internacional do Rio de Janeiro - Galeão – Antonio Carlos Jobim",
             "id": "GIG",
-            "time": "2027-07-10 18:55"
+            "time": "2027-03-10 18:55"
           },
           "arrival_airport": {
             "name": "Aeroporto de Frankfurt",
             "id": "FRA",
-            "time": "2027-07-11 11:15"
+            "time": "2027-03-11 11:15"
           },
           "duration": 680,
           "airplane": "Boeing 787",
@@ -449,12 +449,12 @@
           "departure_airport": {
             "name": "Aeroporto de Frankfurt",
             "id": "FRA",
-            "time": "2027-07-11 13:15"
+            "time": "2027-03-11 13:15"
           },
           "arrival_airport": {
             "name": "Aeroporto de Munique-Franz Josef Strauss",
             "id": "MUC",
-            "time": "2027-07-11 14:10"
+            "time": "2027-03-11 14:10"
           },
           "duration": 55,
           "airplane": "Airbus A319",
@@ -473,12 +473,12 @@
           "departure_airport": {
             "name": "Aeroporto de Munique-Franz Josef Strauss",
             "id": "MUC",
-            "time": "2027-07-11 15:40"
+            "time": "2027-03-11 15:40"
           },
           "arrival_airport": {
-            "name": "Aeroporto de Budapeste Ferenc Liszt",
-            "id": "BUD",
-            "time": "2027-07-11 16:55"
+            "name": "Aeroporto de Lisboa Ferenc Liszt",
+            "id": "LIS",
+            "time": "2027-03-11 16:55"
           },
           "duration": 75,
           "airplane": "Airbus A319",
@@ -523,12 +523,12 @@
           "departure_airport": {
             "name": "Aeroporto Internacional do Rio de Janeiro - Galeão – Antonio Carlos Jobim",
             "id": "GIG",
-            "time": "2027-07-10 22:00"
+            "time": "2027-03-10 22:00"
           },
           "arrival_airport": {
             "name": "Aeroporto de Paris-Charles de Gaulle",
             "id": "CDG",
-            "time": "2027-07-11 14:15"
+            "time": "2027-03-11 14:15"
           },
           "duration": 675,
           "airplane": "Airbus A350",
@@ -549,12 +549,12 @@
           "departure_airport": {
             "name": "Aeroporto de Paris-Charles de Gaulle",
             "id": "CDG",
-            "time": "2027-07-11 20:15"
+            "time": "2027-03-11 20:15"
           },
           "arrival_airport": {
-            "name": "Aeroporto de Budapeste Ferenc Liszt",
-            "id": "BUD",
-            "time": "2027-07-11 22:25"
+            "name": "Aeroporto de Lisboa Ferenc Liszt",
+            "id": "LIS",
+            "time": "2027-03-11 22:25"
           },
           "duration": 130,
           "airplane": "Airbus A220-300 Passenger",
@@ -594,12 +594,12 @@
           "departure_airport": {
             "name": "Aeroporto Internacional do Rio de Janeiro - Galeão – Antonio Carlos Jobim",
             "id": "GIG",
-            "time": "2027-07-10 14:25"
+            "time": "2027-03-10 14:25"
           },
           "arrival_airport": {
             "name": "Aeroporto Internacional de Roma",
             "id": "FCO",
-            "time": "2027-07-11 06:40"
+            "time": "2027-03-11 06:40"
           },
           "duration": 675,
           "airplane": "Airbus A330-900neo",
@@ -624,12 +624,12 @@
           "departure_airport": {
             "name": "Aeroporto Internacional de Roma",
             "id": "FCO",
-            "time": "2027-07-11 08:00"
+            "time": "2027-03-11 08:00"
           },
           "arrival_airport": {
             "name": "Aeroporto de Munique-Franz Josef Strauss",
             "id": "MUC",
-            "time": "2027-07-11 09:35"
+            "time": "2027-03-11 09:35"
           },
           "duration": 95,
           "airplane": "Airbus A320neo",
@@ -648,12 +648,12 @@
           "departure_airport": {
             "name": "Aeroporto de Munique-Franz Josef Strauss",
             "id": "MUC",
-            "time": "2027-07-11 11:20"
+            "time": "2027-03-11 11:20"
           },
           "arrival_airport": {
-            "name": "Aeroporto de Budapeste Ferenc Liszt",
-            "id": "BUD",
-            "time": "2027-07-11 12:35"
+            "name": "Aeroporto de Lisboa Ferenc Liszt",
+            "id": "LIS",
+            "time": "2027-03-11 12:35"
           },
           "duration": 75,
           "airplane": "Airbus A321",
@@ -698,12 +698,12 @@
           "departure_airport": {
             "name": "Aeroporto Internacional do Rio de Janeiro - Galeão – Antonio Carlos Jobim",
             "id": "GIG",
-            "time": "2027-07-10 19:00"
+            "time": "2027-03-10 19:00"
           },
           "arrival_airport": {
             "name": "Aeroporto de Londres-Heathrow",
             "id": "LHR",
-            "time": "2027-07-11 10:10"
+            "time": "2027-03-11 10:10"
           },
           "duration": 670,
           "airplane": "Boeing 787",
@@ -724,12 +724,12 @@
           "departure_airport": {
             "name": "Aeroporto de Londres-Heathrow",
             "id": "LHR",
-            "time": "2027-07-11 20:40"
+            "time": "2027-03-11 20:40"
           },
           "arrival_airport": {
-            "name": "Aeroporto de Budapeste Ferenc Liszt",
-            "id": "BUD",
-            "time": "2027-07-12 00:05"
+            "name": "Aeroporto de Lisboa Ferenc Liszt",
+            "id": "LIS",
+            "time": "2027-03-12 00:05"
           },
           "duration": 145,
           "airplane": "Airbus A319",
@@ -782,10 +782,10 @@
       "arrival": [
         {
           "airport": {
-            "id": "BUD",
-            "name": "Aeroporto de Budapeste Ferenc Liszt"
+            "id": "LIS",
+            "name": "Aeroporto de Lisboa Ferenc Liszt"
           },
-          "city": "Budapeste",
+          "city": "Lisboa",
           "country": "Hungria",
           "country_code": "HU",
           "image": "https://encrypted-tbn2.gstatic.com/images?q=tbn:ANd9GcQP77q3BrVyZRN5ZSUF9U5C6fVVdi5Xrj1rUre1GQGm-lDVvm7MYIkI2sXsr9H9jTZgRkRmDNOuqpmTGQ",
@@ -797,10 +797,10 @@
       "departure": [
         {
           "airport": {
-            "id": "BER",
-            "name": "Aeroporto de Berlim-Brandemburgo"
+            "id": "MAD",
+            "name": "Aeroporto de Madri-Brandemburgo"
           },
-          "city": "Berlim",
+          "city": "Madri",
           "country": "Alemanha",
           "country_code": "DE",
           "image": "https://encrypted-tbn3.gstatic.com/images?q=tbn:ANd9GcQt2sQ7Aqn9XDqztmoYElQwE26oMklrcGD7-ZuKOUPZVDpWlL-yn0uHraRpfjA9kXtiLrBxI-YW45Rn4g",

@@ -7,7 +7,7 @@
 # [origem, destino, data AAAA-MM-DD]. Codigos IATA de 3 letras; varios aeroportos da mesma cidade separados por virgula
 # (ex.: "LHR,LGW"). O assistente (python -m verificador.setup) aceita o NOME da cidade e acha o codigo.
 outbound = ["GRU", "LIS", "2027-03-10"]
-# A volta pode sair de OUTRA cidade (ex.: ["BER", "GIG", "2027-03-24"]); aqui e' o trecho invertido.
+# A volta pode sair de OUTRA cidade (ex.: ["MAD", "GIG", "2027-03-24"]); aqui e' o trecho invertido.
 inbound = ["LIS", "GRU", "2027-03-24"]
 adults = 2
 cabin = "economy"          # economy | premium_economy | business | first

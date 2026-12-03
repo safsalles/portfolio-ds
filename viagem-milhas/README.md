@@ -4,7 +4,7 @@
 
 Acompanha **todo dia** o preço de uma viagem que **você escolhe** (destinos, datas, passageiros, bagagem e escala mínima), guarda o histórico, **avisa quando o preço cai** e quando aparece **promoção de milhas** com milheiro barato. Também compara dinheiro × milhas e junta, num relatório só, leituras de outros sites (Kayak, CVC, a companhia aérea, programas de milhas).
 
-Funciona para ida e volta, inclusive com **volta de outra cidade** ("open-jaw", ex.: chega por Budapeste e volta por Berlim). Um caso real está em [docs/caso-de-uso-exemplo.md](docs/caso-de-uso-exemplo.md).
+Funciona para ida e volta, inclusive com **volta de outra cidade** ("open-jaw", ex.: chega por Lisboa e volta por Madri). Um exemplo está em [docs/caso-de-uso-exemplo.md](docs/caso-de-uso-exemplo.md).
 
 ## Começando (Windows)
 
@@ -112,4 +112,3 @@ Arquivos de dados (ignorados pelo git): `config.toml`, `data/history.csv`, `data
 - Se os feeds de blogs ficarem fora do ar, só as promoções ficam sem vigia (o preço da passagem continua).
 - A SerpApi muda limites e preços; confira no site dela. A chave nunca deve ir para o repositório.
 
-Documentos: desenho `docs/2026-11-23-verificador-passagens-design.md` · plano `docs/superpowers/plans/` · notas da SerpApi `docs/spike-serpapi.md` (escritos para o caso de uso original).

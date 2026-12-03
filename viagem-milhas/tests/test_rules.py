@@ -5,8 +5,8 @@ BR = frozenset({"GIG", "GRU", "VCP", "CGH", "SDU"})
 
 
 def make_offer(price, out_layovers=(), in_layovers=()):
-    outbound = Leg("GIG", "BUD", ("KLM",), tuple(Layover(a, m) for a, m in out_layovers))
-    inbound = Leg("BER", "GIG", ("KLM",), tuple(Layover(a, m) for a, m in in_layovers))
+    outbound = Leg("GIG", "LIS", ("KLM",), tuple(Layover(a, m) for a, m in out_layovers))
+    inbound = Leg("MAD", "GIG", ("KLM",), tuple(Layover(a, m) for a, m in in_layovers))
     return Offer(price, outbound, inbound, "Light")
 
 
@@ -57,9 +57,9 @@ def test_returns_none_when_all_fail():
 
 
 def test_leg_is_compliant_checks_only_that_leg():
-    leg_ok = Leg("GIG", "BUD", ("KLM",), (Layover("AMS", 420),))
-    leg_short = Leg("BER", "GIG", ("KLM",), (Layover("AMS", 140),))
-    leg_brazil = Leg("BER", "GIG", ("TK",), (Layover("GRU", 600),))
+    leg_ok = Leg("GIG", "LIS", ("KLM",), (Layover("AMS", 420),))
+    leg_short = Leg("MAD", "GIG", ("KLM",), (Layover("AMS", 140),))
+    leg_brazil = Leg("MAD", "GIG", ("TK",), (Layover("GRU", 600),))
 
     assert leg_is_compliant(leg_ok, 240, BR) is True
     assert leg_is_compliant(leg_short, 240, BR) is False
@@ -91,7 +91,7 @@ def test_cheapest_compliant_respects_the_maximum():
 
 
 def test_leg_is_compliant_respects_the_maximum():
-    leg = Leg("GIG", "BUD", ("KLM",), (Layover("AMS", 700),))
+    leg = Leg("GIG", "LIS", ("KLM",), (Layover("AMS", 700),))
 
     assert leg_is_compliant(leg, 240, BR, 600) is False
     assert leg_is_compliant(leg, 240, BR, 720) is True
