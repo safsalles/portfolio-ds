@@ -1,9 +1,12 @@
 """Gupy: busca do portal de vagas (portal.gupy.io), que tem uma API pública."""
 
 import re
+import urllib.error
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import quote
 
-from util import baixar_json, limpar_html, minutos_desde, nova_vaga
+from util import USER_AGENT, baixar_json, limpar_html, minutos_desde, nova_vaga
 
 URL = "https://portal.gupy.io/api/job-search/jobs?jobName={termo}&limit=100&offset=0"
 URL_CIDADE = "https://portal.gupy.io/api/job-search/jobs?jobName=&city={cidade}&limit=100&offset={offset}"
@@ -42,6 +45,34 @@ def _converter(j):
       # https://<empresa>.gupy.io/
       url_empresa=(re.match(r"https://[^/]+/", link) or [""])[0],
   )
+
+
+def destino(link):
+  """Endereço onde o link da vaga vai parar, ou None se não der para saber."""
+  pedido = urllib.request.Request(link, headers={"User-Agent": USER_AGENT})
+  try:
+    with urllib.request.urlopen(pedido, timeout=20) as resposta:
+      return resposta.geturl()
+  except urllib.error.HTTPError as e:
+    return "404" if e.code == 404 else None
+  except Exception:
+    return None
+
+
+def tirar_encerradas(vagas):
+  """A busca da Gupy ainda lista vagas fechadas: a página delas não existe
+  ou manda para o login. Na dúvida (sem rede, recusa), a vaga fica."""
+  def encerrada(vaga):
+    if ".gupy.io/job" not in vaga["link"]:
+      return False
+    fim = destino(vaga["link"]) or ""
+    return fim == "404" or "/candidates/signin" in fim
+
+  with ThreadPoolExecutor(8) as fila_de_paginas:
+    fechadas = list(fila_de_paginas.map(encerrada, vagas))
+  if any(fechadas):
+    print(f"   {sum(fechadas)} vaga(s) da Gupy já encerrada(s), fora")
+  return [v for v, fechada in zip(vagas, fechadas) if not fechada]
 
 
 def buscar_cidade(cidade, max_paginas=6):

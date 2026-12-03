@@ -1,0 +1,23 @@
+{
+  "empresas_evitar": [],
+  "remoto": {
+    "ativo": true,
+    "cargos": ["Designer Gráfico", "UI Designer", "Designer de Produto"],
+    "palavras_excluir": ["estagio", "estagiario"],
+    "aceita_exterior": false
+  },
+  "hibrido": {
+    "ativo": true,
+    "cargos": ["Designer Gráfico", "UI Designer"],
+    "palavras_excluir": ["estagio", "estagiario"],
+    "cidades": ["São Paulo"],
+    "max_dias_escritorio": 2,
+    "exige_dias": false
+  },
+  "presencial": {
+    "ativo": false,
+    "cargos": [],
+    "palavras_excluir": [],
+    "cidades": []
+  }
+}

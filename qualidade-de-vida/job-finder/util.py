@@ -49,26 +49,35 @@ def limpar_html(texto):
   return re.sub(r"\s+", " ", html.unescape(texto)).strip()
 
 
-def baixar(url, tentativas=2, pausa=5, silencioso=False):
+def baixar(url, tentativas=2, pausa=5, silencioso=False, esperas_429=None):
   """GET simples. Devolve o texto, ou None se a página falhar.
-  silencioso: não avisa quando a página não existe (404)."""
-  for tentativa in range(tentativas):
+  silencioso: não avisa quando a página não existe (404).
+  esperas_429: segundos a esperar antes de cada nova tentativa quando o site
+  bloqueia por excesso de pedidos (429); sem isso, espera 3x a pausa e usa as
+  tentativas."""
+  if esperas_429 is None:
+    esperas_429 = [pausa * 3] * (tentativas - 1)
+  bloqueios = falhas = 0
+  while True:
     try:
       pedido = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
       with urllib.request.urlopen(pedido, timeout=30) as resposta:
         return resposta.read().decode("utf-8", errors="replace")
     except urllib.error.HTTPError as e:
-      if e.code == 429 and tentativa + 1 < tentativas:
-        time.sleep(pausa * 3)  # muitos pedidos seguidos: espera mais
-        continue
+      if e.code == 429:
+        if bloqueios < len(esperas_429):
+          time.sleep(esperas_429[bloqueios])  # muitos pedidos seguidos: espera mais
+          bloqueios += 1
+          continue
       if not (silencioso and e.code == 404):
         print(f"   HTTP {e.code} em {url[:90]}")
       return None
     except Exception as e:
       print(f"   Falha em {url[:90]}: {e}")
-      if tentativa + 1 < tentativas:
-        time.sleep(pausa)
-  return None
+      falhas += 1
+      if falhas >= tentativas:
+        return None
+      time.sleep(pausa)
 
 
 def baixar_json(url, silencioso=False):

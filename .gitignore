@@ -14,3 +14,9 @@ debug_*.png
 # Ambiente Python local
 .venv/
 *.egg-info/
+
+# Locais
+.claude/
+qualidade-de-vida/job-finder/build/
+qualidade-de-vida/job-finder/dist/
+*.SemanticModel/.pbi/
