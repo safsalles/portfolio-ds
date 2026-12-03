@@ -4,3 +4,6 @@ scikit-learn
 openpyxl
 matplotlib
 pytest
+nbformat
+nbclient
+ipykernel

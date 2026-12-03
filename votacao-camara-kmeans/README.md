@@ -47,6 +47,7 @@ py -m pytest -q           # confere que todo número deste README vem do json
 
 ```
 data/        votos, descrições das votações, tabelas e resultados.json
+notebooks/   analise.ipynb (passo a passo com gráficos)
 src/         analise.py (funções), rodar_tudo.py, preparar_dados.py
 tests/       test_readme.py
 ```

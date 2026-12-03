@@ -47,6 +47,7 @@ py -m pytest -q           # checks every number in this README comes from the js
 
 ```
 data/        votes, vote descriptions, tables and resultados.json
+notebooks/   analise.ipynb (step by step with charts)
 src/         analise.py (functions), rodar_tudo.py, preparar_dados.py
 tests/       test_readme.py
 ```
