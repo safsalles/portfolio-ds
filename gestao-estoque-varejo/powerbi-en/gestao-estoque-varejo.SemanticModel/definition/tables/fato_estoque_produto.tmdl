@@ -1,0 +1,122 @@
+table fato_estoque_produto
+	lineageTag: cf8f14cb-a4cf-5f6b-a026-416cf5d145af
+
+	/// Store and DC stock at cost (price × (1 − category margin)).
+	measure 'Stock value (cost)' = SUM ( fato_estoque_produto[valor_custo] )
+		formatString: "$"#,0
+		lineageTag: ba440eb1-3285-5840-b533-ef5c01439763
+
+	/// Share of stock value of each group curve.
+	measure '% of stock value' = DIVIDE ( [Stock value (cost)], CALCULATE ( [Stock value (cost)], REMOVEFILTERS ( dim_produto[curva_grupo] ) ) )
+		formatString: 0.0%
+		lineageTag: 7cd33a1f-8a23-5e9c-a854-4be47c7a3f5b
+
+	/// Share of the last 90 days of sales of each group curve.
+	measure '% of group sales' = DIVIDE ( SUM ( fato_estoque_produto[venda_90d_usd] ), CALCULATE ( SUM ( fato_estoque_produto[venda_90d_usd] ), REMOVEFILTERS ( dim_produto[curva_grupo] ) ) )
+		formatString: 0.0%
+		lineageTag: 3b0979bf-6a1f-5bfc-b8d3-cdce6b2dfaa9
+
+	/// Share of stock value that belongs to group curve A products.
+	measure '% of value in curve A' = CALCULATE ( [% of stock value], dim_produto[curva_grupo] = "A" )
+		formatString: 0.0%
+		lineageTag: 2fdfffe3-9e21-5db9-8304-096d5b479040
+
+	/// Days of sales (DOS): stock (stores + DC) ÷ average daily group sales. Products without sales are left out.
+	measure 'DOS (days)' = DIVIDE ( CALCULATE ( SUM ( fato_estoque_produto[estoque_lojas_un] ) + SUM ( fato_estoque_produto[estoque_cd_un] ), fato_estoque_produto[venda_media_grupo] > 0 ), SUM ( fato_estoque_produto[venda_media_grupo] ) )
+		formatString: 0
+		lineageTag: fe2a4104-d473-5b92-9961-879c8b7043fa
+
+	/// Average supplier payment terms, weighted by stock value.
+	measure 'Weighted payment terms (days)' = DIVIDE ( SUMX ( fato_estoque_produto, fato_estoque_produto[valor_custo] * fato_estoque_produto[prazo_pagamento_dias] ), [Stock value (cost)] )
+		formatString: 0
+		lineageTag: 8c17fdca-6e97-57a7-b6ba-54f8e524c2a9
+
+	/// Stock value of products with DOS lower than the payment terms.
+	measure 'Value sold before payment' = CALCULATE ( [Stock value (cost)], fato_estoque_produto[vende_antes_de_pagar] = 1 )
+		formatString: "$"#,0
+		lineageTag: 9fdf234a-cd4f-5dac-b912-7f6dbc845ce2
+
+	/// Stock value of products with DOS greater than or equal to the payment terms, or with no sales.
+	measure 'Value paid before selling' = [Stock value (cost)] - [Value sold before payment]
+		formatString: "$"#,0
+		lineageTag: 68752403-5e58-573b-b9e8-2e568320c0ad
+
+	/// Share of stock value that sells before the supplier is paid.
+	measure '% sells before payment' = DIVIDE ( [Value sold before payment], [Stock value (cost)] )
+		formatString: 0.0%
+		lineageTag: e21e5361-20f4-5803-9983-e4dde7adc846
+
+	column produto
+		dataType: string
+		lineageTag: c7987707-8b04-5683-ab94-e91444d17c8b
+		summarizeBy: none
+		sourceColumn: produto
+
+	column estoque_lojas_un
+		dataType: int64
+		formatString: 0
+		lineageTag: 9f0adb07-37ef-58a0-a084-1c570a53fae6
+		summarizeBy: sum
+		sourceColumn: estoque_lojas_un
+
+	column estoque_cd_un
+		dataType: int64
+		formatString: 0
+		lineageTag: 420f17a8-2e9e-5891-b64a-7aafe381789b
+		summarizeBy: sum
+		sourceColumn: estoque_cd_un
+
+	column venda_media_grupo
+		dataType: double
+		formatString: 0.00
+		lineageTag: 09d701e7-eb46-5ade-b818-7669ef7da622
+		summarizeBy: sum
+		sourceColumn: venda_media_grupo
+
+	column ddv
+		dataType: double
+		lineageTag: 35d885b7-0885-5b59-82f0-5a9b7b7baa44
+		summarizeBy: sum
+		sourceColumn: ddv
+
+	column valor_custo
+		dataType: double
+		formatString: "$"#,0.00
+		lineageTag: f4923a99-25bb-581a-8061-1d756cc59209
+		summarizeBy: sum
+		sourceColumn: valor_custo
+
+	column prazo_pagamento_dias
+		dataType: int64
+		formatString: 0
+		lineageTag: 4058ca01-4d46-5c7b-84e4-491f353ba8db
+		summarizeBy: sum
+		sourceColumn: prazo_pagamento_dias
+
+	column vende_antes_de_pagar
+		dataType: int64
+		formatString: 0
+		lineageTag: 871306d8-4345-56a1-bf9c-9469261d5b45
+		summarizeBy: sum
+		sourceColumn: vende_antes_de_pagar
+
+	column venda_90d_usd
+		dataType: double
+		formatString: "$"#,0.00
+		lineageTag: b42d2b25-64cd-5455-bddb-c57c8c0b0760
+		summarizeBy: sum
+		sourceColumn: venda_90d_usd
+
+	partition fato_estoque_produto = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "fato_estoque_produto.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"produto", type text}, {"estoque_lojas_un", Int64.Type}, {"estoque_cd_un", Int64.Type}, {"venda_media_grupo", type number}, {"ddv", type number}, {"valor_custo", type number}, {"prazo_pagamento_dias", Int64.Type}, {"vende_antes_de_pagar", Int64.Type}, {"venda_90d_usd", type number}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+

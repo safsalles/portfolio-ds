@@ -1,0 +1,7 @@
+causa_id,causa,dono
+0,No stockout,No stockout
+1,Purchase,Purchasing
+2,Supply,Supply
+3,Logistics,Logistics
+4,Supplier,Supplier
+5,Imbalance,Supply

@@ -1,0 +1,29 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["PastaDados","dim_data","dim_loja","dim_fornecedor","dim_comprador","dim_produto","dim_causa","fato_estoque_hoje","fato_rupturas_hoje","fato_ruptura_venda","fato_estoque_cd","fato_pedido_compra_aberto","fato_ruptura_diaria","fato_ativos","fato_transferencia","fato_estoque_produto"]
+
+annotation PBI_ProTooling = ["DevMode","MCP-PBIModeling"]
+
+ref table dim_data
+ref table dim_loja
+ref table dim_fornecedor
+ref table dim_comprador
+ref table dim_produto
+ref table dim_causa
+ref table fato_estoque_hoje
+ref table fato_rupturas_hoje
+ref table fato_ruptura_venda
+ref table fato_estoque_cd
+ref table fato_pedido_compra_aberto
+ref table fato_ruptura_diaria
+ref table fato_ativos
+ref table fato_transferencia
+ref table fato_estoque_produto
+

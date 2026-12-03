@@ -1,0 +1,5 @@
+comprador_id,comprador,departamentos
+1,Buyer 1,FOODS_3
+2,Buyer 2,"FOODS_1, FOODS_2"
+3,Buyer 3,"HOUSEHOLD_1, HOUSEHOLD_2"
+4,Buyer 4,"HOBBIES_1, HOBBIES_2"

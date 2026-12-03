@@ -1,0 +1,74 @@
+table dim_produto
+	lineageTag: 1fe415cb-5337-5b1b-aa69-a5f9dc1b4779
+
+	column produto
+		dataType: string
+		lineageTag: b2eddd42-257d-56ba-a59b-cc78b9e7b0a3
+		summarizeBy: none
+		sourceColumn: produto
+
+	column departamento
+		dataType: string
+		lineageTag: ac13f62d-b59e-500f-880e-783a23b0398b
+		summarizeBy: none
+		sourceColumn: departamento
+
+	column categoria
+		dataType: string
+		lineageTag: 67fcfc1c-766d-5aac-bf17-582831b24966
+		summarizeBy: none
+		sourceColumn: categoria
+
+	column fornecedor_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 59b37c04-7266-5b03-b17e-184b1499de67
+		summarizeBy: none
+		sourceColumn: fornecedor_id
+
+	column un_caixa
+		dataType: int64
+		formatString: 0
+		lineageTag: 63c4af6a-1687-5dc7-bccc-1a074ceef7f6
+		summarizeBy: sum
+		sourceColumn: un_caixa
+
+	column comprador_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 5ed20b2c-4cb9-574c-96b1-43331bfd6893
+		summarizeBy: none
+		sourceColumn: comprador_id
+
+	column entrega_direta
+		dataType: int64
+		formatString: \Y\e\s;\Y\e\s;\N\o
+		lineageTag: c50e6c67-d884-5c78-ada5-db74d63fc031
+		summarizeBy: sum
+		sourceColumn: entrega_direta
+
+	column curva_grupo
+		dataType: string
+		lineageTag: 1dc8a6f2-36eb-594e-b61a-f663887473f6
+		summarizeBy: none
+		sourceColumn: curva_grupo
+
+	column margem
+		dataType: double
+		lineageTag: 702b368a-aae3-5ed9-8569-449e6918c80a
+		summarizeBy: sum
+		sourceColumn: margem
+
+	partition dim_produto = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "dim_produto.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"produto", type text}, {"departamento", type text}, {"categoria", type text}, {"fornecedor_id", Int64.Type}, {"un_caixa", Int64.Type}, {"comprador_id", Int64.Type}, {"entrega_direta", Int64.Type}, {"curva_grupo", type text}, {"margem", type number}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+
