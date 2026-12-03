@@ -7,7 +7,7 @@ Grupos: Zagueiro (D/E/central), Lateral E/D, Volante, Meia atacante, Ponta E/D, 
 import sys
 import pandas as pd
 
-PASTA = sys.argv[1] if len(sys.argv) > 1 else "../../dados-fotmob/consolidado"
+PASTA = sys.argv[1] if len(sys.argv) > 1 else "../../../dados-fotmob/consolidado"
 d = pd.read_csv(f"{PASTA}/br40/partidas_jogadores.csv.gz", low_memory=False)
 clubes = pd.read_csv(f"{PASTA}/br40/clubes_40.csv")
 perfil = pd.read_csv(f"{PASTA}/perfil_jogadores.csv.gz",

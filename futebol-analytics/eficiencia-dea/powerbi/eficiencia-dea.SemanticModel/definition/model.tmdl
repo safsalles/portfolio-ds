@@ -15,6 +15,3 @@ annotation PBI_ProTooling = ["DevMode"]
 ref table jogadores
 ref table categorias
 ref table clubes
-
-ref cultureInfo pt-BR
-

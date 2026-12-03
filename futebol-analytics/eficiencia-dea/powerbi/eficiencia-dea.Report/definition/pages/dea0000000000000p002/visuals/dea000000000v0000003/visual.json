@@ -28,8 +28,8 @@
               },
               "queryRef": "jogadores.jogador",
               "nativeQueryRef": "jogador",
-              "active": true,
-              "displayName": "Jogador"
+              "displayName": "Jogador",
+              "active": true
             }
           ]
         },
@@ -53,8 +53,8 @@
               },
               "queryRef": "Avg(jogadores.valor_pct_mediana)",
               "nativeQueryRef": "Média de valor_pct_mediana",
-              "active": true,
-              "displayName": "Valor (% da mediana)"
+              "displayName": "Valor (% da mediana)",
+              "active": true
             }
           ]
         },

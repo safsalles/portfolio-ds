@@ -8,7 +8,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pandas as pd
 
-BASE = sys.argv[1] if len(sys.argv) > 1 else "../../dados-fotmob/consolidado/br40"
+BASE = sys.argv[1] if len(sys.argv) > 1 else "../../../dados-fotmob/consolidado/br40"
 SAIDA = Path(__file__).parent / "figuras"
 SAIDA.mkdir(exist_ok=True)
 

@@ -92,6 +92,18 @@
               {
                 "textRuns": [
                   {
+                    "value": "Clubes: receita de 2025 contra campeonato de 2026; 6 clubes da Série B sem receita encontrada.",
+                    "textStyle": {
+                      "fontSize": "12pt",
+                      "color": "#495057",
+                      "fontFamily": "Segoe UI"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
                     "value": "Projeto e artigo: github.com/safsalles/portfolio-ds",
                     "textStyle": {
                       "fontSize": "12pt",

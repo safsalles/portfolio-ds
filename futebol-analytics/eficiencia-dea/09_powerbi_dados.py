@@ -49,7 +49,8 @@ for j in D["jogadores"]:
 
 clu = [{"clube": c["time"], "serie": "Série " + c["serie"], "colocacao": c["colocacao"], "pontos_por_jogo": c["pts"],
         "nota_media": c["nota"], "avaliados": c["avaliados"], "eficientes": c["eficientes"],
-        "pct_eficientes": c["pct"] / 100} for c in D["clubes"]]
+        "pct_eficientes": c["pct"] / 100, "receita_2025_mi": vazio(c["receita"]), "eficiencia_clube": vazio(c["ccr"]),
+        "eficiencia_sem_receita": c["sem"]} for c in D["clubes"]]
 
 assert len(jog) == 739 and sum(r["eficiente"] == "true" for r in jog) == 102
 assert sum(r["barato"] == "true" for r in jog) == 33

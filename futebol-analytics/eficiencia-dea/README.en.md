@@ -8,7 +8,7 @@ Who delivers more than their minutes on the pitch and the size of their club wou
 
 **[Open the interactive dashboard](https://safsalles.github.io/portfolio-ds/futebol-analytics/eficiencia-dea/painel/)** (in Portuguese): efficient players by position, efficient low-priced players, a page for each player, the clubs and the method step by step.
 
-Also in **Power BI** (`powerbi/eficiencia-dea.pbip`, 6 pages, e.g. [home](docs/painel-1-inicio.jpg), [low-priced](docs/painel-3-baratos.jpg), [clubs](docs/painel-5-clubes.jpg)). To refresh it, set the `PastaDados` parameter in Transform data to the `powerbi/dados/` folder on your machine.
+Also in **Power BI** (`powerbi/eficiencia-dea.pbip`, 7 pages, e.g. [home](docs/painel-1-inicio.jpg), [low-priced](docs/painel-3-baratos.jpg), [clubs](docs/painel-5-clubes.jpg), [club efficiency](docs/painel-6-clube-eficiente.jpg)). To refresh it, set the `PastaDados` parameter in Transform data to the `powerbi/dados/` folder on your machine.
 
 ## Objective and source paper
 
@@ -30,6 +30,8 @@ Here the question is taken to Brazilian football and extended:
 | Practical use | classification by position, league and club | also efficient low-priced players, and what makes each one efficient |
 
 The shares of efficient players are not directly comparable, because the sample, the variables and the model all change.
+
+A second paper, on the efficiency of **clubs** in the 2016 Brasileirão, was also redone with 2026 data: see [Club efficiency](#club-efficiency-the-2016-paper-in-2026).
 
 ![Efficient players by position](figuras/eficientes_por_posicao.png)
 
@@ -243,6 +245,86 @@ The trees are **not** the model. They summarise which statistics separate effici
 
 ![Clubs](figuras/clubes_nota_pontos.png)
 
+### Club efficiency: the 2016 paper in 2026
+
+Before the player paper, the same co-authors and I wrote a paper on the **clubs** of the 2016 Brasileirão (*Measuring football club efficiency with DEA: a case study of the 2016 Brazilian Championship*, in Portuguese). The design: output-oriented DEA CCR, with **matches, squad value and budget** as inputs and **wins, goals scored, goals conceded (inverted) and points** as outputs, which are the league's own ranking criteria.
+
+[10_clubes_dea.py](10_clubes_dea.py) first reproduces the paper's table with this project's [dea.py](dea.py) (all 20 scores match to two decimals, and the budget × points correlation gives the same 0.61), then applies the same model to 2026, one frontier per division. The budget became **2025 revenue** ([clubes/receitas_2025.csv](clubes/receitas_2025.csv), with the source of each figure): the Sports Value report of May 2026 for 28 clubs and the clubs' own statements for 6 more. I could not find revenue for 6 Série B clubs (Cuiabá, Ponte Preta, São Bernardo, Londrina, Operário-PR and Vila Nova); they are left out of this model and appear only in the model without revenue.
+
+| | 2016 paper | Série A 2026 | Série B 2026 |
+| --- | --- | --- | --- |
+| Clubs in the model | 20 | 20 | 14 of 20 |
+| Efficient (CCR) | 9 (45%) | 11 (55%) | 7 (50%) |
+| Efficient without revenue | — | 7 | 4 of 20 |
+| Revenue × points correlation | 0.61 | 0.71 | 0.16 |
+
+![Club efficiency in Power BI](docs/painel-6-clube-eficiente.jpg)
+
+- **Money matters more in Série A than in 2016**: the correlation between revenue and points per game rose from 0.61 to 0.71. In Série B it almost disappears (0.16).
+- **Flamengo's 2016 role now belongs to Botafogo**: third-highest revenue in the country (R$ 1.39 billion) and 13th place, with the lowest efficiency in Série A (0.76). Corinthians (0.85) and Grêmio (0.88) follow. Flamengo, outside the frontier in 2016, now leads the table and is efficient.
+- **The Santa Cruz effect is still there**: in 2016 the second-to-last team was efficient because it had the smallest budget. In 2026 the same happens to Chapecoense, last, and Remo, 19th: with the lowest revenue, no other club does more with less. Super-efficiency shows it (2.18 and 1.51, the highest in the division). Efficiency here means use of resources, not performance.
+- **Many efficient clubs**: with 3 inputs and 4 outputs for 20 clubs, DEA has little discrimination, as in the paper. Dropping revenue (only matches and squad value) cuts the efficient Série A clubs from 11 to 7.
+- **An efficient club is not a club of efficient players**: the Spearman correlation between club efficiency and the average score of its players is 0.23 in Série A and −0.07 in Série B. The two analyses measure different things: the club turns money into points; the player turns minutes into output.
+
+<details>
+<summary>All clubs (revenue in R$ millions)</summary>
+
+Position up to the collected round. "Without revenue": model with matches and squad value only, for all 40 clubs.
+
+**Série A**
+
+| Position | Club | 2025 revenue | CCR | Without revenue |
+| --- | --- | ---: | ---: | ---: |
+| 1 | Flamengo | 2,090 | 1.00 | 1.00 |
+| 2 | Palmeiras | 1,696 | 1.00 | 1.00 |
+| 3 | Cruzeiro | 677 | 1.00 | 0.88 |
+| 4 | Fluminense | 1,022 | 1.00 | 1.00 |
+| 5 | Athletico Paranaense | 436 | 1.00 | 0.98 |
+| 6 | Bahia | 562 | 0.93 | 0.82 |
+| 7 | Atlético-MG | 670 | 1.00 | 0.94 |
+| 8 | Santos | 678 | 0.97 | 0.96 |
+| 9 | RB Bragantino | 637 | 1.00 | 0.94 |
+| 10 | Vasco da Gama | 570 | 0.86 | 0.73 |
+| 11 | Coritiba | 139 | 1.00 | 1.00 |
+| 12 | São Paulo | 1,085 | 1.00 | 1.00 |
+| 13 | Botafogo | 1,388 | 0.76 | 0.76 |
+| 14 | Vitória | 200 | 0.99 | 0.99 |
+| 15 | Mirassol | 180 | 1.00 | 1.00 |
+| 16 | Corinthians | 971 | 0.85 | 0.81 |
+| 17 | Internacional | 656 | 0.96 | 0.94 |
+| 18 | Grêmio | 737 | 0.88 | 0.88 |
+| 19 | Remo | 83 | 1.00 | 1.00 |
+| 20 | Chapecoense | 33 | 1.00 | 0.95 |
+
+**Série B**
+
+| Position | Club | 2025 revenue | CCR | Without revenue |
+| --- | --- | ---: | ---: | ---: |
+| 1 | Novorizontino | 70 | 1.00 | 1.00 |
+| 2 | Juventude | 119 | 1.00 | 1.00 |
+| 3 | Vila Nova | n/d | — | 0.98 |
+| 4 | Fortaleza | 304 | 0.91 | 0.91 |
+| 5 | Criciúma | 56 | 1.00 | 0.90 |
+| 6 | Atlético-GO | 77 | 0.99 | 0.96 |
+| 7 | CRB | 47 | 1.00 | 0.89 |
+| 8 | Goiás | 48 | 1.00 | 0.91 |
+| 9 | Sport Recife | 183 | 0.80 | 0.80 |
+| 10 | Operário-PR | n/d | — | 0.85 |
+| 11 | São Bernardo | n/d | — | 1.00 |
+| 12 | Botafogo SP | 44 | 1.00 | 0.96 |
+| 13 | Athletic Club MG | 43 | 0.96 | 0.70 |
+| 14 | Cuiabá | n/d | — | 0.92 |
+| 15 | Náutico | 31 | 1.00 | 1.00 |
+| 16 | Ceará | 255 | 0.64 | 0.64 |
+| 17 | Avaí | 42 | 0.88 | 0.73 |
+| 18 | Londrina | n/d | — | 0.95 |
+| 19 | América-MG | 72 | 0.54 | 0.52 |
+| 20 | Ponte Preta | n/d | — | 0.38 |
+
+</details>
+
+Limits specific to this part: revenue is from 2025 and the league is 2026; the sources measure revenue in slightly different ways (with or without player sales, gross or net); squad value adds up only players with a value in the source; and Série A 2026 is incomplete (35 or 36 matches per club).
+
 ## Efficient and low-priced
 
 Efficient players with a market value **below the median of their own group**, up to three per group, ordered by cross-efficiency. “Low-priced” is therefore relative: the same value can be cheap in one group and not in another, and some are far below the median while others are close to it. Market values are estimates published by the source.
@@ -367,7 +449,7 @@ The conclusions hold. The share of efficient players rises with higher cut-offs 
 pip install -r requirements.txt
 ```
 
-The scripts run from this folder and expect a dataset in `../../dados-fotmob`, which is not distributed. Without it, the code serves as documentation of the method.
+The scripts run from this folder and expect a dataset in `../../../dados-fotmob`, which is not distributed. Without it, the code serves as documentation of the method.
 
 | Script | What it does |
 | --- | --- |
@@ -380,6 +462,7 @@ The scripts run from this folder and expect a dataset in `../../dados-fotmob`, w
 | `07_explicacao.py` | Distance beyond the frontier, deciding category and decision trees |
 | `08_painel.py` | Builds the interactive dashboard from `painel/modelo.html` |
 | `09_powerbi_dados.py` | Writes the Power BI dashboard CSVs (`powerbi/dados/`) from the HTML dashboard |
+| `10_clubes_dea.py` | Club efficiency with the 2016 paper's design (revenue in `clubes/`) |
 | `powerbi/construir_pbip.py` | Builds the Power BI project (TMDL model and PBIR report) |
 
 The models are in [dea.py](dea.py) and the weights in [ahp.py](ahp.py) and [ahp_respostas.json](ahp_respostas.json).

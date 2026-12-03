@@ -10,8 +10,8 @@ import sys
 
 import pandas as pd
 
-BASE = sys.argv[1] if len(sys.argv) > 1 else "../../dados-fotmob/consolidado/br40"
-LIGAS = "../../dados-fotmob/ligas"
+BASE = sys.argv[1] if len(sys.argv) > 1 else "../../../dados-fotmob/consolidado/br40"
+LIGAS = "../../../dados-fotmob/ligas"
 CORTES = [600, 1200, 1500]
 ATAQUE = ["Atacante", "Ponta E", "Ponta D", "Meia atacante"]
 
