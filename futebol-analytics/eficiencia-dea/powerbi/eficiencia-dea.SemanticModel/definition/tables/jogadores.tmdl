@@ -2,12 +2,12 @@ table jogadores
 	lineageTag: 920b7515-2490-5ff2-9700-436dd057c2c1
 
 	/// Jogadores avaliados (metade com mais minutos).
-	measure Jogadores = COUNTROWS ( jogadores )
+	measure 'Jogadores' = COUNTROWS ( jogadores )
 		formatString: #,0
 		lineageTag: d2653141-8322-5fcc-a2d8-4a548121839b
 
 	/// Jogadores com nota 1 no modelo principal (CCR com pesos do AHP).
-	measure Eficientes = CALCULATE ( COUNTROWS ( jogadores ), jogadores[eficiente] = TRUE () )
+	measure 'Eficientes' = CALCULATE ( COUNTROWS ( jogadores ), jogadores[eficiente] = TRUE () )
 		formatString: #,0
 		lineageTag: a399b234-fab8-51a3-9f49-b861f9d5bb5d
 
@@ -45,7 +45,7 @@ table jogadores
 		lineageTag: 08ddcd1a-b0fe-5ce0-b7b4-413bfa2a383a
 
 	/// Eficiente e barato, eficiente ou não eficiente.
-	measure Situação = IF ( HASONEVALUE ( jogadores[id] ), SELECTEDVALUE ( jogadores[situacao] ), "Escolha um jogador" )
+	measure 'Situação' = IF ( HASONEVALUE ( jogadores[id] ), SELECTEDVALUE ( jogadores[situacao] ), "Escolha um jogador" )
 		lineageTag: f5931c75-cb0f-524f-a35b-c07792238eb6
 
 	/// Vermelho para eficiente e barato, preto para eficiente e cinza claro para o resto.
@@ -216,8 +216,8 @@ table jogadores
 
 	column eixo_fronteira
 		dataType: double
-		isHidden
 		formatString: 0.00
+		isHidden
 		lineageTag: 0ecee57b-8d5e-56e3-97db-6389d0b6d734
 		summarizeBy: none
 		sourceColumn: eixo_fronteira
@@ -275,4 +275,3 @@ table jogadores
 				    Tipos
 
 	annotation PBI_ResultType = Table
-

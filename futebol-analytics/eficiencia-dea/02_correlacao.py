@@ -11,7 +11,7 @@ import criterios as c
 LIMITE = 0.60  # a partir de "forte" na tabela adotada no artigo de 2018
 PROTEGIDAS = {"goals", "assists", "big_chance_created_team_title"}
 
-b = pd.read_csv("../../dados-fotmob/consolidado/br40/base_analise_2026.csv")
+b = pd.read_csv("../../../dados-fotmob/consolidado/br40/base_analise_2026.csv")
 a = b[b.acima_mediana]
 cortes = {}
 for pos in ["Atacante", "Ponta", "Meia atacante", "Volante", "Lateral", "Zagueiro", "Goleiro"]:

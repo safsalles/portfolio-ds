@@ -41,7 +41,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Próximo passo: Método e limites →'"
+                  "Value": "'Próximo passo: Clube eficiente →'"
                 }
               }
             },
@@ -174,7 +174,7 @@
             "navigationSection": {
               "expr": {
                 "Literal": {
-                  "Value": "'dea0000000000000p005'"
+                  "Value": "'dea0000000000000p006'"
                 }
               }
             }

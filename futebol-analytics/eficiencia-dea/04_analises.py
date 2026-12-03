@@ -15,8 +15,8 @@ import sys
 
 import pandas as pd
 
-BASE = sys.argv[1] if len(sys.argv) > 1 else "../../dados-fotmob/consolidado/br40"
-LIGAS = sys.argv[2] if len(sys.argv) > 2 else "../../dados-fotmob/ligas"
+BASE = sys.argv[1] if len(sys.argv) > 1 else "../../../dados-fotmob/consolidado/br40"
+LIGAS = sys.argv[2] if len(sys.argv) > 2 else "../../../dados-fotmob/ligas"
 r = pd.read_csv(f"{BASE}/resultados_dea_2026.csv")
 pd.set_option("display.width", 200)
 METODOS = ["restrito", "ccr", "bcc", "supereficiencia", "cruzada", "topsis"]

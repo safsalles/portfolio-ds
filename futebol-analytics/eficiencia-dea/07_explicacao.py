@@ -32,7 +32,7 @@ ns = {}
 exec(codigo, ns)  # reaproveita o preparo das variáveis do 03
 outputs_dea, taxa = ns["outputs_dea"], ns["taxa"]
 
-BASE = sys.argv[1] if len(sys.argv) > 1 else "../../dados-fotmob/consolidado/br40"
+BASE = sys.argv[1] if len(sys.argv) > 1 else "../../../dados-fotmob/consolidado/br40"
 FIG = AQUI / "figuras"
 FUNDO, TINTA, TINTA2, GRADE, AZUL = "#fcfcfb", "#0b0b0b", "#52514e", "#e4e3df", "#2a78d6"
 plt.rcParams.update({"font.family": "sans-serif", "font.sans-serif": ["Segoe UI", "DejaVu Sans"], "font.size": 10,

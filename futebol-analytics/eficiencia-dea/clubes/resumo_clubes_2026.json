@@ -1,0 +1,29 @@
+{
+ "artigo_2016": {
+  "eficientes": 9,
+  "dmus": 20,
+  "corr_orcamento_pontos": 0.61
+ },
+ "Série A": {
+  "clubes": 20,
+  "com_receita": 20,
+  "eficientes_ccr": 11,
+  "eficientes_bcc": 13,
+  "eficientes_sem_receita": 7,
+  "corr_receita_ppj": 0.71,
+  "corr_valor_ppj": 0.79,
+  "spearman_ccr_nota_jogadores": 0.23,
+  "spearman_ccr_posicao": -0.32
+ },
+ "Série B": {
+  "clubes": 20,
+  "com_receita": 14,
+  "eficientes_ccr": 7,
+  "eficientes_bcc": 7,
+  "eficientes_sem_receita": 4,
+  "corr_receita_ppj": 0.16,
+  "corr_valor_ppj": 0.51,
+  "spearman_ccr_nota_jogadores": -0.07,
+  "spearman_ccr_posicao": -0.65
+ }
+}
