@@ -14,7 +14,7 @@ def perfil_padrao():
   return {
       "empresas_evitar": [],
       "remoto": {**base, "aceita_exterior": False},
-      "hibrido": {**base, "cidades": [], "max_dias_escritorio": 2},
+      "hibrido": {**base, "cidades": [], "max_dias_escritorio": 2, "exige_dias": False},
       "presencial": {**base, "cidades": []},
   }
 

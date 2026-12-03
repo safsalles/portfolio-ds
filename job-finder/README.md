@@ -72,7 +72,8 @@ Além do bot pessoal acima, a pasta `app/` tem uma versão que qualquer pessoa u
 - **Três modelos, cada um com a sua configuração:** Remoto, Híbrido e Presencial. Cada um tem a própria lista de cargos, palavras a evitar e, quando faz sentido, cidades e o máximo de dias no escritório (híbrido). Dá para ligar só os que interessam.
 - **Resultados em abas**, com selo 🆕 nas vagas novas e os botões "Já me candidatei", "Descartar" e "Nunca mais essa empresa". A aba **Candidaturas** guarda o histórico completo.
 - **Dados só no computador da pessoa**, em `%APPDATA%\JobFinder` (perfil, última busca e o que ela marcou). Nada vai para servidor.
-- **Fontes:** LinkedIn (sem login), Gupy, Glassdoor, InfoJobs, Vagas.com e Remotar. Se uma não responde, a tela avisa e as outras seguem. Cidades digitadas livremente são buscadas no Gupy e no LinkedIn.
+- **Fontes:** LinkedIn (sem login), Gupy, Glassdoor, InfoJobs, Vagas.com, Remotar, Sólides e GeekHunter (esta é mais de tecnologia e pode vir vazia em outras áreas). Se uma não responde ou não traz nada, a tela avisa e as outras seguem. Cidades digitadas livremente são buscadas no Gupy, no LinkedIn e no GeekHunter.
+- **O que o app aprendeu com o bot pessoal:** vagas já encerradas saem (a Gupy e o LinkedIn ainda listam vagas fechadas); a mesma vaga republicada com outro número no título (`[Job-123]`, `REF#123`) conta uma vez; as descrições lidas no LinkedIn ficam guardadas por 30 dias, para pedir menos ao site; e, no híbrido, dá para ligar "descartar vaga que não diz quantos dias no escritório".
 - **Limites:** só Windows; o antivírus pode avisar por o `.exe` não ser assinado; sem e-mail e sem agendamento (botão "Atualizar"); o Chromium vai junto, então a pasta é grande.
 
 Para usar sem gerar o `.exe`: `python -m app.main`, dentro de `job-finder/`. O arquivo `app/perfil_sergio_exemplo.json` mostra um perfil completo (o do autor) como exemplo.

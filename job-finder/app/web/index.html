@@ -208,6 +208,10 @@ function telaPerfil() {
       campos.append(campo("Máximo de dias por semana no escritório",
         el("input", { type: "number", min: "1", max: "5", value: bloco.max_dias_escritorio,
           oninput: (e) => { bloco.max_dias_escritorio = Number(e.target.value) || 2; } })));
+      campos.append(el("label", { class: "interruptor" },
+        el("input", { type: "checkbox", checked: bloco.exige_dias,
+          onchange: (e) => { bloco.exige_dias = e.target.checked; } }),
+        "Descartar vaga híbrida que não diz quantos dias no escritório"));
     }
     if (m.id === "remoto") {
       campos.append(el("label", { class: "interruptor" },

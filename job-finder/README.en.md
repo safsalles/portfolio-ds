@@ -72,7 +72,8 @@ Besides the personal bot above, the `app/` folder holds a version anyone can use
 - **Three work models, each with its own settings:** Remote, Hybrid and On-site. Each has its own list of job titles, words to avoid and, where it makes sense, cities and the maximum days in the office (hybrid). You can turn on only the ones you want.
 - **Results in tabs**, with a 🆕 badge on new jobs and the buttons "I applied", "Discard" and "Never this company". The **Applications** tab keeps the full history.
 - **Data stays on the person's computer**, in `%APPDATA%\JobFinder` (profile, last search and what they marked). Nothing goes to a server.
-- **Sources:** LinkedIn (no login), Gupy, Glassdoor, InfoJobs, Vagas.com and Remotar. If one does not answer, the screen says so and the others carry on. Free-typed cities are searched on Gupy and LinkedIn.
+- **Sources:** LinkedIn (no login), Gupy, Glassdoor, InfoJobs, Vagas.com, Remotar, Sólides and GeekHunter (the latter leans to tech and may come back empty in other fields). If one does not answer or brings nothing, the screen says so and the others carry on. Free-typed cities are searched on Gupy, LinkedIn and GeekHunter.
+- **What the app learned from the personal bot:** jobs already closed are dropped (Gupy and LinkedIn still list closed jobs); the same job reposted with another number in the title (`[Job-123]`, `REF#123`) counts once; LinkedIn descriptions already read are kept for 30 days, so the site gets fewer requests; and, for hybrid, you can turn on "drop jobs that do not say how many days in the office".
 - **Limits:** Windows only; antivirus may warn because the `.exe` is unsigned; no e-mail and no schedule ("Refresh" button); Chromium is bundled, so the folder is large.
 
 To use it without building the `.exe`: `python -m app.main`, inside `job-finder/`. `app/perfil_sergio_exemplo.json` shows a full profile (the author's) as an example.

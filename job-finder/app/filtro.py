@@ -76,6 +76,9 @@ def filtrar(vagas, perfil):
       if dias is not None and dias > bloco["max_dias_escritorio"]:
         cortar("dias no escritório")
         continue
+      if dias is None and bloco["exige_dias"]:
+        cortar("dias não informados")
+        continue
       vaga["dias_escritorio"] = dias
     vaga["cargo_casado"] = cargo
     por_modelo[modelo].append(vaga)
