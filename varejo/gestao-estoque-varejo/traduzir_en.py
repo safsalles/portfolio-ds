@@ -342,7 +342,7 @@ def main():
     # fluxograma em inglês (gerado por gerar_icones.py)
     en = RAIZ / "assets" / "icones" / "fluxograma-en.png"
     shutil.copy(en, DESTINO / RELATORIO / "StaticResources" / "RegisteredResources" / "fluxograma.png")
-    # banner da marca: "Vasco Markets" (gerado com marca-vasco/gerar_marca.py --ramo Markets --simbolo carrinho)
+    # banner da marca: "Vasco Markets" (gerado com auxiliar/marca-vasco/gerar_marca.py --ramo Markets --simbolo carrinho)
     shutil.copy(RAIZ / "assets" / "banner-vasco-markets.png",
                 DESTINO / RELATORIO / "StaticResources" / "RegisteredResources" / "banner-vasco-mercados.png")
     print("ok:", DESTINO)
