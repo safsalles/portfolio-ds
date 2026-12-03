@@ -18,17 +18,17 @@ jobs:
           python-version: "3.12"
 
       - name: Instala as ferramentas e o pacote
-        working-directory: mem-ga
+        working-directory: metodo-formacao-grupos
         run: |
           python -m pip install --upgrade pip build twine
           python -m pip install -e ".[test]"
 
       - name: Roda os testes
-        working-directory: mem-ga
+        working-directory: metodo-formacao-grupos
         run: python -m pytest -q
 
       - name: Confere que a versão do pyproject é a da tag
-        working-directory: mem-ga
+        working-directory: metodo-formacao-grupos
         env:
           TAG: ${{ github.event.release.tag_name }}
         run: |
@@ -39,7 +39,7 @@ jobs:
           fi
 
       - name: Gera os arquivos do pacote
-        working-directory: mem-ga
+        working-directory: metodo-formacao-grupos
         run: |
           python -m build
           twine check dist/*
@@ -47,7 +47,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: dist
-          path: mem-ga/dist/
+          path: metodo-formacao-grupos/dist/
 
   publish:
     needs: build
