@@ -2,7 +2,7 @@
 import os
 import re
 
-import memoria
+from app import local as memoria
 from app import filtro, perfil as perfil_mod
 from fontes import geekhunter, glassdoor, gupy, infojobs, linkedin, remotar, solides, vagas_com
 from util import empresa_base, normalizar

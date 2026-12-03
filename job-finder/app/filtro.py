@@ -1,8 +1,7 @@
 """Aplica o perfil às vagas: cada modelo tem os seus cargos, cidades e regras."""
 import re
 
-import classificacao
-import hibrido_rj
+from app import local
 from app import perfil as perfil_mod
 from util import empresa_base, normalizar
 
@@ -28,9 +27,9 @@ def _na_cidade(local, cidades):
 
 
 def _exige_morar_fora(vaga):
-  if classificacao.PADRAO_BRASIL.search(normalizar(vaga["local"])):
+  if local.PADRAO_BRASIL.search(normalizar(vaga["local"])):
     return False
-  return bool(classificacao.PADRAO_RESTRITO.search(normalizar(vaga["descricao"])))
+  return bool(local.PADRAO_RESTRITO.search(normalizar(vaga["descricao"])))
 
 
 def filtrar(vagas, perfil):
@@ -48,7 +47,7 @@ def filtrar(vagas, perfil):
       cortar("empresa a evitar")
       continue
     if not vaga.get("modelo"):
-      vaga["modelo"] = classificacao.modelo_pela_descricao(
+      vaga["modelo"] = local.modelo_pela_descricao(
           vaga["titulo"], vaga["local"], vaga["descricao"])
     modelo = vaga["modelo"]
     if modelo not in perfil_mod.MODELOS:
@@ -72,7 +71,7 @@ def filtrar(vagas, perfil):
       cortar("exige morar fora")
       continue
     if modelo == "hibrido":
-      dias = hibrido_rj.dias_presenciais(f"{vaga['titulo']} {vaga['descricao']}")
+      dias = local.dias_presenciais(f"{vaga['titulo']} {vaga['descricao']}")
       if dias is not None and dias > bloco["max_dias_escritorio"]:
         cortar("dias no escritório")
         continue
@@ -90,7 +89,7 @@ def aguarda_descricao(vaga, perfil):
   serve: a descrição, lida depois, diz se é remota, híbrida ou presencial."""
   if vaga.get("modelo"):
     return False
-  if classificacao.modelo_pela_descricao(vaga["titulo"], vaga["local"], vaga["descricao"]):
+  if local.modelo_pela_descricao(vaga["titulo"], vaga["local"], vaga["descricao"]):
     return False
   if empresa_base(vaga["empresa"]) in {empresa_base(e) for e in perfil["empresas_evitar"]}:
     return False

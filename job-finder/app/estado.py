@@ -6,7 +6,7 @@ import shutil
 import threading
 from datetime import date, datetime, timedelta
 
-import memoria
+from app import local as memoria
 from app import perfil
 from util import empresa_base
 
