@@ -1,4 +1,4 @@
-# Workforce Staffing (WFM)
+# Call Center Staffing
 
 *Hourly forecast, Erlang C and queue simulation*
 

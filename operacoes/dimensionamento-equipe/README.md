@@ -1,4 +1,4 @@
-# Dimensionamento de Equipe (WFM)
+# Quantos atendentes contratar
 
 *Previsão por hora, Erlang C e simulação de filas*
 

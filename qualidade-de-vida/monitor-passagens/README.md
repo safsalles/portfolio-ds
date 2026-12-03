@@ -1,4 +1,4 @@
-# Verificador de voos (passagens e milhas)
+# Monitor de passagens e milhas
 
 *Leia em: [English](README.en.md)*
 

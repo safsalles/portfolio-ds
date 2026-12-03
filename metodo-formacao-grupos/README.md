@@ -1,4 +1,4 @@
-# mem-ga
+# Método de Formação de Grupos (memga)
 
 *Leia em: [English](README.en.md)*
 

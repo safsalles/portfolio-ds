@@ -1,6 +1,6 @@
 """Gera os gráficos do README (SVG) a partir de resultados/testes.csv.
 
-Os números são a conferência visual publicada no README. Rodar de dentro de ean-fotos/:
+Os números são a conferência visual publicada no README. Rodar de dentro de fotos-por-codigo-de-barras/:
 python scripts/gerar_figuras.py
 """
 import csv

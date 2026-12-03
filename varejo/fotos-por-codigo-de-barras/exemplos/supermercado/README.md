@@ -4,7 +4,7 @@ Produtos vendidos no Brasil, vindos do [Open Food Facts](https://world.openfoodf
 sob a licença [ODbL](https://opendatacommons.org/licenses/odbl/1-0/). São pedidos só o
 código, o nome, a marca e a quantidade; nenhuma foto.
 
-Rodar de dentro de `ean-fotos/`:
+Rodar de dentro de `fotos-por-codigo-de-barras/`:
 
 ```
 python exemplos/supermercado/obter_arquivo.py

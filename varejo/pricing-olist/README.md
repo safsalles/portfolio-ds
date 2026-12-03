@@ -1,4 +1,4 @@
-# Pricing e receita no e-commerce (dados da Olist)
+# Preço e receita no e-commerce
 
 *Leia em: [English](README.en.md)*
 

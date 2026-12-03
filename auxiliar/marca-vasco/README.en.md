@@ -1,4 +1,4 @@
-# Vasco brand
+# Dashboard Brand Kit
 
 *Read in: [Português](README.md)*
 

@@ -1,4 +1,4 @@
-# Gestão de estoque no varejo (Power BI)
+# Ruptura e venda perdida no varejo
 
 [English version](README.en.md)
 

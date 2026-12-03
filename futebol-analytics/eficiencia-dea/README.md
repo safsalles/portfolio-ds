@@ -1,4 +1,4 @@
-# Eficiência de jogadores no Brasileirão 2026 (DEA)
+# Jogadores eficientes e baratos
 
 *Leia em: [English](README.en.md)*
 

@@ -1,4 +1,4 @@
-# Gerador de Currículos
+# Gerador de currículos em 3 idiomas
 
 *Leia em: [English](README.en.md)*
 

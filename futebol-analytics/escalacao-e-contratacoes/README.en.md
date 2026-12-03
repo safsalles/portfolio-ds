@@ -1,4 +1,4 @@
-# football-analytics
+# Best Lineup and Signings
 
 *Read in: [Português](README.md)*
 

@@ -1,4 +1,4 @@
-# Retail inventory management (Power BI)
+# Retail Stockouts and Lost Sales
 
 [Versão em português](README.md)
 
