@@ -16,6 +16,7 @@ jobs:
           - varejo/pricing-olist
           - varejo/fotos-por-codigo-de-barras
           - varejo/gestao-estoque-varejo
+          - operacoes/dimensionamento-equipe
           - futebol-analytics/escalacao-e-contratacoes
           - setor-publico/votacao-camara-kmeans
           - metodo-formacao-grupos
@@ -27,6 +28,10 @@ jobs:
         working-directory: ${{ matrix.projeto }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -36,7 +41,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip pytest
           for f in requirements.txt requirements-app.txt; do
-            [ -f "$f" ] && pip install -r "$f" || true
+            if [ -f "$f" ]; then pip install -r "$f"; fi
           done
           if [ -f pyproject.toml ]; then pip install -e .; fi
       - name: Rodar testes
