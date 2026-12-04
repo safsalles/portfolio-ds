@@ -23,7 +23,7 @@ import ahp
 import criterios as c
 import dea
 
-BASE = sys.argv[1] if len(sys.argv) > 1 else "../../dados-fotmob/consolidado/br40"
+BASE = sys.argv[1] if len(sys.argv) > 1 else "../../../dados-fotmob/consolidado/br40"
 # Variante do input de clube: "log" (padrão: log10 do valor do elenco), "valor" (valor bruto) ou "sem".
 # O valor bruto vai de 3 a 225 milhões de euros; como o CCR supõe proporcionalidade, ele esperava que um
 # jogador do clube mais barato produzisse 1/75 do que produz um do mais caro, e quase toda a Série B

@@ -8,7 +8,7 @@ Who delivers more than their minutes on the pitch and the size of their club wou
 
 **[Open the interactive dashboard](https://safsalles.github.io/portfolio-ds/futebol-analytics/eficiencia-dea/painel/)** (in Portuguese): efficient players by position, efficient low-priced players, a page for each player, the clubs and the method step by step.
 
-Also in **Power BI** (`powerbi/eficiencia-dea.pbip`, 6 pages, e.g. [home](docs/painel-1-inicio.jpg), [low-priced](docs/painel-3-baratos.jpg), [clubs](docs/painel-5-clubes.jpg)). To refresh it, set the `PastaDados` parameter in Transform data to the `powerbi/dados/` folder on your machine.
+Also in **Power BI** (`powerbi/eficiencia-dea.pbip`, 7 pages, e.g. [home](docs/painel-1-inicio.jpg), [low-priced](docs/painel-3-baratos.jpg), [clubs](docs/painel-5-clubes.jpg), [club efficiency](docs/painel-6-clube-eficiente.jpg)). To refresh it, set the `PastaDados` parameter in Transform data to the `powerbi/dados/` folder on your machine.
 
 ## Objective and source paper
 
@@ -30,6 +30,8 @@ Here the question is taken to Brazilian football and extended:
 | Practical use | classification by position, league and club | also efficient low-priced players, and what makes each one efficient |
 
 The shares of efficient players are not directly comparable, because the sample, the variables and the model all change.
+
+A second paper, on the efficiency of **clubs** in the 2016 Brasileirão, was also redone with 2026 data: see [Club efficiency](#club-efficiency-the-2016-paper-in-2026).
 
 ![Efficient players by position](figuras/eficientes_por_posicao.png)
 
@@ -243,6 +245,102 @@ The trees are **not** the model. They summarise which statistics separate effici
 
 ![Clubs](figuras/clubes_nota_pontos.png)
 
+### Club efficiency: the 2016 paper in 2026
+
+Before the player paper, the same co-authors and I wrote a paper on the **clubs** of the 2016 Brasileirão (*Measuring football club efficiency with DEA: a case study of the 2016 Brazilian Championship*, in Portuguese). The design: output-oriented DEA CCR, with **matches, squad value and budget** as inputs and **wins, goals scored, goals conceded (inverted) and points** as outputs, which are the league's own ranking criteria.
+
+[10_clubes_dea.py](10_clubes_dea.py) first reproduces the paper's table with this project's [dea.py](dea.py) (all 20 scores match to two decimals, and the budget × points correlation gives the same 0.61), then applies the model to 2026, one frontier per division. Two new sources:
+
+- **Final league table** ([clubes/tabela_final_2026.csv](clubes/tabela_final_2026.csv)): the Brasileirão ended on 2 December, after the player data was collected. The 38-round table comes from Wikipedia; the 20 Série B clubs match exactly the matches I had collected (matches, wins, goals and points), and Série A is consistent with the partial data. Worth checking Série A against the CBF before quoting it.
+- **2025 revenue** in place of the budget ([clubes/receitas_2025.csv](clubes/receitas_2025.csv), with the source of each figure): the Sports Value report of May 2026 for 28 clubs and the clubs' own statements for 6 more. I could not find revenue for 6 Série B clubs (Cuiabá, Ponte Preta, São Bernardo, Londrina, Operário-PR and Vila Nova); they are left out of this model.
+
+**The paper's model does not separate the clubs in 2026**: 14 of 20 Série A clubs and 7 of 14 Série B clubs sit on the frontier. Three reasons. (1) "Matches" is the same for everyone, so it is an input with no discriminating power. (2) CCR with linear inputs assumes points grow in proportion to money, and a club 25 times richer does not win 25 times more points; any cheap club becomes a reference. (3) The four outputs repeat each other (points already count wins). The same adjustments that improved the player model fix this:
+
+| | Paper's model | Adjusted model |
+| --- | --- | --- |
+| Inputs | matches, squad value and revenue, linear | squad value and revenue, in log |
+| Outputs | wins, goals scored, goals conceded (inverted), points | points, goals scored and goals conceded (inverted), per match |
+| Weights | free | 50% points, 25% attack, 25% defence |
+| Efficient in Série A / Série B | 14 of 20 / 7 of 14 | 1 of 20 / 1 of 14 |
+
+The 50/25/25 weights are my choice (points are the league's ranking criterion) and did not go through AHP. Without the restriction there are 4 efficient clubs in Série A and 3 in B.
+
+**But the adjusted score is still largely the league table**: the Spearman correlation between score and position is −0.88 in Série A and −0.92 in Série B. Anyone who knew the standings could predict the score without any method. So a second, simpler measure is added that answers "how much did the club do beyond what its money predicts": **points per match above expectation**. It is the residual of a regression of points per match on the log of squad value and revenue, one per division. It barely depends on how much the club earns (correlation with revenue of 0.03 in Série A and 0.13 in B) and in Série A it comes apart from the table (correlation with position of −0.54).
+
+| | 2016 paper | Série A 2026 | Série B 2026 |
+| --- | --- | --- | --- |
+| Clubs in the model | 20 | 20 | 14 of 20 |
+| Revenue × points per match correlation | 0.61 | 0.69 | 0.16 |
+| How much money explains of points (R²) | — | 0.67 | 0.18 |
+| Spearman: adjusted score × position | — | −0.88 | −0.92 |
+| Spearman: above expectation × position | — | −0.54 | −0.81 |
+
+![Club efficiency in Power BI](docs/painel-6-clube-eficiente.jpg)
+
+- **Who does more than money predicts**: Flamengo (+0.44 points per match), Mirassol (15th, +0.25) and Palmeiras (+0.21) in Série A; Novorizontino (+0.44), Juventude (+0.39) and Atlético-GO (6th, +0.20) in Série B. Mirassol, 15th, is the case the table alone hides.
+- **Who does less**: Botafogo, third-highest revenue in the country (R$ 1.39 billion) and 17th, is the worst in Série A on both measures (score 0.50; −0.43 points per match), the role Flamengo had in 2016. Corinthians (−0.33) and Vasco (−0.24) follow. In Série B, América-MG (−0.62) and Athletic-MG and Ceará (−0.29 and −0.28).
+- **Money matters more in Série A than in 2016** and hardly at all in Série B (R² of 0.18), which is why the Série B score almost repeats the table.
+- **An efficient club is not a club of efficient players**: the Spearman correlation between the adjusted score and the average score of the club's players is 0.53 in Série A and 0.12 in Série B (0.42 and 0.08 for points above expectation). The club turns money into points; the player turns minutes into output.
+
+<details>
+<summary>All clubs (revenue in R$ millions; above expectation in points per match)</summary>
+
+Final 2026 position. "Paper": the paper's model. No revenue found for the 6 Série B clubs marked n/d; their points above expectation, computed with squad value only, are in [resultados_clubes_2026.csv](clubes/resultados_clubes_2026.csv).
+
+**Série A**
+
+| Position | Club | 2025 revenue | Points | Adjusted score | Paper | Above expectation |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 1 | Flamengo | 2,090 | 82 | 1.00 | 1.00 | +0.44 |
+| 2 | Palmeiras | 1,696 | 75 | 0.97 | 1.00 | +0.21 |
+| 3 | Cruzeiro | 677 | 72 | 0.91 | 1.00 | +0.19 |
+| 4 | Fluminense | 1,022 | 63 | 0.83 | 1.00 | +0.16 |
+| 5 | Bahia | 562 | 60 | 0.85 | 1.00 | −0.00 |
+| 6 | Athletico Paranaense | 436 | 58 | 0.85 | 1.00 | +0.08 |
+| 7 | Santos | 678 | 56 | 0.77 | 1.00 | +0.05 |
+| 8 | RB Bragantino | 637 | 53 | 0.80 | 1.00 | −0.05 |
+| 9 | Vasco da Gama | 570 | 53 | 0.76 | 0.89 | −0.24 |
+| 10 | Atlético-MG | 670 | 52 | 0.76 | 0.94 | −0.12 |
+| 11 | São Paulo | 1,085 | 49 | 0.70 | 1.00 | −0.02 |
+| 12 | Corinthians | 971 | 47 | 0.70 | 0.87 | −0.33 |
+| 13 | Coritiba | 139 | 47 | 0.85 | 1.00 | +0.11 |
+| 14 | Vitória | 200 | 44 | 0.71 | 1.00 | +0.11 |
+| 15 | Mirassol | 180 | 44 | 0.82 | 1.00 | +0.25 |
+| 16 | Grêmio | 737 | 44 | 0.64 | 0.86 | −0.10 |
+| 17 | Botafogo | 1,388 | 43 | 0.50 | 0.74 | −0.43 |
+| 18 | Internacional | 656 | 41 | 0.62 | 0.87 | −0.21 |
+| 19 | Remo | 83 | 32 | 0.64 | 1.00 | +0.04 |
+| 20 | Chapecoense | 33 | 25 | 0.58 | 1.00 | −0.13 |
+
+**Série B**
+
+| Position | Club | 2025 revenue | Points | Adjusted score | Paper | Above expectation |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 1 | Novorizontino | 70 | 73 | 1.00 | 1.00 | +0.44 |
+| 2 | Juventude | 119 | 71 | 0.95 | 1.00 | +0.39 |
+| 3 | Vila Nova | n/d | 66 | — | — | — |
+| 4 | Fortaleza | 304 | 65 | 0.82 | 0.91 | +0.12 |
+| 5 | Criciúma | 56 | 62 | 0.85 | 1.00 | +0.09 |
+| 6 | Atlético-GO | 77 | 61 | 0.83 | 1.00 | +0.20 |
+| 7 | CRB | 47 | 59 | 0.85 | 1.00 | +0.08 |
+| 8 | Goiás | 48 | 58 | 0.80 | 1.00 | +0.10 |
+| 9 | Sport Recife | 183 | 58 | 0.77 | 0.80 | −0.11 |
+| 10 | Operário-PR | n/d | 57 | — | — | — |
+| 11 | São Bernardo | n/d | 53 | — | — | — |
+| 12 | Botafogo SP | 44 | 51 | 0.81 | 1.00 | +0.03 |
+| 13 | Athletic Club MG | 43 | 48 | 0.77 | 0.96 | −0.29 |
+| 14 | Cuiabá | n/d | 47 | — | — | — |
+| 15 | Náutico | 31 | 46 | 0.77 | 1.00 | +0.12 |
+| 16 | Ceará | 255 | 44 | 0.61 | 0.64 | −0.28 |
+| 17 | Avaí | 42 | 43 | 0.69 | 0.88 | −0.28 |
+| 18 | Londrina | n/d | 35 | — | — | — |
+| 19 | América-MG | 72 | 29 | 0.43 | 0.54 | −0.62 |
+| 20 | Ponte Preta | n/d | 15 | — | — | — |
+
+</details>
+
+Limits specific to this part: revenue is from 2025 and the league is 2026; the sources measure revenue in slightly different ways (with or without player sales, gross or net); squad value adds up only players with a value in the source; 20 clubs per division is few for DEA and for the regression; and the player analysis still uses the data collected up to 22 November 2026 (a partial snapshot of the season).
+
 ## Efficient and low-priced
 
 Efficient players with a market value **below the median of their own group**, up to three per group, ordered by cross-efficiency. “Low-priced” is therefore relative: the same value can be cheap in one group and not in another, and some are far below the median while others are close to it. Market values are estimates published by the source.
@@ -367,7 +465,7 @@ The conclusions hold. The share of efficient players rises with higher cut-offs 
 pip install -r requirements.txt
 ```
 
-The scripts run from this folder and expect a dataset in `../../dados-fotmob`, which is not distributed. Without it, the code serves as documentation of the method.
+The scripts run from this folder and expect a dataset in `../../../dados-fotmob`, which is not distributed. Without it, the code serves as documentation of the method.
 
 | Script | What it does |
 | --- | --- |
@@ -380,6 +478,7 @@ The scripts run from this folder and expect a dataset in `../../dados-fotmob`, w
 | `07_explicacao.py` | Distance beyond the frontier, deciding category and decision trees |
 | `08_painel.py` | Builds the interactive dashboard from `painel/modelo.html` |
 | `09_powerbi_dados.py` | Writes the Power BI dashboard CSVs (`powerbi/dados/`) from the HTML dashboard |
+| `10_clubes_dea.py` | Club efficiency with the 2016 paper's design (revenue in `clubes/`) |
 | `powerbi/construir_pbip.py` | Builds the Power BI project (TMDL model and PBIR report) |
 
 The models are in [dea.py](dea.py) and the weights in [ahp.py](ahp.py) and [ahp_respostas.json](ahp_respostas.json).

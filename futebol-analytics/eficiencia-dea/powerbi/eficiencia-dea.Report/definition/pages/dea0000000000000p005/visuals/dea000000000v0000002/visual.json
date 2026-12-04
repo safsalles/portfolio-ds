@@ -124,6 +124,18 @@
                     }
                   }
                 ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "9. Clubes: o DEA do artigo de 2016 refeito para 2026 com a receita de 2025 (Sports Value e balanços), ajustado (log, saídas por jogo, pesos 50/25/25) porque o original deixa quase todos na fronteira.",
+                    "textStyle": {
+                      "fontSize": "12pt",
+                      "color": "#495057",
+                      "fontFamily": "Segoe UI"
+                    }
+                  }
+                ]
               }
             ]
           }

@@ -1,0 +1,41 @@
+serie,posicao,clube,jogos,vitorias,empates,derrotas,gols_pro,gols_contra,pontos
+Série A,1,Flamengo,38,24,10,4,76,33,82
+Série A,2,Palmeiras,38,21,12,5,65,30,75
+Série A,3,Cruzeiro,38,22,6,10,63,52,72
+Série A,4,Fluminense,38,18,9,11,58,45,63
+Série A,5,Bahia,38,16,12,10,54,48,60
+Série A,6,Athletico Paranaense,38,16,10,12,57,51,58
+Série A,7,Santos,38,15,11,12,58,53,56
+Série A,8,RB Bragantino,38,15,8,15,48,43,53
+Série A,9,Vasco da Gama,38,15,8,15,52,52,53
+Série A,10,Atlético-MG,38,14,10,14,46,45,52
+Série A,11,São Paulo,38,13,10,15,44,43,49
+Série A,12,Corinthians,38,12,11,15,47,44,47
+Série A,13,Coritiba,38,12,11,15,44,55,47
+Série A,14,Vitória,38,12,8,18,44,60,44
+Série A,15,Mirassol,38,11,11,16,42,50,44
+Série A,16,Grêmio,38,11,11,16,42,50,44
+Série A,17,Botafogo,38,11,10,17,48,64,43
+Série A,18,Internacional,38,10,11,17,44,52,41
+Série A,19,Remo,38,7,11,20,42,67,32
+Série A,20,Chapecoense,38,5,10,23,37,74,25
+Série B,1,Novorizontino,38,21,10,7,67,32,73
+Série B,2,Juventude,38,20,11,7,51,26,71
+Série B,3,Vila Nova,38,19,9,10,53,39,66
+Série B,4,Fortaleza,38,17,14,7,45,33,65
+Série B,5,Criciúma,38,18,8,12,38,32,62
+Série B,6,Atlético-GO,38,16,13,9,46,35,61
+Série B,7,CRB,38,17,8,13,58,52,59
+Série B,8,Goiás,38,17,7,14,39,44,58
+Série B,9,Sport Recife,38,15,13,10,53,42,58
+Série B,10,Operário-PR,38,16,9,13,51,50,57
+Série B,11,São Bernardo,38,14,11,13,54,44,53
+Série B,12,Botafogo SP,38,14,9,15,45,41,51
+Série B,13,Athletic Club MG,38,11,15,12,46,46,48
+Série B,14,Cuiabá,38,11,14,13,34,33,47
+Série B,15,Náutico,38,12,10,16,41,51,46
+Série B,16,Ceará,38,11,11,16,39,48,44
+Série B,17,Avaí,38,12,7,19,37,47,43
+Série B,18,Londrina,38,9,8,21,47,59,35
+Série B,19,América-MG,38,8,5,25,27,57,29
+Série B,20,Ponte Preta,38,3,6,29,21,81,15

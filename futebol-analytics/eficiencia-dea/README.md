@@ -8,7 +8,7 @@ Quem entrega mais do que os minutos em campo e o tamanho do clube fariam esperar
 
 **[Abrir o painel interativo](https://safsalles.github.io/portfolio-ds/futebol-analytics/eficiencia-dea/painel/)**: eficientes por posição, eficientes e baratos, ficha de cada jogador, clubes e o passo a passo do método.
 
-Também em **Power BI** (`powerbi/eficiencia-dea.pbip`, 6 páginas, ex.: [início](docs/painel-1-inicio.jpg), [baratos](docs/painel-3-baratos.jpg), [clubes](docs/painel-5-clubes.jpg)). Para atualizar, troque o parâmetro `PastaDados` em Transformar dados pelo caminho da pasta `powerbi/dados/` na sua máquina.
+Também em **Power BI** (`powerbi/eficiencia-dea.pbip`, 7 páginas, ex.: [início](docs/painel-1-inicio.jpg), [baratos](docs/painel-3-baratos.jpg), [clubes](docs/painel-5-clubes.jpg), [clube eficiente](docs/painel-6-clube-eficiente.jpg)). Para atualizar, troque o parâmetro `PastaDados` em Transformar dados pelo caminho da pasta `powerbi/dados/` na sua máquina.
 
 ## Objetivo e artigo de origem
 
@@ -30,6 +30,8 @@ Aqui a pergunta é levada ao futebol brasileiro e ampliada:
 | Uso prático | classificação por posição, liga e clube | também jogadores eficientes e baratos, e o que torna cada um eficiente |
 
 Os percentuais de eficientes não são diretamente comparáveis, porque mudam a amostra, as variáveis e o modelo.
+
+Um segundo artigo, sobre a eficiência dos **clubes** no Brasileirão de 2016, também foi refeito com os dados de 2026: veja [Eficiência dos clubes](#eficiência-dos-clubes-o-artigo-de-2016-em-2026).
 
 ![Eficientes por posição](figuras/eficientes_por_posicao.png)
 
@@ -243,6 +245,102 @@ As árvores **não** são o modelo. Elas resumem quais estatísticas separam os 
 
 ![Clubes](figuras/clubes_nota_pontos.png)
 
+### Eficiência dos clubes: o artigo de 2016 em 2026
+
+Antes do artigo de jogadores, escrevi com os mesmos coautores um artigo sobre os **clubes** do Brasileirão de 2016 (*Mensuração da eficiência de clubes de futebol através do DEA: estudo de caso com o Campeonato Brasileiro de 2016*). O desenho era: DEA CCR orientado a output, com **jogos, valor do elenco e orçamento** como entradas e **vitórias, gols pró, gols sofridos (invertidos) e pontos** como saídas, os critérios de classificação do próprio campeonato.
+
+O [10_clubes_dea.py](10_clubes_dea.py) primeiro reproduz a tabela do artigo com o [dea.py](dea.py) deste projeto (as 20 notas batem até a segunda casa, e a correlação orçamento × pontos dá os mesmos 0,61) e depois aplica o modelo a 2026, uma fronteira por série. Duas fontes novas:
+
+- **Tabela final do campeonato** ([clubes/tabela_final_2026.csv](clubes/tabela_final_2026.csv)): o Brasileirão terminou em 2 de dezembro, depois da coleta dos jogadores. A tabela das 38 rodadas vem da Wikipédia; os 20 clubes da Série B batem exatamente com as partidas que eu tinha coletado (jogos, vitórias, gols e pontos), e a Série A é coerente com os dados parciais. Vale conferir a Série A com a CBF antes de citar.
+- **Receita de 2025** no lugar do orçamento ([clubes/receitas_2025.csv](clubes/receitas_2025.csv), com a fonte de cada número): relatório da Sports Value de maio de 2026 para 28 clubes e balanços dos próprios clubes para mais 6. Não achei a receita de 6 clubes da Série B (Cuiabá, Ponte Preta, São Bernardo, Londrina, Operário-PR e Vila Nova); eles ficam fora desse modelo.
+
+**O modelo do artigo não separa os clubes em 2026**: 14 dos 20 da Série A e 7 dos 14 da Série B ficam na fronteira. Há três motivos. (1) "Jogos" é igual para todos, então vira uma entrada sem poder de discriminação. (2) O CCR com entradas lineares supõe que os pontos crescem na proporção do dinheiro, e um clube 25 vezes mais rico não faz 25 vezes mais pontos; qualquer clube barato vira referência. (3) As quatro saídas se repetem (pontos já contam vitórias). Os mesmos ajustes que melhoraram o modelo de jogadores resolvem isso:
+
+| | Modelo do artigo | Modelo ajustado |
+| --- | --- | --- |
+| Entradas | jogos, elenco e receita, lineares | elenco e receita, em log |
+| Saídas | vitórias, gols pró, gols sofridos (invertidos), pontos | pontos, gols pró e gols sofridos (invertidos), por jogo |
+| Pesos | livres | 50% pontos, 25% ataque, 25% defesa |
+| Eficientes na Série A / Série B | 14 de 20 / 7 de 14 | 1 de 20 / 1 de 14 |
+
+Os pesos 50/25/25 são uma escolha minha (pontos é o critério de classificação do campeonato) e não passaram por AHP. Sem a restrição, ficam 4 eficientes na Série A e 3 na B.
+
+**Mas a nota ajustada ainda é, em boa parte, a tabela**: a correlação de Spearman entre a nota e a colocação é −0,88 na Série A e −0,92 na Série B. Quem soubesse a classificação preveria a nota sem método nenhum. Por isso entra uma segunda medida, mais simples, que responde direto à pergunta "quanto o clube fez além do que o dinheiro prevê": os **pontos por jogo acima do esperado**. É o resíduo de uma regressão dos pontos por jogo no log do valor do elenco e da receita, uma por série. Ela quase não depende de quanto o clube arrecada (correlação com a receita de 0,03 na Série A e 0,13 na B) e na Série A se descola da tabela (correlação com a colocação de −0,54).
+
+| | Artigo de 2016 | Série A 2026 | Série B 2026 |
+| --- | --- | --- | --- |
+| Clubes no modelo | 20 | 20 | 14 de 20 |
+| Correlação receita × pontos por jogo | 0,61 | 0,69 | 0,16 |
+| Quanto o dinheiro explica dos pontos (R²) | — | 0,67 | 0,18 |
+| Correlação (Spearman) nota ajustada × colocação | — | −0,88 | −0,92 |
+| Correlação (Spearman) acima do esperado × colocação | — | −0,54 | −0,81 |
+
+![Eficiência dos clubes no Power BI](docs/painel-6-clube-eficiente.jpg)
+
+- **Quem faz mais que o dinheiro prevê**: Flamengo (+0,44 ponto por jogo), Mirassol (15º, +0,25) e Palmeiras (+0,21) na Série A; Novorizontino (+0,44), Juventude (+0,39) e Atlético-GO (6º, +0,20) na Série B. O Mirassol, 15º, é o caso que a tabela sozinha esconde.
+- **Quem faz menos**: Botafogo, terceira maior receita do país (R$ 1,39 bilhão) e 17º lugar, é o pior da Série A nas duas medidas (nota 0,50; −0,43 ponto por jogo), o papel que o Flamengo teve em 2016. Corinthians (−0,33) e Vasco (−0,24) vêm atrás. Na Série B, América-MG (−0,62) e Athletic-MG e Ceará (−0,29 e −0,28).
+- **O dinheiro pesa mais na Série A do que em 2016** e quase nada na Série B (R² de 0,18), o que explica por que a nota da Série B quase repete a tabela.
+- **Clube eficiente não é clube de jogadores eficientes**: a correlação de Spearman entre a nota ajustada e a nota média dos jogadores do clube é 0,53 na Série A e 0,12 na Série B (0,42 e 0,08 para os pontos acima do esperado). O clube converte dinheiro em pontos; o jogador converte minutos em produção.
+
+<details>
+<summary>Todos os clubes (receita em R$ milhões; acima do esperado em pontos por jogo)</summary>
+
+Colocação final de 2026. "Artigo": modelo do artigo. Sem receita encontrada para os 6 clubes da Série B marcados n/d; os pontos acima do esperado deles, calculados só com o valor do elenco, estão em [resultados_clubes_2026.csv](clubes/resultados_clubes_2026.csv).
+
+**Série A**
+
+| Colocação | Clube | Receita 2025 | Pontos | Nota ajustada | Artigo | Acima do esperado |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 1º | Flamengo | 2.090 | 82 | 1,00 | 1,00 | +0,44 |
+| 2º | Palmeiras | 1.696 | 75 | 0,97 | 1,00 | +0,21 |
+| 3º | Cruzeiro | 677 | 72 | 0,91 | 1,00 | +0,19 |
+| 4º | Fluminense | 1.022 | 63 | 0,83 | 1,00 | +0,16 |
+| 5º | Bahia | 562 | 60 | 0,85 | 1,00 | −0,00 |
+| 6º | Athletico Paranaense | 436 | 58 | 0,85 | 1,00 | +0,08 |
+| 7º | Santos | 678 | 56 | 0,77 | 1,00 | +0,05 |
+| 8º | RB Bragantino | 637 | 53 | 0,80 | 1,00 | −0,05 |
+| 9º | Vasco da Gama | 570 | 53 | 0,76 | 0,89 | −0,24 |
+| 10º | Atlético-MG | 670 | 52 | 0,76 | 0,94 | −0,12 |
+| 11º | São Paulo | 1.085 | 49 | 0,70 | 1,00 | −0,02 |
+| 12º | Corinthians | 971 | 47 | 0,70 | 0,87 | −0,33 |
+| 13º | Coritiba | 139 | 47 | 0,85 | 1,00 | +0,11 |
+| 14º | Vitória | 200 | 44 | 0,71 | 1,00 | +0,11 |
+| 15º | Mirassol | 180 | 44 | 0,82 | 1,00 | +0,25 |
+| 16º | Grêmio | 737 | 44 | 0,64 | 0,86 | −0,10 |
+| 17º | Botafogo | 1.388 | 43 | 0,50 | 0,74 | −0,43 |
+| 18º | Internacional | 656 | 41 | 0,62 | 0,87 | −0,21 |
+| 19º | Remo | 83 | 32 | 0,64 | 1,00 | +0,04 |
+| 20º | Chapecoense | 33 | 25 | 0,58 | 1,00 | −0,13 |
+
+**Série B**
+
+| Colocação | Clube | Receita 2025 | Pontos | Nota ajustada | Artigo | Acima do esperado |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 1º | Novorizontino | 70 | 73 | 1,00 | 1,00 | +0,44 |
+| 2º | Juventude | 119 | 71 | 0,95 | 1,00 | +0,39 |
+| 3º | Vila Nova | n/d | 66 | — | — | — |
+| 4º | Fortaleza | 304 | 65 | 0,82 | 0,91 | +0,12 |
+| 5º | Criciúma | 56 | 62 | 0,85 | 1,00 | +0,09 |
+| 6º | Atlético-GO | 77 | 61 | 0,83 | 1,00 | +0,20 |
+| 7º | CRB | 47 | 59 | 0,85 | 1,00 | +0,08 |
+| 8º | Goiás | 48 | 58 | 0,80 | 1,00 | +0,10 |
+| 9º | Sport Recife | 183 | 58 | 0,77 | 0,80 | −0,11 |
+| 10º | Operário-PR | n/d | 57 | — | — | — |
+| 11º | São Bernardo | n/d | 53 | — | — | — |
+| 12º | Botafogo SP | 44 | 51 | 0,81 | 1,00 | +0,03 |
+| 13º | Athletic Club MG | 43 | 48 | 0,77 | 0,96 | −0,29 |
+| 14º | Cuiabá | n/d | 47 | — | — | — |
+| 15º | Náutico | 31 | 46 | 0,77 | 1,00 | +0,12 |
+| 16º | Ceará | 255 | 44 | 0,61 | 0,64 | −0,28 |
+| 17º | Avaí | 42 | 43 | 0,69 | 0,88 | −0,28 |
+| 18º | Londrina | n/d | 35 | — | — | — |
+| 19º | América-MG | 72 | 29 | 0,43 | 0,54 | −0,62 |
+| 20º | Ponte Preta | n/d | 15 | — | — | — |
+
+</details>
+
+Limites próprios desta parte: a receita é de 2025 e o campeonato é de 2026; as fontes medem receita de jeitos um pouco diferentes (com ou sem venda de jogadores, bruta ou líquida); o valor do elenco soma só os jogadores com valor na fonte; 20 clubes por série são poucos para o DEA e para a regressão; e a análise dos jogadores continua com os dados coletados até 22/11/2026 (fotografia parcial do campeonato).
+
 ## Eficientes e baratos
 
 Eficientes com valor de mercado **abaixo da mediana do próprio grupo**, até três por grupo, em ordem de eficiência cruzada. “Barato”, portanto, é relativo: o mesmo valor pode ser barato num grupo e não em outro, e uns estão muito abaixo da mediana enquanto outros ficam perto dela. Os valores de mercado são estimativas publicadas pela fonte.
@@ -367,7 +465,7 @@ As conclusões se mantêm. O percentual de eficientes sobe com cortes mais altos
 pip install -r requirements.txt
 ```
 
-Os scripts rodam nesta pasta e esperam uma base em `../../dados-fotmob`, que não é distribuída. Sem ela, o código serve como documentação do método.
+Os scripts rodam nesta pasta e esperam uma base em `../../../dados-fotmob`, que não é distribuída. Sem ela, o código serve como documentação do método.
 
 | Script | O que faz |
 | --- | --- |
@@ -380,6 +478,7 @@ Os scripts rodam nesta pasta e esperam uma base em `../../dados-fotmob`, que nã
 | `07_explicacao.py` | Quanto cada um passa da fronteira, critério decisivo e árvores de decisão |
 | `08_painel.py` | Gera o painel interativo a partir de `painel/modelo.html` |
 | `09_powerbi_dados.py` | Gera os CSVs do painel Power BI (`powerbi/dados/`) a partir do painel HTML |
+| `10_clubes_dea.py` | Eficiência dos clubes no desenho do artigo de 2016 (receitas em `clubes/`) |
 | `powerbi/construir_pbip.py` | Monta o projeto Power BI (modelo TMDL e relatório PBIR) |
 
 Os modelos estão em [dea.py](dea.py) e os pesos em [ahp.py](ahp.py) e [ahp_respostas.json](ahp_respostas.json).

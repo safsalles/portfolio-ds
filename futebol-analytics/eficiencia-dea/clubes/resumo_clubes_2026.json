@@ -1,0 +1,37 @@
+{
+ "artigo_2016": {
+  "eficientes": 9,
+  "dmus": 20,
+  "corr_orcamento_pontos": 0.61
+ },
+ "Série A": {
+  "clubes": 20,
+  "com_receita": 20,
+  "eficientes_modelo_artigo": 14,
+  "eficientes_ajustado": 1,
+  "eficientes_ajustado_sem_restricao": 4,
+  "nota_mediana_ajustado": 0.77,
+  "corr_receita_ppj": 0.69,
+  "spearman_nota_clube_posicao": -0.88,
+  "r2_pontos_dinheiro": 0.67,
+  "spearman_acima_esperado_posicao": -0.54,
+  "spearman_acima_esperado_receita": 0.03,
+  "spearman_acima_esperado_nota_jogadores": 0.42,
+  "spearman_nota_clube_nota_jogadores": 0.53
+ },
+ "Série B": {
+  "clubes": 20,
+  "com_receita": 14,
+  "eficientes_modelo_artigo": 7,
+  "eficientes_ajustado": 1,
+  "eficientes_ajustado_sem_restricao": 3,
+  "nota_mediana_ajustado": 0.8,
+  "corr_receita_ppj": 0.16,
+  "spearman_nota_clube_posicao": -0.92,
+  "r2_pontos_dinheiro": 0.18,
+  "spearman_acima_esperado_posicao": -0.81,
+  "spearman_acima_esperado_receita": 0.13,
+  "spearman_acima_esperado_nota_jogadores": 0.08,
+  "spearman_nota_clube_nota_jogadores": 0.12
+ }
+}

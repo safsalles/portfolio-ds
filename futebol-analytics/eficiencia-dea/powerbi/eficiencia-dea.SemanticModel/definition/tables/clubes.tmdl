@@ -6,7 +6,7 @@ table clubes
 		formatString: 0.00
 		lineageTag: a6142041-33aa-51a9-92c6-c593d7f08bb0
 
-	/// Pontos por jogo na tabela da liga, temporada parcial.
+	/// Pontos por jogo na tabela final da liga.
 	measure 'Pontos por jogo' = AVERAGE ( clubes[pontos_por_jogo] )
 		formatString: 0.00
 		lineageTag: 9eea2ff6-389e-562f-a24e-c7a40429177b
@@ -15,6 +15,21 @@ table clubes
 	measure 'Correlação nota x pontos' = VAR t = ADDCOLUMNS ( VALUES ( clubes[clube] ), "x", [Nota média do clube], "y", [Pontos por jogo] ) VAR mx = AVERAGEX ( t, [x] ) VAR my = AVERAGEX ( t, [y] ) RETURN DIVIDE ( SUMX ( t, ( [x] - mx ) * ( [y] - my ) ), SQRT ( SUMX ( t, ( [x] - mx ) ^ 2 ) * SUMX ( t, ( [y] - my ) ^ 2 ) ) )
 		formatString: 0.00
 		lineageTag: 5758f885-8828-503f-b919-e97e656e2608
+
+	/// Nota DEA do clube (artigo de 2016 ajustado): valor do elenco e receita 2025 em log contra pontos, gols pró e gols sofridos invertidos por jogo, com pesos 50/25/25. Uma fronteira por série.
+	measure 'Eficiência do clube' = AVERAGE ( clubes[eficiencia_clube] )
+		formatString: 0.00
+		lineageTag: 91b19511-1e49-5c2c-b515-4cf1e4f7f88c
+
+	/// Clubes com eficiência 1 no modelo com receita.
+	measure 'Clubes na fronteira' = COUNTROWS ( FILTER ( clubes, clubes[eficiencia_clube] >= 0.9999 ) )
+		formatString: 0
+		lineageTag: b2bee30a-19bc-5fc2-aaa7-0b1d5382fe1b
+
+	/// Clubes com receita 2025 encontrada (entram no modelo).
+	measure 'Clubes com receita' = COUNTROWS ( FILTER ( clubes, NOT ISBLANK ( clubes[eficiencia_clube] ) ) )
+		formatString: 0
+		lineageTag: 61e57e74-f548-5a0d-a7f3-52e543b32ebb
 
 	/// Preto para a Série A, vermelho para a Série B.
 	measure 'Cor da série' = IF ( SELECTEDVALUE ( clubes[serie] ) = "Série A", "#111111", "#D62828" )
@@ -88,6 +103,51 @@ table clubes
 
 		annotation SummarizationSetBy = User
 
+	column receita_2025_mi
+		dataType: double
+		formatString: #,0
+		lineageTag: 6491da6f-2a06-5710-94b2-33cf7be1cd8e
+		summarizeBy: none
+		sourceColumn: receita_2025_mi
+
+		annotation SummarizationSetBy = User
+
+	column eficiencia_clube
+		dataType: double
+		formatString: 0.00
+		lineageTag: ad992ecb-4d44-5e3f-9a59-3f1d6ec8c0d0
+		summarizeBy: none
+		sourceColumn: eficiencia_clube
+
+		annotation SummarizationSetBy = User
+
+	column eficiencia_sem_receita
+		dataType: double
+		formatString: 0.00
+		lineageTag: 5f608139-5d80-5b7d-b6df-815cacd3e232
+		summarizeBy: none
+		sourceColumn: eficiencia_sem_receita
+
+		annotation SummarizationSetBy = User
+
+	column eficiencia_modelo_artigo
+		dataType: double
+		formatString: 0.00
+		lineageTag: a80fd3f1-a354-54b7-a8de-c651320611f2
+		summarizeBy: none
+		sourceColumn: eficiencia_modelo_artigo
+
+		annotation SummarizationSetBy = User
+
+	column acima_esperado
+		dataType: double
+		formatString: +0.00;-0.00
+		lineageTag: cd81640b-5034-5167-b6c8-8708c41c5644
+		summarizeBy: none
+		sourceColumn: acima_esperado
+
+		annotation SummarizationSetBy = User
+
 	partition clubes = m
 		mode: import
 		source =
@@ -103,10 +163,14 @@ table clubes
 				        {"nota_media", each if _ = "" then null else Number.From(_, "en-US"), type number},
 				        {"avaliados", each if _ = "" then null else Number.From(_, "en-US"), Int64.Type},
 				        {"eficientes", each if _ = "" then null else Number.From(_, "en-US"), Int64.Type},
-				        {"pct_eficientes", each if _ = "" then null else Number.From(_, "en-US"), type number}
+				        {"pct_eficientes", each if _ = "" then null else Number.From(_, "en-US"), type number},
+				        {"receita_2025_mi", each if _ = "" then null else Number.From(_, "en-US"), type number},
+				        {"eficiencia_clube", each if _ = "" then null else Number.From(_, "en-US"), type number},
+				        {"eficiencia_sem_receita", each if _ = "" then null else Number.From(_, "en-US"), type number},
+				        {"eficiencia_modelo_artigo", each if _ = "" then null else Number.From(_, "en-US"), type number},
+				        {"acima_esperado", each if _ = "" then null else Number.From(_, "en-US"), type number}
 				    })
 				in
 				    Tipos
 
 	annotation PBI_ResultType = Table
-

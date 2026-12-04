@@ -1,0 +1,237 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "dea000000000v0000008",
+  "position": {
+    "x": 1160,
+    "y": 360,
+    "z": 1008,
+    "height": 668,
+    "width": 728,
+    "tabOrder": 1008
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "clubes"
+                    }
+                  },
+                  "Property": "clube"
+                }
+              },
+              "queryRef": "clubes.clube",
+              "nativeQueryRef": "clube",
+              "displayName": "Clube"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "clubes"
+                    }
+                  },
+                  "Property": "colocacao"
+                }
+              },
+              "queryRef": "clubes.colocacao",
+              "nativeQueryRef": "colocacao",
+              "displayName": "Col."
+            },
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "clubes"
+                        }
+                      },
+                      "Property": "receita_2025_mi"
+                    }
+                  },
+                  "Function": 1
+                }
+              },
+              "queryRef": "Avg(clubes.receita_2025_mi)",
+              "nativeQueryRef": "Média de receita_2025_mi",
+              "displayName": "Receita (R$ mi)"
+            },
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "clubes"
+                        }
+                      },
+                      "Property": "eficiencia_clube"
+                    }
+                  },
+                  "Function": 1
+                }
+              },
+              "queryRef": "Avg(clubes.eficiencia_clube)",
+              "nativeQueryRef": "Média de eficiencia_clube",
+              "displayName": "Nota"
+            },
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "clubes"
+                        }
+                      },
+                      "Property": "acima_esperado"
+                    }
+                  },
+                  "Function": 1
+                }
+              },
+              "queryRef": "Avg(clubes.acima_esperado)",
+              "nativeQueryRef": "Média de acima_esperado",
+              "displayName": "Acima do esperado"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Aggregation": {
+                "Expression": {
+                  "Column": {
+                    "Expression": {
+                      "SourceRef": {
+                        "Entity": "clubes"
+                      }
+                    },
+                    "Property": "receita_2025_mi"
+                  }
+                },
+                "Function": 1
+              }
+            },
+            "direction": "Descending"
+          }
+        ]
+      }
+    },
+    "objects": {
+      "total": [
+        {
+          "properties": {
+            "totals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "columnHeaders": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "13D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "values": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "13D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "grid": [
+        {
+          "properties": {
+            "rowPadding": {
+              "expr": {
+                "Literal": {
+                  "Value": "6D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Receita e eficiência por clube'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "14D"
+                }
+              }
+            },
+            "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#111111'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

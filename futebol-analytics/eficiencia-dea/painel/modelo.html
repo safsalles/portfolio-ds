@@ -74,7 +74,7 @@ footer{color:var(--tinta2);font-size:13px;margin-top:24px}
 <main>
   <h1>Eficiência de jogadores no Brasileirão 2026</h1>
   <p class="sub">Quem entrega mais do que os minutos em campo e o tamanho do clube fariam esperar? Séries A e B*, com DEA e pesos por posição.</p>
-  <p class="aviso">* Dados coletados em 22/11/2026, antes do fim da temporada. Série A: rodadas 1 a 35 completas e 3 dos 10 jogos da 36ª (353 de 380 partidas). Série B: as 38 rodadas da fase regular, sem os playoffs de acesso. Copa do Brasil e Libertadores ainda sem a final.</p>
+  <p class="aviso">* Jogadores: dados coletados em 22/11/2026, antes do fim da temporada (a coleta não pôde ser refeita). Clubes: tabela final de 02/12/2026. Série A: rodadas 1 a 35 completas e 3 dos 10 jogos da 36ª (353 de 380 partidas). Série B: as 38 rodadas da fase regular, sem os playoffs de acesso. Copa do Brasil e Libertadores ainda sem a final.</p>
   <div class="numeros" id="numeros"></div>
   <nav role="tablist" id="abas"></nav>
   <div class="filtros">
@@ -268,9 +268,31 @@ function clubes(raiz) {
     () => { estado.aba = "jogador"; estado.jogador = null; estado.pos = ""; $("fNome").value = c.time; desenhar(); },
     el("circle", {class: "m", cx: X(c.nota), cy: Y(c.pts), r: 7, fill: cor(c.serie), stroke: "var(--cartao)", "stroke-width": 2}),
     marcados.has(c) ? el("text", {x: X(c.nota) + 11, y: Y(c.pts) + 4, class: "forte"}, c.time) : null));
-  raiz.append(el("div", {class: "rolagem"}, s), el("h3", {}, "Todos os clubes"),
-    tabela([["Clube"], ["Série"], ["Colocação", 1], ["Pontos por jogo", 1], ["Nota média", 1], ["Eficientes", 1], ["Avaliados", 1], ["% eficientes", 1]],
-      [...lista].sort((a, b) => b.pct - a.pct || b.nota - a.nota).map(c => [c.time, c.serie, `${c.colocacao}º`, f(c.pts), f(c.nota), String(c.eficientes), String(c.avaliados), f(c.pct, 0) + "%"])));
+  raiz.append(el("div", {class: "rolagem"}, s));
+  // eficiência do próprio clube: o artigo de 2016 refeito (10_clubes_dea.py)
+  const comCcr = lista.filter(c => c.ccr !== null).sort((a, b) => b.ccr - a.ccr || a.colocacao - b.colocacao);
+  raiz.append(el("h2", {}, "Eficiência do clube: o artigo de 2016 em 2026"),
+    el("p", {class: "sub"}, "Artigo de 2016 refeito com DEA, uma fronteira por série. Entradas em log: valor do elenco e receita de 2025. Saídas por jogo: pontos (50% da nota), gols pró (25%) e gols sofridos invertidos (25%). 1 = na fronteira. O modelo original do artigo deixa 14 dos 20 clubes da Série A e 7 dos 14 da Série B na fronteira, por isso foi ajustado; ainda assim a nota acompanha a tabela. A coluna "Acima do esperado" mostra quantos pontos por jogo o clube fez além do que o dinheiro prevê (regressão em valor do elenco e receita). Seis clubes da Série B sem receita publicada encontrada ficam de fora."));
+  const AL = 800, lh = 22, bm = {e: 170, d: 60}, AH = comCcr.length * lh + 30;
+  const BX = v => bm.e + (v - .4) / .6 * (AL - bm.e - bm.d);
+  const sb = el("svg", {viewBox: `0 0 ${AL} ${AH}`, style: "min-width:560px"});
+  for (const v of [.4, .5, .6, .7, .8, .9, 1]) sb.append(
+    el("line", {x1: BX(v), x2: BX(v), y1: 0, y2: AH - 24, stroke: "var(--grade)"}), el("text", {x: BX(v), y: AH - 8, "text-anchor": "middle"}, f(v, 2)));
+  comCcr.forEach((c, i) => { const y = i * lh + 4; sb.append(marca(c.time,
+    `${c.time}, Série ${c.serie} (${c.colocacao}º)
+Nota do clube: ${f(c.ccr, 2)}
+Modelo do artigo: ${f(c.art, 2)}
+Sem a receita: ${f(c.sem, 2)}
+Pontos por jogo acima do esperado: ${c.acima === null ? "n/d" : (c.acima > 0 ? "+" : "") + f(c.acima, 2)}
+Receita 2025: R$ ${f(c.receita, 0)} milhões`,
+    () => { estado.aba = "jogador"; estado.jogador = null; estado.pos = ""; $("fNome").value = c.time; desenhar(); },
+    el("text", {x: bm.e - 8, y: y + 13, "text-anchor": "end"}, `${c.time} (${c.colocacao}º)`),
+    el("rect", {class: "m", x: bm.e, y, width: Math.max(1, BX(Math.max(c.ccr, .4)) - bm.e), height: lh - 8, rx: 3, fill: cor(c.serie)}),
+    el("text", {x: BX(c.ccr) + 6, y: y + 13}, f(c.ccr, 2)))); });
+  raiz.append(el("div", {class: "rolagem"}, sb), el("h3", {}, "Todos os clubes"),
+    tabela([["Clube"], ["Série"], ["Colocação", 1], ["Pontos por jogo", 1], ["Nota média", 1], ["Eficientes", 1], ["Avaliados", 1], ["% eficientes", 1], ["Receita 2025 (R$ mi)", 1], ["Nota do clube", 1], ["Acima do esperado (pts/jogo)", 1]],
+      [...lista].sort((a, b) => b.pct - a.pct || b.nota - a.nota).map(c => [c.time, c.serie, `${c.colocacao}º`, f(c.pts), f(c.nota), String(c.eficientes), String(c.avaliados), f(c.pct, 0) + "%",
+        c.receita === null ? "n/d" : f(c.receita, 0), c.ccr === null ? "n/d" : f(c.ccr, 2), c.acima === null ? "n/d" : (c.acima > 0 ? "+" : "") + f(c.acima, 2)])));
 }
 
 const ETAPAS = [

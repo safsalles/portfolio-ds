@@ -96,20 +96,29 @@ TABELAS = {
         "arquivo": "clubes.csv",
         "colunas": [("clube", "string"), ("serie", "string"), ("colocacao", "int64"), ("pontos_por_jogo", "double"),
                     ("nota_media", "double"), ("avaliados", "int64"), ("eficientes", "int64"),
-                    ("pct_eficientes", "double")],
-        "formatos": {"pontos_por_jogo": "0.00", "nota_media": "0.00", "pct_eficientes": "0%"},
+                    ("pct_eficientes", "double"), ("receita_2025_mi", "double"), ("eficiencia_clube", "double"),
+                    ("eficiencia_sem_receita", "double"), ("eficiencia_modelo_artigo", "double"), ("acima_esperado", "double")],
+        "formatos": {"pontos_por_jogo": "0.00", "nota_media": "0.00", "pct_eficientes": "0%",
+                     "receita_2025_mi": "#,0", "eficiencia_clube": "0.00", "eficiencia_sem_receita": "0.00", "eficiencia_modelo_artigo": "0.00", "acima_esperado": "+0.00;-0.00"},
         "ordenar": {},
         "ocultas": [],
         "medidas": [
             ("Nota média do clube", "AVERAGE ( clubes[nota_media] )", "0.00",
              "Média das notas dos jogadores avaliados do clube."),
             ("Pontos por jogo", "AVERAGE ( clubes[pontos_por_jogo] )", "0.00",
-             "Pontos por jogo na tabela da liga, temporada parcial."),
+             "Pontos por jogo na tabela final da liga."),
             ("Correlação nota x pontos",
              "VAR t = ADDCOLUMNS ( VALUES ( clubes[clube] ), \"x\", [Nota média do clube], \"y\", [Pontos por jogo] ) "
              "VAR mx = AVERAGEX ( t, [x] ) VAR my = AVERAGEX ( t, [y] ) "
              "RETURN DIVIDE ( SUMX ( t, ( [x] - mx ) * ( [y] - my ) ), SQRT ( SUMX ( t, ( [x] - mx ) ^ 2 ) * SUMX ( t, ( [y] - my ) ^ 2 ) ) )",
              "0.00", "Correlação de Pearson entre nota média e pontos por jogo dos clubes filtrados."),
+            ("Eficiência do clube", "AVERAGE ( clubes[eficiencia_clube] )", "0.00",
+             "Nota DEA do clube (artigo de 2016 ajustado): valor do elenco e receita 2025 em log contra pontos, gols "
+             "pró e gols sofridos invertidos por jogo, com pesos 50/25/25. Uma fronteira por série."),
+            ("Clubes na fronteira", "COUNTROWS ( FILTER ( clubes, clubes[eficiencia_clube] >= 0.9999 ) )", "0",
+             "Clubes com eficiência 1 no modelo com receita."),
+            ("Clubes com receita", "COUNTROWS ( FILTER ( clubes, NOT ISBLANK ( clubes[eficiencia_clube] ) ) )", "0",
+             "Clubes com receita 2025 encontrada (entram no modelo)."),
             ("Cor da série", 'IF ( SELECTEDVALUE ( clubes[serie] ) = "Série A", "#111111", "#D62828" )', None,
              "Preto para a Série A, vermelho para a Série B.", "Formatação"),
         ],
@@ -410,7 +419,7 @@ def moldura(pag, inicio, proximo):
         "fill": [{"properties": {"show": lit("false")}}], "outline": [{"properties": {"show": lit("false")}}]},
         "visualContainerObjects": {**link(inicio), **sem_moldura()}, "drillFilterOtherVisuals": True}, z=20001)
     pag.texto(32, 1040, 1300, 32, [("Empresa fictícia. Dados públicos do FotMob, Séries A e B de 2026 e copas, "
-                                    "coletados em 22/11/2026 (temporada parcial).", 11, SEC)], z=20003)
+                                    "jogadores coletados em 22/11/2026 (temporada parcial); tabela dos clubes de 02/12/2026.", 11, SEC)], z=20003)
     rotulo, destino = proximo
     pag.add(1568, 1036, 320, 40, {"visualType": "actionButton", "objects": {
         "icon": [{"properties": {"shapeType": txt("blank")}, "selector": {"id": "default"}}],
@@ -429,7 +438,8 @@ def moldura(pag, inicio, proximo):
 J, C, K = "jogadores", "clubes", "categorias"
 PAGS = [("dea0000000000000p000", "Início"), ("dea0000000000000p001", "Fronteira"),
         ("dea0000000000000p002", "Baratos"), ("dea0000000000000p003", "Jogador"),
-        ("dea0000000000000p004", "Clubes"), ("dea0000000000000p005", "Método e limites")]
+        ("dea0000000000000p004", "Clubes"), ("dea0000000000000p006", "Clube eficiente"),
+        ("dea0000000000000p005", "Método e limites")]
 
 
 def pagina_inicio(p):
@@ -552,6 +562,28 @@ def pagina_clubes(p):
                                       "Clubes pelo percentual de eficientes", ordenar=media(C, "pct_eficientes")))
 
 
+def pagina_clube_eficiente(p):
+    p.cabecalho("Que clubes fazem mais com o dinheiro que têm?",
+                "Flamengo e Palmeiras lideram a Série A. O Botafogo, 3ª maior receita e 17º lugar, tem a 2ª menor nota "
+                "(0,50). O modelo do artigo de 2016 deixava 14 de 20 na fronteira; o ajustado deixa 1 por série.")
+    p.segmentador(1296, 230, 592, 90, coluna(C, "serie"), "Série")
+    for i, (campo, rot) in enumerate([(medida(C, "Clubes com receita"), "Clubes no modelo"),
+                                      (medida(C, "Clubes na fronteira"), "Clubes na fronteira")]):
+        x = 32 + i * 470
+        p.texto(x, 240, 446, 100, [], fundo="#FFFFFF", borda="#E0E0E0", z=500)
+        p.cartao(x + 8, 244, 430, 92, campo, rot, 26)
+    corpo, _ = barras((coluna(C, "clube"), "Clube"), [(medida(C, "Eficiência do clube"), "Eficiência do clube")],
+                      "Nota do clube (1 = na fronteira)", cor_medida=medida(C, "Cor da série"),
+                      ordenar=medida(C, "Eficiência do clube"))
+    corpo["objects"]["valueAxis"] = [{"properties": {"start": num(0.4)}}]
+    p.add(32, 360, 1100, 668, corpo)
+    p.add(1160, 360, 728, 668, tabela([(coluna(C, "clube"), "Clube"), (coluna(C, "colocacao"), "Col."),
+                                       (media(C, "receita_2025_mi"), "Receita (R$ mi)"),
+                                       (media(C, "eficiencia_clube"), "Nota"),
+                                       (media(C, "acima_esperado"), "Acima do esperado")],
+                                      "Receita e eficiência por clube", ordenar=media(C, "receita_2025_mi")))
+
+
 def pagina_metodo(p):
     p.cabecalho("Como foi feito e o que a análise não diz",
                 "Da pergunta do artigo de 2018 às análises, com o motivo de cada escolha.")
@@ -567,7 +599,9 @@ def pagina_metodo(p):
          ("7. DEA CCR com restrição de pesos, comparado a CCR livre, BCC, supereficiência, cruzada e TOPSIS.",
           12, SEC),
          ("8. Explicação (além da fronteira, critério decisivo) e testes (outros cortes de minutos, xG, "
-          "valor, idade, clubes).", 12, SEC)],
+          "valor, idade, clubes).", 12, SEC),
+         ("9. Clubes: o DEA do artigo de 2016 refeito para 2026 com a receita de 2025 (Sports Value e balanços), "
+          "ajustado (log, saídas por jogo, pesos 50/25/25) porque o original deixa quase todos na fronteira.", 12, SEC)],
         [("Limites", 16, PRETO, True),
          ("Eficiente não é o mesmo que melhor: a nota compara cada um só com o próprio grupo, com as variáveis e "
           "os pesos escolhidos.", 12, SEC),
@@ -577,6 +611,7 @@ def pagina_metodo(p):
          ("Temporada parcial: Série A com 353 de 380 partidas; Série B sem os playoffs; copas sem as finais.",
           12, SEC),
          ("72 jogadores sem valor de mercado na fonte; o valor do elenco soma só os que têm.", 12, SEC),
+         ("Clubes: receita de 2025 contra campeonato de 2026; 6 clubes da Série B sem receita encontrada.", 12, SEC),
          ("Projeto e artigo: github.com/safsalles/portfolio-ds", 12, PRETO, True)],
     ]
     for i, ps in enumerate(col):
@@ -615,7 +650,8 @@ def construir_relatorio():
         "settings": {"useStylableVisualContainerHeader": True, "exportDataMode": "AllowSummarized",
                      "defaultDrillFilterOtherVisuals": True, "allowChangeFilterTypes": True,
                      "useEnhancedTooltips": True, "useDefaultAggregateDisplayName": True}})
-    funcoes = [pagina_inicio, pagina_fronteira, pagina_baratos, pagina_jogador, pagina_clubes, pagina_metodo]
+    funcoes = [pagina_inicio, pagina_fronteira, pagina_baratos, pagina_jogador, pagina_clubes, pagina_clube_eficiente,
+               pagina_metodo]
     for i, ((pid, nome), f) in enumerate(zip(PAGS, funcoes)):
         p = Pagina(pid, nome)
         f(p)
