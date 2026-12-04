@@ -63,7 +63,7 @@
               },
               "queryRef": "Avg(clubes.receita_2025_mi)",
               "nativeQueryRef": "Média de receita_2025_mi",
-              "displayName": "Receita 2025 (R$ mi)"
+              "displayName": "Receita (R$ mi)"
             },
             {
               "field": {
@@ -83,7 +83,7 @@
               },
               "queryRef": "Avg(clubes.eficiencia_clube)",
               "nativeQueryRef": "Média de eficiencia_clube",
-              "displayName": "Eficiência"
+              "displayName": "Nota"
             },
             {
               "field": {
@@ -95,15 +95,15 @@
                           "Entity": "clubes"
                         }
                       },
-                      "Property": "eficiencia_sem_receita"
+                      "Property": "acima_esperado"
                     }
                   },
                   "Function": 1
                 }
               },
-              "queryRef": "Avg(clubes.eficiencia_sem_receita)",
-              "nativeQueryRef": "Média de eficiencia_sem_receita",
-              "displayName": "Sem receita"
+              "queryRef": "Avg(clubes.acima_esperado)",
+              "nativeQueryRef": "Média de acima_esperado",
+              "displayName": "Acima do esperado"
             }
           ]
         }

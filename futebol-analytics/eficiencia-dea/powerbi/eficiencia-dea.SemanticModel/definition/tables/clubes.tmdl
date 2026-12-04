@@ -6,7 +6,7 @@ table clubes
 		formatString: 0.00
 		lineageTag: a6142041-33aa-51a9-92c6-c593d7f08bb0
 
-	/// Pontos por jogo na tabela da liga, temporada parcial.
+	/// Pontos por jogo na tabela final da liga.
 	measure 'Pontos por jogo' = AVERAGE ( clubes[pontos_por_jogo] )
 		formatString: 0.00
 		lineageTag: 9eea2ff6-389e-562f-a24e-c7a40429177b
@@ -16,7 +16,7 @@ table clubes
 		formatString: 0.00
 		lineageTag: 5758f885-8828-503f-b919-e97e656e2608
 
-	/// DEA CCR orientado a output do artigo de 2016: jogos, valor do elenco e receita 2025 contra vitórias, gols pró, gols sofridos invertidos e pontos. Uma fronteira por série.
+	/// Nota DEA do clube (artigo de 2016 ajustado): valor do elenco e receita 2025 em log contra pontos, gols pró e gols sofridos invertidos por jogo, com pesos 50/25/25. Uma fronteira por série.
 	measure 'Eficiência do clube' = AVERAGE ( clubes[eficiencia_clube] )
 		formatString: 0.00
 		lineageTag: 91b19511-1e49-5c2c-b515-4cf1e4f7f88c
@@ -130,6 +130,24 @@ table clubes
 
 		annotation SummarizationSetBy = User
 
+	column eficiencia_modelo_artigo
+		dataType: double
+		formatString: 0.00
+		lineageTag: a80fd3f1-a354-54b7-a8de-c651320611f2
+		summarizeBy: none
+		sourceColumn: eficiencia_modelo_artigo
+
+		annotation SummarizationSetBy = User
+
+	column acima_esperado
+		dataType: double
+		formatString: +0.00;-0.00
+		lineageTag: cd81640b-5034-5167-b6c8-8708c41c5644
+		summarizeBy: none
+		sourceColumn: acima_esperado
+
+		annotation SummarizationSetBy = User
+
 	partition clubes = m
 		mode: import
 		source =
@@ -148,7 +166,9 @@ table clubes
 				        {"pct_eficientes", each if _ = "" then null else Number.From(_, "en-US"), type number},
 				        {"receita_2025_mi", each if _ = "" then null else Number.From(_, "en-US"), type number},
 				        {"eficiencia_clube", each if _ = "" then null else Number.From(_, "en-US"), type number},
-				        {"eficiencia_sem_receita", each if _ = "" then null else Number.From(_, "en-US"), type number}
+				        {"eficiencia_sem_receita", each if _ = "" then null else Number.From(_, "en-US"), type number},
+				        {"eficiencia_modelo_artigo", each if _ = "" then null else Number.From(_, "en-US"), type number},
+				        {"acima_esperado", each if _ = "" then null else Number.From(_, "en-US"), type number}
 				    })
 				in
 				    Tipos

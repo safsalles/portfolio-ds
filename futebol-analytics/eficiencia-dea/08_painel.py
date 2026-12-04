@@ -93,8 +93,8 @@ ecl = pd.read_csv(AQUI / "clubes" / "resultados_clubes_2026.csv").set_index("clu
 assert set(ecl.index) == set(cl.time)
 clubes = [{"time": x.time, "serie": x.divisao_2026[-1], "avaliados": int(x.avaliados),
            "eficientes": int(x.eficientes), "pct": num(x.pct_eficientes * 100, 1), "nota": num(x.nota_media),
-           "pts": num(x.pts_por_jogo, 2), "colocacao": int(x.posicao),
-           "ccr": num(ecl.ccr[x.time]), "sem": num(ecl.ccr_sem_receita[x.time]),
+           "pts": num(ecl.pontos[x.time] / ecl.jogos[x.time], 2), "colocacao": int(ecl.posicao[x.time]),
+           "ccr": num(ecl.ccr[x.time]), "art": num(ecl.ccr_artigo[x.time]), "sem": num(ecl.ccr_sem_receita[x.time]), "acima": num(ecl.acima_esperado[x.time], 2),
            "receita": num(ecl.receita_2025_mi[x.time], 1)} for x in cl.itertuples()]
 
 dados = {"ordem": ORDEM, "jogadores": jogadores, "clubes": clubes}

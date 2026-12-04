@@ -161,7 +161,7 @@
             "start": {
               "expr": {
                 "Literal": {
-                  "Value": "0.5D"
+                  "Value": "0.4D"
                 }
               }
             }
@@ -183,7 +183,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Eficiência do clube (1 = na fronteira)'"
+                  "Value": "'Nota do clube (1 = na fronteira)'"
                 }
               }
             },

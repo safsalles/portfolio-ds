@@ -97,24 +97,24 @@ TABELAS = {
         "colunas": [("clube", "string"), ("serie", "string"), ("colocacao", "int64"), ("pontos_por_jogo", "double"),
                     ("nota_media", "double"), ("avaliados", "int64"), ("eficientes", "int64"),
                     ("pct_eficientes", "double"), ("receita_2025_mi", "double"), ("eficiencia_clube", "double"),
-                    ("eficiencia_sem_receita", "double")],
+                    ("eficiencia_sem_receita", "double"), ("eficiencia_modelo_artigo", "double"), ("acima_esperado", "double")],
         "formatos": {"pontos_por_jogo": "0.00", "nota_media": "0.00", "pct_eficientes": "0%",
-                     "receita_2025_mi": "#,0", "eficiencia_clube": "0.00", "eficiencia_sem_receita": "0.00"},
+                     "receita_2025_mi": "#,0", "eficiencia_clube": "0.00", "eficiencia_sem_receita": "0.00", "eficiencia_modelo_artigo": "0.00", "acima_esperado": "+0.00;-0.00"},
         "ordenar": {},
         "ocultas": [],
         "medidas": [
             ("Nota média do clube", "AVERAGE ( clubes[nota_media] )", "0.00",
              "Média das notas dos jogadores avaliados do clube."),
             ("Pontos por jogo", "AVERAGE ( clubes[pontos_por_jogo] )", "0.00",
-             "Pontos por jogo na tabela da liga, temporada parcial."),
+             "Pontos por jogo na tabela final da liga."),
             ("Correlação nota x pontos",
              "VAR t = ADDCOLUMNS ( VALUES ( clubes[clube] ), \"x\", [Nota média do clube], \"y\", [Pontos por jogo] ) "
              "VAR mx = AVERAGEX ( t, [x] ) VAR my = AVERAGEX ( t, [y] ) "
              "RETURN DIVIDE ( SUMX ( t, ( [x] - mx ) * ( [y] - my ) ), SQRT ( SUMX ( t, ( [x] - mx ) ^ 2 ) * SUMX ( t, ( [y] - my ) ^ 2 ) ) )",
              "0.00", "Correlação de Pearson entre nota média e pontos por jogo dos clubes filtrados."),
             ("Eficiência do clube", "AVERAGE ( clubes[eficiencia_clube] )", "0.00",
-             "DEA CCR orientado a output do artigo de 2016: jogos, valor do elenco e receita 2025 contra vitórias, "
-             "gols pró, gols sofridos invertidos e pontos. Uma fronteira por série."),
+             "Nota DEA do clube (artigo de 2016 ajustado): valor do elenco e receita 2025 em log contra pontos, gols "
+             "pró e gols sofridos invertidos por jogo, com pesos 50/25/25. Uma fronteira por série."),
             ("Clubes na fronteira", "COUNTROWS ( FILTER ( clubes, clubes[eficiencia_clube] >= 0.9999 ) )", "0",
              "Clubes com eficiência 1 no modelo com receita."),
             ("Clubes com receita", "COUNTROWS ( FILTER ( clubes, NOT ISBLANK ( clubes[eficiencia_clube] ) ) )", "0",
@@ -419,7 +419,7 @@ def moldura(pag, inicio, proximo):
         "fill": [{"properties": {"show": lit("false")}}], "outline": [{"properties": {"show": lit("false")}}]},
         "visualContainerObjects": {**link(inicio), **sem_moldura()}, "drillFilterOtherVisuals": True}, z=20001)
     pag.texto(32, 1040, 1300, 32, [("Empresa fictícia. Dados públicos do FotMob, Séries A e B de 2026 e copas, "
-                                    "coletados em 22/11/2026 (temporada parcial).", 11, SEC)], z=20003)
+                                    "jogadores coletados em 22/11/2026 (temporada parcial); tabela dos clubes de 02/12/2026.", 11, SEC)], z=20003)
     rotulo, destino = proximo
     pag.add(1568, 1036, 320, 40, {"visualType": "actionButton", "objects": {
         "icon": [{"properties": {"shapeType": txt("blank")}, "selector": {"id": "default"}}],
@@ -564,8 +564,8 @@ def pagina_clubes(p):
 
 def pagina_clube_eficiente(p):
     p.cabecalho("Que clubes fazem mais com o dinheiro que têm?",
-                "Na Série A, 11 de 20 ficam na fronteira. O Botafogo, 3ª maior receita e 13º lugar, é o menos "
-                "eficiente (0,76); a lanterna Chapecoense é eficiente por ter a menor receita, como no artigo de 2016.")
+                "Flamengo e Palmeiras lideram a Série A. O Botafogo, 3ª maior receita e 17º lugar, tem a 2ª menor nota "
+                "(0,50). O modelo do artigo de 2016 deixava 14 de 20 na fronteira; o ajustado deixa 1 por série.")
     p.segmentador(1296, 230, 592, 90, coluna(C, "serie"), "Série")
     for i, (campo, rot) in enumerate([(medida(C, "Clubes com receita"), "Clubes no modelo"),
                                       (medida(C, "Clubes na fronteira"), "Clubes na fronteira")]):
@@ -573,14 +573,14 @@ def pagina_clube_eficiente(p):
         p.texto(x, 240, 446, 100, [], fundo="#FFFFFF", borda="#E0E0E0", z=500)
         p.cartao(x + 8, 244, 430, 92, campo, rot, 26)
     corpo, _ = barras((coluna(C, "clube"), "Clube"), [(medida(C, "Eficiência do clube"), "Eficiência do clube")],
-                      "Eficiência do clube (1 = na fronteira)", cor_medida=medida(C, "Cor da série"),
+                      "Nota do clube (1 = na fronteira)", cor_medida=medida(C, "Cor da série"),
                       ordenar=medida(C, "Eficiência do clube"))
-    corpo["objects"]["valueAxis"] = [{"properties": {"start": num(0.5)}}]
+    corpo["objects"]["valueAxis"] = [{"properties": {"start": num(0.4)}}]
     p.add(32, 360, 1100, 668, corpo)
     p.add(1160, 360, 728, 668, tabela([(coluna(C, "clube"), "Clube"), (coluna(C, "colocacao"), "Col."),
-                                       (media(C, "receita_2025_mi"), "Receita 2025 (R$ mi)"),
-                                       (media(C, "eficiencia_clube"), "Eficiência"),
-                                       (media(C, "eficiencia_sem_receita"), "Sem receita")],
+                                       (media(C, "receita_2025_mi"), "Receita (R$ mi)"),
+                                       (media(C, "eficiencia_clube"), "Nota"),
+                                       (media(C, "acima_esperado"), "Acima do esperado")],
                                       "Receita e eficiência por clube", ordenar=media(C, "receita_2025_mi")))
 
 
@@ -600,8 +600,8 @@ def pagina_metodo(p):
           12, SEC),
          ("8. Explicação (além da fronteira, critério decisivo) e testes (outros cortes de minutos, xG, "
           "valor, idade, clubes).", 12, SEC),
-         ("9. Clubes: o DEA do artigo de 2016 refeito para 2026, com a receita de 2025 (Sports Value e balanços) "
-          "no lugar do orçamento.", 12, SEC)],
+         ("9. Clubes: o DEA do artigo de 2016 refeito para 2026 com a receita de 2025 (Sports Value e balanços), "
+          "ajustado (log, saídas por jogo, pesos 50/25/25) porque o original deixa quase todos na fronteira.", 12, SEC)],
         [("Limites", 16, PRETO, True),
          ("Eficiente não é o mesmo que melhor: a nota compara cada um só com o próprio grupo, com as variáveis e "
           "os pesos escolhidos.", 12, SEC),
