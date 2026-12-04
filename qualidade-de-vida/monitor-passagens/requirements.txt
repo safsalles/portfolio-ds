@@ -1,5 +1,5 @@
-requests
-feedparser
-pytest
+requests<3
+feedparser<7
+pytest<10
 airportsdata
-babel
+babel<3

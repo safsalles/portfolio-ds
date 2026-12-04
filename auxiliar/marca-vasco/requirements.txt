@@ -1,2 +1,2 @@
-pillow
-pytest
+pillow<14
+pytest<10

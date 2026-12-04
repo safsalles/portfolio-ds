@@ -1,7 +1,7 @@
-pandas
-numpy
-pytest
-matplotlib
-nbformat
-nbclient
-ipykernel
+pandas<4
+numpy<3
+pytest<10
+matplotlib<4
+nbformat<6
+nbclient<1
+ipykernel<8

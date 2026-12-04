@@ -1,6 +1,6 @@
-numpy
-pandas
-scipy
-matplotlib
-requests
-scikit-learn
+numpy<3
+pandas<4
+scipy<2
+matplotlib<4
+requests<3
+scikit-learn<2
