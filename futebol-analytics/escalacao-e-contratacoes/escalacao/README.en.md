@@ -8,7 +8,7 @@ The project began in my master's dissertation and uses data from the 2017 Brazil
 
 ![Teams by formation](images/times.png)
 
-Part of [football-analytics](../README.en.md). The generic method lives in [mem-ga](../../../metodo-formacao-grupos/README.en.md), with examples outside football. The sibling project, [signings](../contratacoes/README.en.md), suggests signings for a club with the same score. The [full analysis](analise.ipynb), in Portuguese, shows the team for each formation and why the most complementary team is not the 10 strongest players.
+Part of [escalacao-e-contratacoes](../README.en.md). The generic method lives in [mem-ga](../../../metodo-formacao-grupos/README.en.md), with examples outside football. The sibling project, [signings](../contratacoes/README.en.md), suggests signings for a club with the same score. The [full analysis](analise.ipynb), in Portuguese, shows the team for each formation and why the most complementary team is not the 10 strongest players.
 
 ## The method
 
@@ -46,7 +46,7 @@ The score is the `minimo` rule from [mem-ga](../../../metodo-formacao-grupos/REA
 
 ## How to run
 
-Install the dependencies as in the [football-analytics README](../README.en.md#installation). Then, from the `football-analytics` folder, run:
+Install the dependencies as in the [escalacao-e-contratacoes README](../README.en.md#installation). Then, from the `escalacao-e-contratacoes` folder, run:
 
 ```bash
 python -m escalacao

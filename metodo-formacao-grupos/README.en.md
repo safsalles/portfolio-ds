@@ -12,7 +12,7 @@ This repository packages the method as a Python package, `memga`, with:
 - two searches: trying every combination, for small problems, and a genetic algorithm (MEM-GA), for large ones;
 - quotas per group (for example, 2 analysts and 1 manager), complementarity and weights computed from the data, and a radar chart.
 
-Two fictional hiring examples show how to use it: a small one, to follow the math, and a large one, with 300 candidates. The football application, with data from the 2017 Brazilian league, lives in the sibling folder, [football-analytics](../futebol-analytics/escalacao-e-contratacoes/README.en.md).
+Two fictional hiring examples show how to use it: a small one, to follow the math, and a large one, with 300 candidates. The football application, with data from the 2017 Brazilian league, lives in the sibling folder, [escalacao-e-contratacoes](../futebol-analytics/escalacao-e-contratacoes/README.en.md).
 
 The code is in English; messages, comments, column names and example data are in Portuguese.
 

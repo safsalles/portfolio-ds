@@ -2,53 +2,65 @@
 
 *Read in: [Português](README.md)*
 
-A portfolio of new and older projects that apply Data Science and automation techniques to solve problems.
+Data analyst with a master's degree, focused on retail, operations and data-driven decisions. Each project starts from a business question and ends in an answer you can check: one script rebuilds everything from scratch and tests verify the numbers in the READMEs.
+
+[![Tests](https://github.com/safsalles/portfolio-ds/actions/workflows/testes.yml/badge.svg)](https://github.com/safsalles/portfolio-ds/actions/workflows/testes.yml)
+
+## Start here
+
+| Project | The question | The answer | Data |
+| --- | --- | --- | --- |
+| [E-commerce Pricing and Revenue](varejo/pricing-olist/README.en.md) | Which categories lose sales if the price goes up, and which do not need a promotion? | Price elasticity for 28 categories, with confidence intervals, and a list of priority products | Real (Olist) |
+| [Retail Stockouts and Lost Sales](varejo/gestao-estoque-varejo/README.en.md) | What is missing in the stores, what does it cost, and who fixes it? | Each stockout becomes a cause with an owner and a suggested transfer between stores | Real sales, simulated stock |
+| [Call Center Staffing](operacoes/dimensionamento-equipe/README.en.md) | How many people to schedule each hour to answer the calls? | Demand forecast on 2 million calls and Erlang C staffing (queueing theory), with a simulator | Real calls, fictional team |
+
+*Each project opens with the question and a one-page answer. The "Data" column in each table says what is real and what is fictional.*
 
 ## Projects
 
 ### Retail
 
-| Project | What it does | Technologies |
-| --- | --- | --- |
-| [E-commerce Pricing and Revenue](varejo/pricing-olist/README.en.md) | Using Olist's public data, shows where the revenue comes from (region, ABC curve), estimates price elasticity for 28 categories, separates those that need price monitoring from those that do not need discounts and lists priority products; a 6-page Power BI dashboard and a demand forecast with an openly reported negative result | Power BI, Power Query (M), DAX, Python, pandas, pytest |
-| [Product Photos from Barcodes](varejo/fotos-por-codigo-de-barras/README.en.md) | For retail, e-commerce and CRM apps: starts from a product list with barcodes, searches the web for each product's photo, assigns a confidence level and sets aside what needs review; tested on supermarket, cosmetics and medicine samples, with hit rates and limits published | Python, image search API (Serper), pytest, Claude Code |
-| [Retail Stockouts and Lost Sales](varejo/gestao-estoque-varejo/README.en.md) | Shows what is missing in the stores today, what it costs in lost sales and where stock is in the wrong place; each stockout gets a cause and an owning team, with suggested store-to-store transfers; a 9-page Power BI dashboard on real M5 (Walmart) sales and simulated stock | Python, numpy, Power BI, DAX, pytest |
+| Project | What it does | Technologies | Data |
+| --- | --- | --- | --- |
+| [E-commerce Pricing and Revenue](varejo/pricing-olist/README.en.md) | Using Olist's public data, shows where the revenue comes from (region, ABC curve), estimates price elasticity for 28 categories, separates those that need price monitoring from those that do not need discounts and lists priority products; a 6-page Power BI dashboard and a demand forecast with an openly reported negative result | Power BI, Power Query (M), DAX, Python, pandas, pytest | Real (Olist) |
+| [Product Photos from Barcodes](varejo/fotos-por-codigo-de-barras/README.en.md) | For retail, e-commerce and CRM apps: starts from a product list with barcodes, searches the web for each product's photo, assigns a confidence level and sets aside what needs review; tested on supermarket, cosmetics and medicine samples, with hit rates and limits published | Python, image search API (Serper), pytest | Real samples |
+| [Retail Stockouts and Lost Sales](varejo/gestao-estoque-varejo/README.en.md) | Shows what is missing in the stores today, what it costs in lost sales and where stock is in the wrong place; each stockout gets a cause and an owning team, with suggested store-to-store transfers; a 9-page Power BI dashboard on real M5 (Walmart) sales and simulated stock | Python, numpy, Power BI, DAX, pytest | Real sales, simulated stock |
 
 ### Operations and logistics
 
-| Project | What it does | Technologies |
-| --- | --- | --- |
-| [Call Center Staffing](operacoes/dimensionamento-equipe/README.en.md) | Workforce Management: aggregates 2 million NYC 311 calls by hour, forecasts demand, sizes the team (Erlang C) and simulates the queue with a choice of distributions, fitted to real service times (Technion data), in an app that shows the effect of hiring or letting people go. Team and assumptions are fictional | Python, PySpark, Databricks, time series, Erlang C, simulation, Streamlit, pytest, Claude Code |
+| Project | What it does | Technologies | Data |
+| --- | --- | --- | --- |
+| [Call Center Staffing](operacoes/dimensionamento-equipe/README.en.md) | Workforce Management: aggregates 2 million NYC 311 calls by hour, forecasts demand, sizes the team (Erlang C) and simulates the queue with a choice of distributions, fitted to real service times (Technion data), in an app that shows the effect of hiring or letting people go. Team and assumptions are fictional | Python, PySpark, Databricks, time series, Erlang C, simulation, Streamlit, pytest | Real calls, fictional team |
 
 ### Football Analytics
 
-| Project | What it does | Technologies |
-| --- | --- | --- |
-| [Best Lineup and Signings](futebol-analytics/escalacao-e-contratacoes/README.en.md) | Lineup (MEM-GA) and signings (GA-MEM) with 2017 Brazilian Championship data, from my master's dissertation, using mem-ga | Python, NumPy, genetic algorithm |
-| [Efficient, Low-Cost Players](futebol-analytics/eficiencia-dea/README.en.md) | Measures the efficiency of 739 players from the 2026 Brazilian first and second divisions by position, with AHP-based weights, compares six methods and lists efficient, low-priced players; revisits my 2018 paper | Python, DEA, AHP, TOPSIS, linear programming (SciPy), Matplotlib |
+| Project | What it does | Technologies | Data |
+| --- | --- | --- | --- |
+| [Best Lineup and Signings](futebol-analytics/escalacao-e-contratacoes/README.en.md) | Lineup (MEM-GA) and signings (GA-MEM) with 2017 Brazilian Championship data, from my master's dissertation, using mem-ga | Python, NumPy, genetic algorithm | Real (2017 Brazilian league) |
+| [Efficient, Low-Cost Players](futebol-analytics/eficiencia-dea/README.en.md) | Measures the efficiency of 739 players from the 2026 Brazilian first and second divisions by position, with AHP-based weights, compares six methods and lists efficient, low-priced players; revisits my 2018 paper | Python, DEA, AHP, TOPSIS, linear programming (SciPy), Matplotlib | Real (2026 Series A and B) |
 
 ### Public sector
 
-| Project | What it does | Technologies |
-| --- | --- | --- |
-| [How Brazil's Congress Really Votes](setor-publico/votacao-camara-kmeans/README.en.md) | Redoes the ENMC 2019 paper: clusters 498 deputies by 195 votes in 2016 and shows votes split into 2 blocs, not 25 parties; a decision tree singles out PEC 241 as the key vote | Python, scikit-learn, k-means, decision tree |
+| Project | What it does | Technologies | Data |
+| --- | --- | --- | --- |
+| [How Brazil's Congress Really Votes](setor-publico/votacao-camara-kmeans/README.en.md) | Redoes the ENMC 2019 paper: clusters 498 deputies by 195 votes in 2016 and shows votes split into 2 blocs, not 25 parties; a decision tree singles out PEC 241 as the key vote | Python, scikit-learn, k-means, decision tree | Real (2016 votes) |
 
 ### Group Formation Method
 
-| Project | What it does | Technologies |
-| --- | --- | --- |
-| [Group Formation Method (memga)](metodo-formacao-grupos/README.en.md) | The Multiple Choice Method as a package for Python ([PyPI](https://pypi.org/project/memga/)), R ([R-universe](https://safsalles.r-universe.dev/memga)) and MATLAB ([File Exchange](https://www.mathworks.com/matlabcentral/fileexchange/185196-memga-multiple-choice-method-for-selecting-sets-of-alternatives)), with two scoring rules, exhaustive search and a genetic algorithm, two fictional examples and a [DOI](https://doi.org/10.5281/zenodo.24062574) | Python, R, MATLAB, genetic algorithm |
+| Project | What it does | Technologies | Data |
+| --- | --- | --- | --- |
+| [Group Formation Method (memga)](metodo-formacao-grupos/README.en.md) | The Multiple Choice Method as a package for Python ([PyPI](https://pypi.org/project/memga/)), R ([R-universe](https://safsalles.r-universe.dev/memga)) and MATLAB ([File Exchange](https://www.mathworks.com/matlabcentral/fileexchange/185196-memga-multiple-choice-method-for-selecting-sets-of-alternatives)), with two scoring rules, exhaustive search and a genetic algorithm, two fictional examples and a [DOI](https://doi.org/10.5281/zenodo.24062574) | Python, R, MATLAB, genetic algorithm | Fictional examples |
 
 ### Shared resources
 
-| Project | What it does | Technologies |
-| --- | --- | --- |
-| [Dashboard Brand Kit](auxiliar/marca-vasco/README.en.md) | Brand system for the fictional companies used in the dashboards: logo, banner, colors and Power BI theme generated by a script from the line of business and the symbol | Python, Pillow, Power BI (theme), pytest |
+| Project | What it does | Technologies | Data |
+| --- | --- | --- | --- |
+| [Dashboard Brand Kit](auxiliar/marca-vasco/README.en.md) | Brand system for the fictional companies used in the dashboards: logo, banner, colors and Power BI theme generated by a script from the line of business and the symbol | Python, Pillow, Power BI (theme), pytest | Fictional |
 
 ### Everyday life
 
-| Project | What it does | Technologies |
-| --- | --- | --- |
-| [Job Finder](qualidade-de-vida/job-finder/README.en.md) | Double-click Windows program (no Python needed) that searches 8 job sources (LinkedIn, Gupy, Glassdoor, InfoJobs, Vagas.com, Remotar, Sólides and GeekHunter); each person sets job titles and filters per work model (remote, hybrid, on-site) and sees the jobs on a local page, with an application history | Python, Playwright, PyInstaller, pytest |
-| [Flight and Miles Tracker](qualidade-de-vida/monitor-passagens/README.en.md) | Checks every day the price of the trip you configure (destinations, dates, passengers, baggage and minimum layover), including open-jaw returns; keeps the price history, alerts on price drops or cheap miles promotions and compares cash and miles; has a browser interface that saves every consultation to review the next day | Python, SerpApi, Streamlit, pytest, Windows Task Scheduler, Claude Code |
-| [Multilingual Résumé Generator](qualidade-de-vida/gerador-curriculos/README.en.md) | Generates PDF résumés in 3 languages and role-specific versions from a single database of my career, with validation and automatic checks | Python, YAML, python-docx, pytest, Claude Code |
+| Project | What it does | Technologies | Data |
+| --- | --- | --- | --- |
+| [Job Finder](qualidade-de-vida/job-finder/README.en.md) | Double-click Windows program (no Python needed) that searches 8 job sources (LinkedIn, Gupy, Glassdoor, InfoJobs, Vagas.com, Remotar, Sólides and GeekHunter); each person sets job titles and filters per work model (remote, hybrid, on-site) and sees the jobs on a local page, with an application history | Python, Playwright, PyInstaller, pytest | Live job listings, personal use |
+| [Flight and Miles Tracker](qualidade-de-vida/monitor-passagens/README.en.md) | Checks every day the price of the trip you configure (destinations, dates, passengers, baggage and minimum layover), including open-jaw returns; keeps the price history, alerts on price drops or cheap miles promotions and compares cash and miles; has a browser interface that saves every consultation to review the next day | Python, SerpApi, Streamlit, pytest, Windows Task Scheduler | Live prices, sample trip |
+| [Multilingual Résumé Generator](qualidade-de-vida/gerador-curriculos/README.en.md) | Generates PDF résumés in 3 languages and role-specific versions from a single database of my career, with validation and automatic checks | Python, YAML, python-docx, pytest | Personal data |

@@ -8,7 +8,7 @@ O projeto nasceu na minha dissertação de mestrado e usa dados do Campeonato Br
 
 ![Times por formação](images/times.png)
 
-Faz parte do [football-analytics](../README.md). O método genérico fica no [mem-ga](../../../metodo-formacao-grupos/README.md), com exemplos fora do futebol. O projeto vizinho, [contratações](../contratacoes/README.md), sugere contratações para um clube com a mesma nota. A [análise completa](analise.ipynb) mostra os times de cada formação e por que o time mais complementar não é o dos 10 jogadores mais fortes.
+Faz parte do [escalacao-e-contratacoes](../README.md). O método genérico fica no [mem-ga](../../../metodo-formacao-grupos/README.md), com exemplos fora do futebol. O projeto vizinho, [contratações](../contratacoes/README.md), sugere contratações para um clube com a mesma nota. A [análise completa](analise.ipynb) mostra os times de cada formação e por que o time mais complementar não é o dos 10 jogadores mais fortes.
 
 ## O método
 
@@ -46,7 +46,7 @@ A nota é a regra `minimo` do [mem-ga](../../../metodo-formacao-grupos/README.md
 
 ## Como rodar
 
-Instale as dependências como no [README do football-analytics](../README.md#instalação). Depois, a partir da pasta `football-analytics`, execute:
+Instale as dependências como no [README do escalacao-e-contratacoes](../README.md#instalação). Depois, a partir da pasta `escalacao-e-contratacoes`, execute:
 
 ```bash
 python -m escalacao
@@ -103,7 +103,7 @@ No final, o gráfico de radar do time abre em outra janela, e o programa termina
 
 Subir `--iterations` para 20.000 ou mais pode deixar a execução bem mais lenta em algumas formações. O 4-1-4-1 chegou a 105 segundos com 20.000 iterações e a 357 segundos com 30.000, em 10 processos paralelos.
 
-Para rodar os testes, também a partir da pasta `football-analytics`:
+Para rodar os testes, também a partir da pasta `escalacao-e-contratacoes`:
 
 ```bash
 python -m pytest
