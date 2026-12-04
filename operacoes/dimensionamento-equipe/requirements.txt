@@ -12,3 +12,4 @@ ipykernel<8
 pytest<10
 pyarrow
 openpyxl<4
+streamlit<2
