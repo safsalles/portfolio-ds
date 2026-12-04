@@ -12,7 +12,7 @@ Este repositório traz o método como um pacote Python, `memga`, com:
 - duas buscas: testar todas as combinações, para problemas pequenos, e um algoritmo genético (MEM-GA), para os grandes;
 - vagas por grupo (por exemplo, 2 analistas e 1 gestor), complementação e pesos calculados dos dados, e um gráfico de radar.
 
-Dois exemplos fictícios de recrutamento mostram o uso: um pequeno, para acompanhar a conta, e um grande, com 300 candidatos. A aplicação em futebol, com os dados do Brasileirão 2017, fica na pasta vizinha, [football-analytics](../futebol-analytics/escalacao-e-contratacoes/README.md).
+Dois exemplos fictícios de recrutamento mostram o uso: um pequeno, para acompanhar a conta, e um grande, com 300 candidatos. A aplicação em futebol, com os dados do Brasileirão 2017, fica na pasta vizinha, [escalacao-e-contratacoes](../futebol-analytics/escalacao-e-contratacoes/README.md).
 
 ## Instalação
 

@@ -17,7 +17,7 @@ The code is in English; folder names, messages, comments and the programs' outpu
 
 ## Installation
 
-In the `football-analytics` folder:
+In the `escalacao-e-contratacoes` folder:
 
 ```bash
 pip install -r requirements.txt
@@ -27,7 +27,7 @@ This installs `mem-ga` from the sibling folder, in editable mode, along with Num
 
 ## How to run
 
-Both programs run from the `football-analytics` folder and ask for what is missing: the formation, for the lineup, and the club and position, for signings. To skip the questions:
+Both programs run from the `escalacao-e-contratacoes` folder and ask for what is missing: the formation, for the lineup, and the club and position, for signings. To skip the questions:
 
 ```bash
 python -m escalacao --formation 4-4-2 --seed 2017
@@ -43,7 +43,7 @@ python -m pytest
 ## Layout
 
 ```text
-football-analytics/
+escalacao-e-contratacoes/
 ├── comum/                  shared code: data loading, team score, goalkeepers, pitch in the terminal
 ├── escalacao/              MEM-GA: build the team
 ├── contratacoes/           GA-MEM: suggest signings
