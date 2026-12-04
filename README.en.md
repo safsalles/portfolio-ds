@@ -51,6 +51,8 @@ Data analyst with a master's degree, focused on retail, operations and data-driv
 | --- | --- | --- | --- |
 | [Group Formation Method (memga)](metodo-formacao-grupos/README.en.md) | The Multiple Choice Method as a package for Python ([PyPI](https://pypi.org/project/memga/)), R ([R-universe](https://safsalles.r-universe.dev/memga)) and MATLAB ([File Exchange](https://www.mathworks.com/matlabcentral/fileexchange/185196-memga-multiple-choice-method-for-selecting-sets-of-alternatives)), with two scoring rules, exhaustive search and a genetic algorithm, two fictional examples and a [DOI](https://doi.org/10.5281/zenodo.24062574) | Python, R, MATLAB, genetic algorithm | Fictional examples |
 
+## Other projects
+
 ### Shared resources
 
 | Project | What it does | Technologies | Data |

@@ -51,6 +51,8 @@ Analista de dados com mestrado, focado em varejo, operações e decisão com dad
 | --- | --- | --- | --- |
 | [Método de Formação de Grupos (memga)](metodo-formacao-grupos/) | O Método de Escolha Múltipla como pacote para Python ([PyPI](https://pypi.org/project/memga/)), R ([R-universe](https://safsalles.r-universe.dev/memga)) e MATLAB ([File Exchange](https://www.mathworks.com/matlabcentral/fileexchange/185196-memga-multiple-choice-method-for-selecting-sets-of-alternatives)), com duas regras de nota, busca exaustiva e algoritmo genético, dois exemplos fictícios e [DOI](https://doi.org/10.5281/zenodo.24062574) | Python, R, MATLAB, algoritmo genético | Exemplos fictícios |
 
+## Outros projetos
+
 ### Auxiliar
 
 | Projeto | O que faz | Tecnologias | Dados |
