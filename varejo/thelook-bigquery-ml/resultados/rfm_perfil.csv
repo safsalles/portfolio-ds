@@ -1,0 +1,5 @@
+cluster,clientes,recencia_media,frequencia_media,monetario_medio,receita_total,segmento
+4,28174,209.0,1.32,87.66,2469796.0,Recentes de 1 compra
+1,10932,365.0,2.83,298.43,3262425.0,Fiéis de alto valor
+3,8702,1810.0,1.13,94.32,820759.0,Perdidos
+2,16694,873.0,1.16,78.47,1309940.0,Em risco

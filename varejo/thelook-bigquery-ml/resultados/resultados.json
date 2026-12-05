@@ -1,0 +1,282 @@
+{
+ "base": [
+  {
+   "itens": 175474,
+   "pedidos": 121421,
+   "clientes": 77895,
+   "primeiro_dia": "2019-01-11",
+   "ultimo_dia": "2026-11-30"
+  }
+ ],
+ "status": [
+  {
+   "status": "Cancelled",
+   "itens": 26368,
+   "pct": 15.03
+  },
+  {
+   "status": "Complete",
+   "itens": 44324,
+   "pct": 25.26
+  },
+  {
+   "status": "Processing",
+   "itens": 34794,
+   "pct": 19.83
+  },
+  {
+   "status": "Returned",
+   "itens": 17482,
+   "pct": 9.96
+  },
+  {
+   "status": "Shipped",
+   "itens": 52506,
+   "pct": 29.92
+  }
+ ],
+ "rfm_base": [
+  {
+   "clientes": 64502
+  }
+ ],
+ "rfm_k": [
+  {
+   "k": 3,
+   "db": 1.266015,
+   "mse": 1.74906
+  },
+  {
+   "k": 4,
+   "db": 1.129902,
+   "mse": 1.113299
+  },
+  {
+   "k": 5,
+   "db": 1.097964,
+   "mse": 0.897051
+  },
+  {
+   "k": 6,
+   "db": 1.181275,
+   "mse": 0.801859
+  },
+  {
+   "k": 7,
+   "db": 1.112593,
+   "mse": 0.689044
+  }
+ ],
+ "rfm_perfil": [
+  {
+   "segmento": "Fiéis de alto valor",
+   "clientes": 10932,
+   "recencia_media": 365.0,
+   "frequencia_media": 2.83,
+   "monetario_medio": 298.43,
+   "participacao_receita": 0.414913
+  },
+  {
+   "segmento": "Perdidos",
+   "clientes": 8702,
+   "recencia_media": 1810.0,
+   "frequencia_media": 1.13,
+   "monetario_medio": 94.32,
+   "participacao_receita": 0.104383
+  },
+  {
+   "segmento": "Recentes de 1 compra",
+   "clientes": 28174,
+   "recencia_media": 209.0,
+   "frequencia_media": 1.32,
+   "monetario_medio": 87.66,
+   "participacao_receita": 0.314107
+  },
+  {
+   "segmento": "Em risco",
+   "clientes": 16694,
+   "recencia_media": 873.0,
+   "frequencia_media": 1.16,
+   "monetario_medio": 78.47,
+   "participacao_receita": 0.166597
+  }
+ ],
+ "recompra_base": [
+  {
+   "conjunto": "pontuar",
+   "linhas": 70192,
+   "clientes": 70192,
+   "taxa": null
+  },
+  {
+   "conjunto": "teste",
+   "linhas": 159385,
+   "clientes": 58159,
+   "taxa": 0.057578
+  },
+  {
+   "conjunto": "treino",
+   "linhas": 327656,
+   "clientes": 44196,
+   "taxa": 0.041107
+  }
+ ],
+ "recompra_metricas": [
+  {
+   "modelo": "boosted_tree",
+   "roc_auc": 0.679133,
+   "precision": 0.0,
+   "recall": 0.0,
+   "log_loss": 0.212712
+  },
+  {
+   "modelo": "regressao_logistica",
+   "roc_auc": 0.673441,
+   "precision": 0.09172,
+   "recall": 0.660129,
+   "log_loss": 0.680413
+  }
+ ],
+ "recompra_lift": [
+  {
+   "decil": 1,
+   "taxa": 0.1579,
+   "lift": 2.74,
+   "captura_acumulada": 0.2743
+  },
+  {
+   "decil": 2,
+   "taxa": 0.1011,
+   "lift": 1.76,
+   "captura_acumulada": 0.4498
+  },
+  {
+   "decil": 3,
+   "taxa": 0.0736,
+   "lift": 1.28,
+   "captura_acumulada": 0.5776
+  },
+  {
+   "decil": 4,
+   "taxa": 0.053,
+   "lift": 0.92,
+   "captura_acumulada": 0.6697
+  },
+  {
+   "decil": 5,
+   "taxa": 0.0389,
+   "lift": 0.68,
+   "captura_acumulada": 0.7373
+  },
+  {
+   "decil": 6,
+   "taxa": 0.0439,
+   "lift": 0.76,
+   "captura_acumulada": 0.8134
+  },
+  {
+   "decil": 7,
+   "taxa": 0.0336,
+   "lift": 0.58,
+   "captura_acumulada": 0.8719
+  },
+  {
+   "decil": 8,
+   "taxa": 0.0291,
+   "lift": 0.51,
+   "captura_acumulada": 0.9224
+  },
+  {
+   "decil": 9,
+   "taxa": 0.0248,
+   "lift": 0.43,
+   "captura_acumulada": 0.9656
+  },
+  {
+   "decil": 10,
+   "taxa": 0.0198,
+   "lift": 0.34,
+   "captura_acumulada": 1.0
+  }
+ ],
+ "recompra_importancia": [
+  {
+   "feature": "dias_desde_cadastro",
+   "ganho": 15.43
+  },
+  {
+   "feature": "recencia_dias",
+   "ganho": 9.72
+  },
+  {
+   "feature": "frequencia",
+   "ganho": 6.09
+  },
+  {
+   "feature": "pedidos_ult_90d",
+   "ganho": 1.85
+  },
+  {
+   "feature": "taxa_devolucao",
+   "ganho": 1.56
+  }
+ ],
+ "recompra_scores": [
+  {
+   "clientes": 70192,
+   "prob_media": 0.071799,
+   "acima_15pct": 1394
+  }
+ ],
+ "previsao_erro": [
+  {
+   "categoria": "TOTAL",
+   "wape_arima": 0.2212,
+   "wape_ingenuo": 0.231
+  },
+  {
+   "categoria": "Outerwear & Coats",
+   "wape_arima": 0.2832,
+   "wape_ingenuo": 0.2979
+  },
+  {
+   "categoria": "Jeans",
+   "wape_arima": 0.2596,
+   "wape_ingenuo": 0.181
+  },
+  {
+   "categoria": "Sweaters",
+   "wape_arima": 0.3213,
+   "wape_ingenuo": 0.2786
+  },
+  {
+   "categoria": "Fashion Hoodies & Sweatshirts",
+   "wape_arima": 0.236,
+   "wape_ingenuo": 0.2509
+  },
+  {
+   "categoria": "Suits & Sport Coats",
+   "wape_arima": 0.2755,
+   "wape_ingenuo": 0.302
+  },
+  {
+   "categoria": "Swim",
+   "wape_arima": 0.3022,
+   "wape_ingenuo": 0.3029
+  },
+  {
+   "categoria": "Sleep & Lounge",
+   "wape_arima": 0.3566,
+   "wape_ingenuo": 0.3028
+  },
+  {
+   "categoria": "Shorts",
+   "wape_arima": 0.2685,
+   "wape_ingenuo": 0.1771
+  }
+ ],
+ "previsao_resumo": {
+  "series": 9,
+  "arima_vence": 5
+ }
+}
