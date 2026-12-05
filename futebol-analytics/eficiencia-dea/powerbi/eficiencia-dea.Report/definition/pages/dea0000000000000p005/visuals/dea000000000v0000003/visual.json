@@ -23,7 +23,7 @@
                     "textStyle": {
                       "fontSize": "16pt",
                       "color": "#111111",
-                      "fontFamily": "Segoe UI",
+                      "fontFamily": "Trebuchet MS",
                       "fontWeight": "bold"
                     }
                   }
@@ -35,8 +35,8 @@
                     "value": "Eficiente não é o mesmo que melhor: a nota compara cada um só com o próprio grupo, com as variáveis e os pesos escolhidos.",
                     "textStyle": {
                       "fontSize": "12pt",
-                      "color": "#495057",
-                      "fontFamily": "Segoe UI"
+                      "color": "#4A4745",
+                      "fontFamily": "Trebuchet MS"
                     }
                   }
                 ]
@@ -47,8 +47,8 @@
                     "value": "Competições misturadas: gols na Série B ou nas fases iniciais das copas contam como os da Série A.",
                     "textStyle": {
                       "fontSize": "12pt",
-                      "color": "#495057",
-                      "fontFamily": "Segoe UI"
+                      "color": "#4A4745",
+                      "fontFamily": "Trebuchet MS"
                     }
                   }
                 ]
@@ -59,8 +59,8 @@
                     "value": "Pesos de um único respondente, sem teste de consistência.",
                     "textStyle": {
                       "fontSize": "12pt",
-                      "color": "#495057",
-                      "fontFamily": "Segoe UI"
+                      "color": "#4A4745",
+                      "fontFamily": "Trebuchet MS"
                     }
                   }
                 ]
@@ -71,8 +71,8 @@
                     "value": "Temporada parcial: Série A com 353 de 380 partidas; Série B sem os playoffs; copas sem as finais.",
                     "textStyle": {
                       "fontSize": "12pt",
-                      "color": "#495057",
-                      "fontFamily": "Segoe UI"
+                      "color": "#4A4745",
+                      "fontFamily": "Trebuchet MS"
                     }
                   }
                 ]
@@ -83,8 +83,8 @@
                     "value": "72 jogadores sem valor de mercado na fonte; o valor do elenco soma só os que têm.",
                     "textStyle": {
                       "fontSize": "12pt",
-                      "color": "#495057",
-                      "fontFamily": "Segoe UI"
+                      "color": "#4A4745",
+                      "fontFamily": "Trebuchet MS"
                     }
                   }
                 ]
@@ -95,8 +95,8 @@
                     "value": "Clubes: receita de 2025 contra campeonato de 2026; 6 clubes da Série B sem receita encontrada.",
                     "textStyle": {
                       "fontSize": "12pt",
-                      "color": "#495057",
-                      "fontFamily": "Segoe UI"
+                      "color": "#4A4745",
+                      "fontFamily": "Trebuchet MS"
                     }
                   }
                 ]
@@ -108,7 +108,7 @@
                     "textStyle": {
                       "fontSize": "12pt",
                       "color": "#111111",
-                      "fontFamily": "Segoe UI",
+                      "fontFamily": "Trebuchet MS",
                       "fontWeight": "bold"
                     }
                   }
@@ -192,7 +192,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#E0E0E0'"
+                      "Value": "'#FFFFFF'"
                     }
                   }
                 }
@@ -201,14 +201,7 @@
             "radius": {
               "expr": {
                 "Literal": {
-                  "Value": "10D"
-                }
-              }
-            },
-            "width": {
-              "expr": {
-                "Literal": {
-                  "Value": "1D"
+                  "Value": "20D"
                 }
               }
             }

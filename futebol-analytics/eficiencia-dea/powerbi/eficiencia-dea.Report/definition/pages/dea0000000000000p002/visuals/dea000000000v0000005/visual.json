@@ -22,8 +22,8 @@
                     "value": "Vermelho: eficiente e barato. Preto: eficiente. Cinza: não eficiente. Eixo de valor em escala logarítmica.",
                     "textStyle": {
                       "fontSize": "11pt",
-                      "color": "#495057",
-                      "fontFamily": "Segoe UI"
+                      "color": "#4A4745",
+                      "fontFamily": "Trebuchet MS"
                     }
                   }
                 ]

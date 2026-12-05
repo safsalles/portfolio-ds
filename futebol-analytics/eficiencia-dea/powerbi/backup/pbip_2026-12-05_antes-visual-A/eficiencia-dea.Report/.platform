@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "eficiencia-dea"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "57444079-0166-58d1-8c2f-a19ccd02c3d7"
+  }
+}

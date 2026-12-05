@@ -23,8 +23,7 @@
                     "textStyle": {
                       "fontSize": "22pt",
                       "color": "#111111",
-                      "fontFamily": "Segoe UI",
-                      "fontWeight": "bold"
+                      "fontFamily": "Georgia"
                     }
                   }
                 ]
@@ -35,8 +34,8 @@
                     "value": "33 eficientes valem menos que a mediana do grupo. Em vermelho no gráfico; 72 jogadores sem valor de mercado na fonte ficam de fora.",
                     "textStyle": {
                       "fontSize": "14pt",
-                      "color": "#495057",
-                      "fontFamily": "Segoe UI"
+                      "color": "#4A4745",
+                      "fontFamily": "Trebuchet MS"
                     }
                   }
                 ]

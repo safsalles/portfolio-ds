@@ -23,7 +23,7 @@
                     "textStyle": {
                       "fontSize": "16pt",
                       "color": "#111111",
-                      "fontFamily": "Segoe UI",
+                      "fontFamily": "Trebuchet MS",
                       "fontWeight": "bold"
                     }
                   }
@@ -35,8 +35,8 @@
                     "value": "O DEA não usa essas barras diretamente: ele trabalha com totais da temporada e considera minutos, valor do elenco e, no ataque, xG + xA. Por isso um jogador pode ser eficiente sem estar acima de 50 em tudo.",
                     "textStyle": {
                       "fontSize": "13pt",
-                      "color": "#495057",
-                      "fontFamily": "Segoe UI"
+                      "color": "#4A4745",
+                      "fontFamily": "Trebuchet MS"
                     }
                   }
                 ]
@@ -47,8 +47,8 @@
                     "value": "",
                     "textStyle": {
                       "fontSize": "8pt",
-                      "color": "#495057",
-                      "fontFamily": "Segoe UI"
+                      "color": "#4A4745",
+                      "fontFamily": "Trebuchet MS"
                     }
                   }
                 ]
@@ -59,8 +59,8 @@
                     "value": "Passe o mouse numa barra para ver o peso da categoria na nota.",
                     "textStyle": {
                       "fontSize": "13pt",
-                      "color": "#495057",
-                      "fontFamily": "Segoe UI"
+                      "color": "#4A4745",
+                      "fontFamily": "Trebuchet MS"
                     }
                   }
                 ]
@@ -143,7 +143,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#E0E0E0'"
+                      "Value": "'#FFFFFF'"
                     }
                   }
                 }
@@ -152,14 +152,7 @@
             "radius": {
               "expr": {
                 "Literal": {
-                  "Value": "10D"
-                }
-              }
-            },
-            "width": {
-              "expr": {
-                "Literal": {
-                  "Value": "1D"
+                  "Value": "20D"
                 }
               }
             }

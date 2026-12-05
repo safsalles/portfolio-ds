@@ -23,8 +23,7 @@
                     "textStyle": {
                       "fontSize": "22pt",
                       "color": "#111111",
-                      "fontFamily": "Segoe UI",
-                      "fontWeight": "bold"
+                      "fontFamily": "Georgia"
                     }
                   }
                 ]
@@ -35,8 +34,8 @@
                     "value": "Da pergunta do artigo de 2018 às análises, com o motivo de cada escolha.",
                     "textStyle": {
                       "fontSize": "14pt",
-                      "color": "#495057",
-                      "fontFamily": "Segoe UI"
+                      "color": "#4A4745",
+                      "fontFamily": "Trebuchet MS"
                     }
                   }
                 ]

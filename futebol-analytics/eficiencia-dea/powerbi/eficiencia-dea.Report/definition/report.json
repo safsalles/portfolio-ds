@@ -11,7 +11,7 @@
       "type": "SharedResources"
     },
     "customTheme": {
-      "name": "VascoScout.json",
+      "name": "tema-vasco.json",
       "reportVersionAtImport": {
         "visual": "2.14.0",
         "report": "3.4.0",
@@ -70,9 +70,14 @@
           "type": "Image"
         },
         {
-          "name": "VascoScout.json",
-          "path": "VascoScout.json",
+          "name": "tema-vasco.json",
+          "path": "tema-vasco.json",
           "type": "CustomTheme"
+        },
+        {
+          "name": "logo-vasco-mercados.png",
+          "path": "logo-vasco-mercados.png",
+          "type": "Image"
         }
       ]
     }

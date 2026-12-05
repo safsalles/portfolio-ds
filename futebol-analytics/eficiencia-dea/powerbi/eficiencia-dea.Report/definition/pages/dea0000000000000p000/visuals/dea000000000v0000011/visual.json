@@ -23,7 +23,7 @@
                     "textStyle": {
                       "fontSize": "16pt",
                       "color": "#111111",
-                      "fontFamily": "Segoe UI",
+                      "fontFamily": "Trebuchet MS",
                       "fontWeight": "bold"
                     }
                   }
@@ -35,8 +35,8 @@
                     "value": "DEA compara o que cada jogador produz com o que recebe (minutos e tamanho do clube; no ataque, também xG + xA), só entre quem joga na mesma posição. Nota 1 = eficiente.",
                     "textStyle": {
                       "fontSize": "13pt",
-                      "color": "#495057",
-                      "fontFamily": "Segoe UI"
+                      "color": "#4A4745",
+                      "fontFamily": "Trebuchet MS"
                     }
                   }
                 ]
@@ -47,8 +47,8 @@
                     "value": "",
                     "textStyle": {
                       "fontSize": "8pt",
-                      "color": "#495057",
-                      "fontFamily": "Segoe UI"
+                      "color": "#4A4745",
+                      "fontFamily": "Trebuchet MS"
                     }
                   }
                 ]
@@ -59,8 +59,8 @@
                     "value": "Sem pesos, cada jogador escolhe as estatísticas que mais o favorecem e metade do grupo vira eficiente. Os pesos do AHP fixam quanto gols, assistências, defesa e erros valem em cada posição.",
                     "textStyle": {
                       "fontSize": "13pt",
-                      "color": "#495057",
-                      "fontFamily": "Segoe UI"
+                      "color": "#4A4745",
+                      "fontFamily": "Trebuchet MS"
                     }
                   }
                 ]
@@ -71,8 +71,8 @@
                     "value": "",
                     "textStyle": {
                       "fontSize": "8pt",
-                      "color": "#495057",
-                      "fontFamily": "Segoe UI"
+                      "color": "#4A4745",
+                      "fontFamily": "Trebuchet MS"
                     }
                   }
                 ]
@@ -83,8 +83,8 @@
                     "value": "Nas próximas páginas: quanto cada eficiente passa da fronteira, os eficientes baratos, a ficha de cada jogador e a relação com os pontos dos clubes.",
                     "textStyle": {
                       "fontSize": "13pt",
-                      "color": "#495057",
-                      "fontFamily": "Segoe UI"
+                      "color": "#4A4745",
+                      "fontFamily": "Trebuchet MS"
                     }
                   }
                 ]
@@ -167,7 +167,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#E0E0E0'"
+                      "Value": "'#FFFFFF'"
                     }
                   }
                 }
@@ -176,14 +176,7 @@
             "radius": {
               "expr": {
                 "Literal": {
-                  "Value": "10D"
-                }
-              }
-            },
-            "width": {
-              "expr": {
-                "Literal": {
-                  "Value": "1D"
+                  "Value": "20D"
                 }
               }
             }
