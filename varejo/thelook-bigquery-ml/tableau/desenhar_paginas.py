@@ -27,11 +27,13 @@ SAIDA_PREVIA = RAIZ / "tableau" / "previas"
 LOGO = RAIZ / "tableau" / "assets" / "logo-vasco-moda.png"
 
 W, H, S = 1400, 800, 2  # tamanho do painel no Tableau e fator de nitidez da imagem
-PRETO, VERMELHO, VERMELHO_ESC = "#111111", "#D62828", "#8B1A1A"
-CINZA_FUNDO, CINZA_BORDA, CINZA_TXT, CINZA_MED, CINZA_CLARO = "#F2F2F2", "#E3E3E3", "#555555", "#6B7177", "#B5B9BD"
-FONTE = "C:/Windows/Fonts/segoeui.ttf"
-FONTE_B = "C:/Windows/Fonts/segoeuib.ttf"
-FONTE_SB = "C:/Windows/Fonts/seguisb.ttf"
+PRETO, VERMELHO, VERMELHO_ESC = "#111111", "#D62828", "#9E1C1C"
+CINZA_FUNDO, CINZA_BORDA, CINZA_TXT, CINZA_MED, CINZA_CLARO = "#E3DFDB", "#E3DFDB", "#4A4745", "#8A8683", "#C9C5C1"
+FONTE = "C:/Windows/Fonts/trebuc.ttf"          # Trebuchet MS no corpo, Georgia nos títulos (padrão dos painéis)
+FONTE_B = "C:/Windows/Fonts/trebucbd.ttf"
+FONTE_SB = "C:/Windows/Fonts/trebucbd.ttf"
+FONTE_G = "C:/Windows/Fonts/georgia.ttf"
+RAIO = 20
 
 PAGINAS = ["inicio", "clientes", "recompra", "demanda", "metodo"]
 NOMES_NAV = {"inicio": "Início", "clientes": "Clientes", "recompra": "Recompra",
@@ -94,7 +96,7 @@ def f_usd_mi(v):
 
 # ---------- desenho do fundo ----------
 def fonte(tam, peso="r"):
-    caminho = {"r": FONTE, "b": FONTE_B, "sb": FONTE_SB}[peso]
+    caminho = {"r": FONTE, "b": FONTE_B, "sb": FONTE_SB, "g": FONTE_G}[peso]
     return ImageFont.truetype(caminho, int(tam * S))
 
 
@@ -131,47 +133,46 @@ class Pagina:
 
     def _cabecalho(self):
         self.d.rectangle(z(0, 0, W, 72), fill=PRETO)
-        self.d.rectangle(z(0, 72, W, 75), fill=VERMELHO)
         logo = Image.open(LOGO).convert("RGB").resize(z(52, 52)[0:2] if False else (52 * S, 52 * S))
         self.img.paste(logo, z(22, 10)[0:2])
-        self.texto(86, 9, "VASCO", 24, "b", "white")
+        self.texto(86, 9, "VASCO", 24, "g", "white")
         self.texto(88, 44, "M   O   D   A", 11, "r", "#BBBBBB")
         x0, larg = 560, 164
         for i, p in enumerate(PAGINAS):
             cx = x0 + larg * i + larg / 2
             ativo = p == self.nome
-            self.texto(cx, 36, NOMES_NAV[p], 13, "b" if ativo else "r", "white" if ativo else "#D8D8D8", "mm")
+            self.texto(cx, 36, NOMES_NAV[p], 13, "b" if ativo else "r", "white" if ativo else CINZA_CLARO, "mm")
             if ativo:
-                self.d.rectangle(z(cx - 60, 64, cx + 60, 68), fill=VERMELHO)
+                self.d.rectangle(z(cx - 60, 68, cx + 60, 72), fill=VERMELHO)
 
     def _rodape(self):
         self.texto(24, 776, RODAPE, 10.5, "r", CINZA_TXT, "lm")
-        self.d.rectangle(z(1160, 760, 1380, 792), fill=VERMELHO)
-        seta = "Voltar ao início ↑" if self.nome == "metodo" else f"Próximo: {PROXIMO[self.nome]} →"
-        self.texto(1270, 776, seta, 13, "b", "white", "mm")
+        seta = "Voltar ao início" if self.nome == "metodo" else f"Próximo: {PROXIMO[self.nome]} »"
+        self.texto(1380, 776, seta, 13, "r", PRETO, "rm")
 
     def titulo(self, titulo, subtitulo):
-        self.texto(24, 86, titulo, 22, "b")
+        self.texto(24, 86, titulo, 22, "g")
         self.texto(24, 122, subtitulo, 13.5, "r", CINZA_TXT)
 
     def cartao(self, x0, y0, x1, y1, titulo=None, sub=None):
-        self.d.rounded_rectangle(z(x0, y0, x1, y1), radius=8 * S, fill="white", outline=CINZA_BORDA, width=S)
+        self.d.rounded_rectangle(z(x0, y0, x1, y1), radius=RAIO * S, fill="white")
         if titulo:
-            self.texto(x0 + 16, y0 + 12, titulo, 15, "sb")
+            self.texto(x0 + 20, y0 + 14, titulo, 15, "g")
         if sub:
-            self.texto(x0 + 16, y0 + 36, sub, 11.5, "r", CINZA_TXT)
+            self.texto(x0 + 20, y0 + 38, sub, 11.5, "r", CINZA_TXT)
 
-    def kpi(self, x0, y0, x1, y1, valor, rotulo, cor=PRETO, faixa=None):
-        self.cartao(x0, y0, x1, y1)
-        if faixa:
-            self.d.rounded_rectangle(z(x0, y0, x0 + 6, y1), radius=3 * S, fill=faixa)
-        cx = (x0 + x1) / 2
-        self.texto(cx, y0 + (y1 - y0) * 0.40, valor, 30, "r", cor, "mm")
-        self.texto(cx, y0 + (y1 - y0) * 0.76, rotulo, 12.5, "r", CINZA_TXT, "mm")
+    def faixa_kpi(self, x0, y0, x1, y1, itens, cor_valor="white"):
+        """Linha de números: um cartão preto só, números soltos e brancos, rótulo cinza-claro."""
+        self.d.rounded_rectangle(z(x0, y0, x1, y1), radius=RAIO * S, fill=PRETO)
+        n = len(itens)
+        for i, (valor, rotulo) in enumerate(itens):
+            cx = x0 + (x1 - x0) * (i + 0.5) / n
+            self.texto(cx, y0 + (y1 - y0) * 0.40, valor, 30, "r", cor_valor, "mm")
+            self.texto(cx, y0 + (y1 - y0) * 0.76, rotulo, 12, "r", CINZA_CLARO, "mm")
 
     def botao_preto(self, x0, y0, x1, y1, txt):
-        self.d.rectangle(z(x0, y0, x1, y1), fill=PRETO)
-        self.texto((x0 + x1) / 2, (y0 + y1) / 2, txt, 13.5, "b", "white", "mm")
+        self.texto(x0, (y0 + y1) / 2, txt + "  »", 14, "r", PRETO, "lm")
+        self.d.line(z(x0, y1 + 4, x1, y1 + 4), fill=CINZA_CLARO, width=S)
 
     def salvar(self, pasta):
         pasta.mkdir(parents=True, exist_ok=True)
@@ -186,7 +187,7 @@ class Pagina:
 
 
 # ---------- gráficos das prévias (o Tableau reproduz o mesmo desenho) ----------
-plt.rcParams.update({"font.family": "Segoe UI", "font.size": 10, "axes.edgecolor": CINZA_BORDA,
+plt.rcParams.update({"font.family": "Trebuchet MS", "font.size": 10, "axes.edgecolor": CINZA_CLARO,
                      "axes.spines.top": False, "axes.spines.right": False, "axes.spines.left": False,
                      "xtick.color": CINZA_TXT, "ytick.color": CINZA_TXT, "axes.labelcolor": CINZA_TXT})
 
@@ -197,7 +198,7 @@ def fig_para(rect, topo=44):
 
 
 def eixo_limpo(ax, grade="y"):
-    ax.grid(axis=grade, color="#ECECEC", linewidth=0.8)
+    ax.grid(axis=grade, color="#ECE9E6", linewidth=0.8)
     ax.set_axisbelow(True)
     ax.tick_params(length=0)
 
@@ -221,19 +222,17 @@ def pagina_inicio(d, csv):
     kpis = [(f_int(base["clientes"]), "Clientes com pedido"), (f_int(base["pedidos"]), "Pedidos"),
             (f_usd_mi(receita), "Receita líquida (sem cancelados e devolvidos)"),
             (f_pct(st["Returned"]), f"Itens devolvidos ({f_pct(st['Cancelled'])} cancelados)")]
-    for i, (v, r) in enumerate(kpis):
-        x0 = 20 + i * 344
-        p.kpi(x0, 150, x0 + 329, 240, v, r)
+    p.faixa_kpi(20, 150, 1380, 240, [(v, r) for v, r in kpis])
     r = LAYOUT["inicio"]["receita_mensal"]
     p.cartao(*r, "Receita líquida por mês (US$)", "A loja cresce todo ano; o último mês completo é novembro de 2026.")
     fundo = p.img.copy()
 
-    p.texto(940, 258, "Por onde começar", 17, "b")
+    p.texto(940, 258, "Por onde começar", 17, "g")
     botoes = ["1. Clientes: quem sustenta a receita", "2. Recompra: quem volta em 90 dias",
               "3. Demanda: as próximas 13 semanas", "4. Método e limites"]
     for i, b in enumerate(botoes):
         p.botao_preto(940, 292 + i * 50, 1380, 332 + i * 50, b)
-    p.texto(940, 500, "Em uma linha", 17, "b")
+    p.texto(940, 500, "Em uma linha", 17, "g")
     perf = {s["segmento"]: s for s in d["rfm_perfil"]}
     lift = {x["decil"]: x for x in d["recompra_lift"]}
     tot = next(e for e in d["previsao_erro"] if e["categoria"] == "TOTAL")
@@ -245,7 +244,7 @@ def pagina_inicio(d, csv):
     for i, (v, t) in enumerate(frase):
         y0 = 534 + i * 73
         p.cartao(940, y0, 1380, y0 + 62)
-        p.texto(960, y0 + 31, v, 24, "r", VERMELHO, "lm")
+        p.texto(960, y0 + 31, v, 24, "r", PRETO, "lm")
         p.texto(1075, y0 + 31, t, 12.5, "r", CINZA_TXT, "lm")
     fundo = p.img.copy()  # tudo acima é fixo; só o gráfico de receita vem do Tableau
 
@@ -274,17 +273,9 @@ def pagina_clientes(d, csv):
     p.titulo("Quem são os clientes que sustentam a receita?",
              f"{f_pct(f['clientes'] / total, 0)} dos clientes (fiéis de alto valor) geram "
              f"{f_pct(f['participacao_receita'])} da receita; os clientes em risco são os mais baratos de reativar.")
-    for i, s in enumerate(SEGMENTOS):
-        x0 = 20 + i * 344
-        g = perf[s]
-        p.cartao(x0, 150, x0 + 329, 240)
-        p.d.rounded_rectangle(z(x0, 150, x0 + 6, 240), radius=3 * S, fill=COR_SEG[s])
-        p.texto(x0 + 22, 162, s, 14, "sb")
-        p.texto(x0 + 22, 186, f_int(g["clientes"]), 26, "r", PRETO)
-        p.texto(x0 + 22 + 8 + p.d.textlength(f_int(g["clientes"]), font=fonte(26)) / S, 199, "clientes",
-                12, "r", CINZA_TXT)
-        p.texto(x0 + 315, 199, f"{f_pct(g['participacao_receita'])} da receita", 12.5, "sb",
-                VERMELHO if s == "Fiéis de alto valor" else CINZA_TXT, "ra")
+    p.faixa_kpi(20, 150, 1380, 240, [
+        (f_int(perf[sg]["clientes"]), f"{sg}: {f_pct(perf[sg]['participacao_receita'])} da receita")
+        for sg in SEGMENTOS])
     r1, r2, r3 = (LAYOUT["clientes"][k] for k in ["clientes_vs_receita", "escolha_k", "perfil_segmentos"])
     p.cartao(*r1, "Parte dos clientes x parte da receita", "Cinza: % dos clientes. Cor: % da receita.")
     p.cartao(*r2, "Por que 4 grupos?", "Índice Davies-Bouldin por número de grupos (menor é melhor).")
@@ -297,7 +288,7 @@ def pagina_clientes(d, csv):
     ys = range(len(SEGMENTOS))[::-1]
     pc = [perf[s]["clientes"] / total for s in SEGMENTOS]
     pr = [perf[s]["participacao_receita"] for s in SEGMENTOS]
-    ax.barh([y + 0.19 for y in ys], pc, height=0.36, color="#D5D8DB")
+    ax.barh([y + 0.19 for y in ys], pc, height=0.36, color=CINZA_CLARO)
     ax.barh([y - 0.19 for y in ys], pr, height=0.36, color=[COR_SEG[s] for s in SEGMENTOS])
     for y, a, b in zip(ys, pc, pr):
         ax.text(a + 0.006, y + 0.19, f_pct(a), va="center", fontsize=9, color=CINZA_TXT)
@@ -314,9 +305,9 @@ def pagina_clientes(d, csv):
     ax = fig.add_subplot(111)
     ax.plot(k["k"], k["davies_bouldin_index"], color=PRETO, marker="o", linewidth=1.6)
     k4 = k[k["k"] == 4].iloc[0]
-    ax.scatter([4], [k4["davies_bouldin_index"]], color=VERMELHO, s=60, zorder=3)
+    ax.scatter([4], [k4["davies_bouldin_index"]], color=PRETO, s=70, zorder=3)
     ax.annotate("escolhido: 4", (4, k4["davies_bouldin_index"]), xytext=(8, 10), textcoords="offset points",
-                color=VERMELHO, weight="bold")
+                color=PRETO, weight="bold")
     for _, row in k.iterrows():
         ax.annotate(f_dec(row["davies_bouldin_index"]), (row["k"], row["davies_bouldin_index"]),
                     xytext=(0, -15), textcoords="offset points", ha="center", fontsize=9, color=CINZA_TXT)
@@ -335,21 +326,20 @@ def tabela_segmentos(p, perf, r3):
     cols = [("Segmento", x0 + 16, "la"), ("Clientes", x0 + 330, "ra"), ("Recência (dias)", x0 + 460, "ra"),
             ("Pedidos", x0 + 545, "ra"), ("Gasto médio", x0 + 655, "ra")]
     yh = y0 + 70
-    p.d.rectangle(z(x0 + 12, yh, x1 - 12, yh + 30), fill=PRETO)
+    p.d.line(z(x0 + 16, yh + 32, x1 - 16, yh + 32), fill=CINZA_CLARO, width=S)
     for nome, x, anc in cols:
-        p.texto(x, yh + 15, nome, 12, "b", "white", anc[0] + "m")
+        p.texto(x, yh + 15, nome, 12, "b", CINZA_TXT, anc[0] + "m")
     for i, s in enumerate(SEGMENTOS):
         g = perf[s]
         y = yh + 40 + i * 98
-        if i % 2:
-            p.d.rectangle(z(x0 + 12, y - 6, x1 - 12, y + 86), fill="#F7F7F7")
-        p.d.rectangle(z(x0 + 12, y - 6, x0 + 16, y + 86), fill=COR_SEG[s])
+        if i:
+            p.d.line(z(x0 + 16, y - 8, x1 - 16, y - 8), fill=CINZA_BORDA, width=S)
         vals = [s, f_int(g["clientes"]), f_int(g["recencia_media"]), f_dec(g["frequencia_media"]),
                 f_usd(g["monetario_medio"])]
         for (nome, x, anc), v in zip(cols, vals):
             p.texto(x if nome != "Segmento" else x + 8, y + 14, v, 13, "sb" if nome == "Segmento" else "r",
                     PRETO, anc[0] + "m")
-        p.texto(x0 + 24, y + 48, "Ação sugerida:", 12, "sb", VERMELHO)
+        p.texto(x0 + 24, y + 48, "Ação sugerida:", 12, "sb", CINZA_MED)
         p.texto(x0 + 120, y + 48, ACAO[s], 12, "r", CINZA_TXT)
 
 
@@ -365,9 +355,7 @@ def pagina_recompra(d, csv):
             (f_dec(lift[1]["lift"]) + "×", "Recompra dos 10% de cima vs média", VERMELHO),
             (f_pct(lift[3]["captura_acumulada"]), "Das recompras estão nos 30% de cima", VERMELHO),
             (f_int(sc["acima_15pct"]), "Clientes hoje com chance acima de 15%", PRETO)]
-    for i, (v, r, c) in enumerate(kpis):
-        x0 = 20 + i * 344
-        p.kpi(x0, 150, x0 + 329, 240, v, r, c)
+    p.faixa_kpi(20, 150, 1380, 240, [(v, r) for v, r, _ in kpis])
     r1, r2 = LAYOUT["recompra"]["lift"], LAYOUT["recompra"]["importancia"]
     p.cartao(*r1, "Lift por decil de probabilidade e recompras capturadas",
              "Barras: quantas vezes a recompra do decil supera a média. Linha: % acumulado das recompras.")
@@ -385,7 +373,7 @@ def pagina_recompra(d, csv):
     lf = csv["recompra_lift"]
     fig = fig_para(r1, 64)
     ax = fig.add_subplot(111)
-    cores = [VERMELHO if dec <= 3 else "#C9CDD1" for dec in lf["decil"]]
+    cores = [VERMELHO if dec <= 3 else CINZA_CLARO for dec in lf["decil"]]
     ax.bar(lf["decil"], lf["lift"], color=cores, width=0.66)
     for dx, v in zip(lf["decil"], lf["lift"]):
         ax.text(dx, v + 0.04, f_dec(v), ha="center", fontsize=9.5, color=PRETO)
@@ -432,9 +420,7 @@ def pagina_demanda(d, csv):
     kpis = [(f_pct(tot["wape_arima"]), "Erro do ARIMA_PLUS no total (WAPE)", VERMELHO),
             (f_pct(tot["wape_ingenuo"]), "Erro do ingênuo (média de 4 semanas)", PRETO),
             (f"{res['arima_vence']} de {res['series']}", "Séries em que o ARIMA_PLUS ganha", PRETO)]
-    for i, (v, r, c) in enumerate(kpis):
-        x0 = 20 + i * 327
-        p.kpi(x0, 150, x0 + 312, 240, v, r, c)
+    p.faixa_kpi(20, 150, 980, 240, [(v, r) for v, r, _ in kpis])
     rf = LAYOUT["demanda"]["filtro_categoria"]
     p.cartao(*rf, "Categoria")
     r1, r2 = LAYOUT["demanda"]["previsao"], LAYOUT["demanda"]["erro_series"]
@@ -445,7 +431,7 @@ def pagina_demanda(d, csv):
     fundo = p.img.copy()  # a tabela é fixa e fica no fundo
 
     # filtro (só na prévia)
-    p.d.rounded_rectangle(z(1016, 190, 1110, 222), radius=4 * S, fill=PRETO)
+    p.d.rounded_rectangle(z(1016, 190, 1110, 222), radius=12 * S, fill=PRETO)
     p.texto(1063, 206, "TOTAL", 11.5, "b", "white", "mm")
     p.texto(1124, 206, "ou escolha: Outerwear & Coats, Jeans, Sweaters…", 11.5, "r", CINZA_TXT, "lm")
 
@@ -473,22 +459,20 @@ def tabela_erro(p, csv, r2):
     er = csv["previsao_erro"].sort_values("receita_periodo", ascending=False)
     x0, y0, x1, _ = r2
     yh = y0 + 70
-    p.d.rectangle(z(x0 + 12, yh, x1 - 12, yh + 30), fill=PRETO)
+    p.d.line(z(x0 + 16, yh + 32, x1 - 16, yh + 32), fill=CINZA_CLARO, width=S)
     for nome, x, a in [("Série", x0 + 22, "lm"), ("ARIMA", x0 + 300, "rm"), ("Ingênuo", x0 + 375, "rm"),
                        ("Melhor", x0 + 425, "rm")]:
-        p.texto(x, yh + 15, nome, 12, "b", "white", a)
+        p.texto(x, yh + 15, nome, 12, "b", CINZA_TXT, a)
     for i, (_, e) in enumerate(er.iterrows()):
         y = yh + 32 + i * 41
-        if i % 2:
-            p.d.rectangle(z(x0 + 12, y, x1 - 12, y + 41), fill="#F7F7F7")
         ganha = e["wape_arima"] < e["wape_ingenuo"]
         nome = "Total da loja" if e["categoria"] == "TOTAL" else e["categoria"]
         if len(nome) > 26:
             nome = nome[:25] + "…"
         p.texto(x0 + 22, y + 20, nome, 12.5, "sb" if e["categoria"] == "TOTAL" else "r", PRETO, "lm")
-        p.texto(x0 + 300, y + 20, f_pct(e["wape_arima"]), 12.5, "b" if ganha else "r", VERMELHO if ganha else PRETO, "rm")
+        p.texto(x0 + 300, y + 20, f_pct(e["wape_arima"]), 12.5, "b" if ganha else "r", PRETO, "rm")
         p.texto(x0 + 375, y + 20, f_pct(e["wape_ingenuo"]), 12.5, "r" if ganha else "b", PRETO, "rm")
-        p.texto(x0 + 425, y + 20, "ARIMA" if ganha else "Ingênuo", 11, "sb", VERMELHO if ganha else CINZA_MED, "rm")
+        p.texto(x0 + 425, y + 20, "ARIMA" if ganha else "Ingênuo", 11, "sb", PRETO if ganha else CINZA_MED, "rm")
 
 
 def pagina_metodo(d, csv):
@@ -504,12 +488,11 @@ def pagina_metodo(d, csv):
               ("06", "Previsão semanal", "ARIMA_PLUS por categoria; 13 semanas fora da amostra contra um modelo ingênuo.")]
     for i, (n, t, desc) in enumerate(passos):
         y = 196 + i * 90
-        p.d.rectangle(z(40, y, 104, y + 64), fill=PRETO if i % 2 == 0 else VERMELHO)
-        p.texto(72, y + 32, n, 22, "b", "white", "mm")
-        p.texto(122, y + 6, t, 15, "sb")
+        p.texto(72, y + 32, n, 26, "g", PRETO, "mm")
+        p.texto(122, y + 6, t, 15, "g")
         p.texto_quebrado(122, y + 30, desc, 545, 12.5, "r", CINZA_TXT, 1.35)
         if i < len(passos) - 1:
-            p.d.line(z(72, y + 64, 72, y + 90), fill=CINZA_CLARO, width=2 * S)
+            p.d.line(z(40, y + 77, 670, y + 77), fill=CINZA_BORDA, width=S)
     p.cartao(705, 150, 1380, 440, "Limites")
     limites = ["Dados sintéticos: mostram o método, não clientes reais.",
                "A base não guarda a data do cancelamento; pedido cancelado depois do corte some do histórico.",
@@ -518,7 +501,7 @@ def pagina_metodo(d, csv):
                "O ARIMA_PLUS ganha pouco do modelo ingênuo; não usar sozinho para comprar estoque."]
     y = 192
     for li in limites:
-        p.d.ellipse(z(724, y + 6, 732, y + 14), fill=VERMELHO)
+        p.d.ellipse(z(724, y + 6, 732, y + 14), fill=CINZA_MED)
         y = p.texto_quebrado(744, y, li, 610, 13, "r", PRETO, 1.4) + 2
     p.cartao(705, 455, 1380, 600, "Ferramentas")
     p.texto_quebrado(721, 490, "BigQuery (SQL): foto da base, exploração e bases dos modelos.\n"

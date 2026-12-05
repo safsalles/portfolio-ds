@@ -14,8 +14,8 @@ from desenhar_paginas import LAYOUT, COR_SEG, PRETO, VERMELHO, W, H
 AQUI = Path(__file__).resolve().parent
 XLSX = (AQUI.parent / "resultados" / "tableau.xlsx").as_posix()
 EXTRACOES = Path.home() / "Documents" / "Meu Repositório do Tableau" / "Fontes de dados"
-CINZA = "#C9CDD1"
-CINZA_TXT = "#555555"
+CINZA = "#C9C5C1"
+CINZA_TXT = "#4A4745"
 
 
 def uid():
@@ -49,10 +49,10 @@ FONTES = {
 }
 # cores por valor de uma dimensão
 PALETAS = {
-    "rfm_comparacao": ("cor", {"clientes": "#D5D8DB", **COR_SEG}),
-    "rfm_selecao_k": ("escolhido", {"escolhido": VERMELHO, "outros": CINZA}),
+    "rfm_comparacao": ("cor", {"clientes": "#C9C5C1", **COR_SEG}),
+    "rfm_selecao_k": ("escolhido", {"escolhido": PRETO, "outros": CINZA}),
     "recompra_lift": ("grupo", {"3 primeiros decis": VERMELHO, "demais": CINZA}),
-    "previsao_longa": ("serie", {"Real": PRETO, "Previsto": VERMELHO, "Faixa de 90%": "#F0A8A8"}),
+    "previsao_longa": ("serie", {"Real": PRETO, "Previsto": VERMELHO, "Faixa de 90%": "#F2A5A2"}),
 }
 
 
@@ -366,7 +366,7 @@ def gerar():
   <preferences />
   <style>
     <style-rule element='all'>
-      <format attr='font-family' value='Segoe UI' />
+      <format attr='font-family' value='Trebuchet MS' />
     </style-rule>
   </style>
   <datasources>
