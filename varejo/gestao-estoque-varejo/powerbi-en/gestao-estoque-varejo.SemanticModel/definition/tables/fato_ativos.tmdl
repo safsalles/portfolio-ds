@@ -32,4 +32,3 @@ table fato_ativos
 				    Tipos
 
 	annotation PBI_ResultType = Table
-

@@ -1,8 +1,8 @@
 table dim_causa
 	lineageTag: b983ea41-c7cc-5c99-8433-a672a39035e5
 
-	/// Cor fixa de cada causa nos gráficos.
-	measure 'Cor da causa' = SWITCH ( SELECTEDVALUE ( dim_causa[causa] ), "Compra", "#111111", "Supply", "#D62828", "Logística", "#6C757D", "Fornecedor", "#ADB5BD", "Desbalanceamento", "#8E1B1B", "#BDBDBD" )
+	/// Destaque: a causa com mais itens zerados em vermelho, as outras em cinza.
+	measure 'Cor da causa' = VAR r = RANKX ( ALLSELECTED ( dim_causa[causa] ), [Itens zerados] ) RETURN IF ( r = 1, "#D62828", "#8A8683" )
 		lineageTag: be3e84ca-98d3-59af-997d-e4fa0c0c450f
 
 	column causa_id

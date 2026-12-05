@@ -11,7 +11,7 @@
       "type": "SharedResources"
     },
     "customTheme": {
-      "name": "VascoMercados.json",
+      "name": "tema-vasco.json",
       "reportVersionAtImport": {
         "visual": "2.14.0",
         "report": "3.4.0",
@@ -65,8 +65,8 @@
       "type": "RegisteredResources",
       "items": [
         {
-          "name": "banner-vasco-mercados.png",
-          "path": "banner-vasco-mercados.png",
+          "name": "logo-vasco-mercados.png",
+          "path": "logo-vasco-mercados.png",
           "type": "Image"
         },
         {
@@ -75,33 +75,8 @@
           "type": "Image"
         },
         {
-          "name": "icone-compras.png",
-          "path": "icone-compras.png",
-          "type": "Image"
-        },
-        {
-          "name": "icone-fornecedor.png",
-          "path": "icone-fornecedor.png",
-          "type": "Image"
-        },
-        {
-          "name": "icone-logistica.png",
-          "path": "icone-logistica.png",
-          "type": "Image"
-        },
-        {
-          "name": "icone-loja.png",
-          "path": "icone-loja.png",
-          "type": "Image"
-        },
-        {
-          "name": "icone-supply.png",
-          "path": "icone-supply.png",
-          "type": "Image"
-        },
-        {
-          "name": "VascoMercados.json",
-          "path": "VascoMercados.json",
+          "name": "tema-vasco.json",
+          "path": "tema-vasco.json",
           "type": "CustomTheme"
         }
       ]
@@ -114,9 +89,6 @@
     "allowChangeFilterTypes": true,
     "useEnhancedTooltips": true,
     "useDefaultAggregateDisplayName": true,
-    "queryLimitOption": "None",
-    "customMemoryLimit": "1048576",
-    "customTimeoutLimit": "225",
     "locale": "en-US"
   },
   "linguisticSchemaSyncVersion": 2

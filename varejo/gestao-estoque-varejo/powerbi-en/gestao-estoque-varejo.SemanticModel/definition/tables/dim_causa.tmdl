@@ -1,10 +1,6 @@
 table dim_causa
 	lineageTag: b983ea41-c7cc-5c99-8433-a672a39035e5
 
-	/// Fixed color of each cause in the charts.
-	measure 'Cause color' = SWITCH ( SELECTEDVALUE ( dim_causa[causa] ), "Purchase", "#111111", "Supply", "#D62828", "Logistics", "#6C757D", "Supplier", "#ADB5BD", "Imbalance", "#8E1B1B", "#BDBDBD" )
-		lineageTag: be3e84ca-98d3-59af-997d-e4fa0c0c450f
-
 	column causa_id
 		dataType: int64
 		formatString: 0
@@ -24,6 +20,10 @@ table dim_causa
 		summarizeBy: none
 		sourceColumn: dono
 
+	/// Highlight: the cause with the most stockouts in red, the others in grey.
+	measure 'Cause color' = VAR r = RANKX ( ALLSELECTED ( dim_causa[causa] ), [Stockouts] ) RETURN IF ( r = 1, "#D62828", "#8A8683" )
+		lineageTag: be3e84ca-98d3-59af-997d-e4fa0c0c450f
+
 	partition dim_causa = m
 		mode: import
 		source =
@@ -36,4 +36,3 @@ table dim_causa
 				    Tipos
 
 	annotation PBI_ResultType = Table
-

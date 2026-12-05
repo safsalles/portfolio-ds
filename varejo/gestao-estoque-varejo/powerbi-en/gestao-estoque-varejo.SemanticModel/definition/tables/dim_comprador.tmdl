@@ -32,4 +32,3 @@ table dim_comprador
 				    Tipos
 
 	annotation PBI_ResultType = Table
-

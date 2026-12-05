@@ -1,51 +1,6 @@
 table fato_estoque_produto
 	lineageTag: cf8f14cb-a4cf-5f6b-a026-416cf5d145af
 
-	/// Store and DC stock at cost (price × (1 − category margin)).
-	measure 'Stock value (cost)' = SUM ( fato_estoque_produto[valor_custo] )
-		formatString: "$"#,0
-		lineageTag: ba440eb1-3285-5840-b533-ef5c01439763
-
-	/// Share of stock value of each group curve.
-	measure '% of stock value' = DIVIDE ( [Stock value (cost)], CALCULATE ( [Stock value (cost)], REMOVEFILTERS ( dim_produto[curva_grupo] ) ) )
-		formatString: 0.0%
-		lineageTag: 7cd33a1f-8a23-5e9c-a854-4be47c7a3f5b
-
-	/// Share of the last 90 days of sales of each group curve.
-	measure '% of group sales' = DIVIDE ( SUM ( fato_estoque_produto[venda_90d_usd] ), CALCULATE ( SUM ( fato_estoque_produto[venda_90d_usd] ), REMOVEFILTERS ( dim_produto[curva_grupo] ) ) )
-		formatString: 0.0%
-		lineageTag: 3b0979bf-6a1f-5bfc-b8d3-cdce6b2dfaa9
-
-	/// Share of stock value that belongs to group curve A products.
-	measure '% of value in curve A' = CALCULATE ( [% of stock value], dim_produto[curva_grupo] = "A" )
-		formatString: 0.0%
-		lineageTag: 2fdfffe3-9e21-5db9-8304-096d5b479040
-
-	/// Days of sales (DOS): stock (stores + DC) ÷ average daily group sales. Products without sales are left out.
-	measure 'DOS (days)' = DIVIDE ( CALCULATE ( SUM ( fato_estoque_produto[estoque_lojas_un] ) + SUM ( fato_estoque_produto[estoque_cd_un] ), fato_estoque_produto[venda_media_grupo] > 0 ), SUM ( fato_estoque_produto[venda_media_grupo] ) )
-		formatString: 0
-		lineageTag: fe2a4104-d473-5b92-9961-879c8b7043fa
-
-	/// Average supplier payment terms, weighted by stock value.
-	measure 'Weighted payment terms (days)' = DIVIDE ( SUMX ( fato_estoque_produto, fato_estoque_produto[valor_custo] * fato_estoque_produto[prazo_pagamento_dias] ), [Stock value (cost)] )
-		formatString: 0
-		lineageTag: 8c17fdca-6e97-57a7-b6ba-54f8e524c2a9
-
-	/// Stock value of products with DOS lower than the payment terms.
-	measure 'Value sold before payment' = CALCULATE ( [Stock value (cost)], fato_estoque_produto[vende_antes_de_pagar] = 1 )
-		formatString: "$"#,0
-		lineageTag: 9fdf234a-cd4f-5dac-b912-7f6dbc845ce2
-
-	/// Stock value of products with DOS greater than or equal to the payment terms, or with no sales.
-	measure 'Value paid before selling' = [Stock value (cost)] - [Value sold before payment]
-		formatString: "$"#,0
-		lineageTag: 68752403-5e58-573b-b9e8-2e568320c0ad
-
-	/// Share of stock value that sells before the supplier is paid.
-	measure '% sells before payment' = DIVIDE ( [Value sold before payment], [Stock value (cost)] )
-		formatString: 0.0%
-		lineageTag: e21e5361-20f4-5803-9983-e4dde7adc846
-
 	column produto
 		dataType: string
 		lineageTag: c7987707-8b04-5683-ab94-e91444d17c8b
@@ -107,6 +62,51 @@ table fato_estoque_produto
 		summarizeBy: sum
 		sourceColumn: venda_90d_usd
 
+	/// Store and DC stock at cost (price × (1 − category margin)).
+	measure 'Stock value (cost)' = SUM ( fato_estoque_produto[valor_custo] )
+		formatString: "$"#,0
+		lineageTag: ba440eb1-3285-5840-b533-ef5c01439763
+
+	/// Share of stock value of each group curve.
+	measure '% of stock value' = DIVIDE ( [Stock value (cost)], CALCULATE ( [Stock value (cost)], REMOVEFILTERS ( dim_produto[curva_grupo] ) ) )
+		formatString: 0.0%
+		lineageTag: 7cd33a1f-8a23-5e9c-a854-4be47c7a3f5b
+
+	/// Share of the last 90 days of sales of each group curve.
+	measure '% of group sales' = DIVIDE ( SUM ( fato_estoque_produto[venda_90d_usd] ), CALCULATE ( SUM ( fato_estoque_produto[venda_90d_usd] ), REMOVEFILTERS ( dim_produto[curva_grupo] ) ) )
+		formatString: 0.0%
+		lineageTag: 3b0979bf-6a1f-5bfc-b8d3-cdce6b2dfaa9
+
+	/// Share of stock value that belongs to group curve A products.
+	measure '% of value in curve A' = CALCULATE ( [% of stock value], dim_produto[curva_grupo] = "A" )
+		formatString: 0.0%
+		lineageTag: 2fdfffe3-9e21-5db9-8304-096d5b479040
+
+	/// Days of sales (DOS): stock (stores + DC) ÷ average daily group sales. Products without sales are left out.
+	measure 'DOS (days)' = DIVIDE ( CALCULATE ( SUM ( fato_estoque_produto[estoque_lojas_un] ) + SUM ( fato_estoque_produto[estoque_cd_un] ), fato_estoque_produto[venda_media_grupo] > 0 ), SUM ( fato_estoque_produto[venda_media_grupo] ) )
+		formatString: 0
+		lineageTag: fe2a4104-d473-5b92-9961-879c8b7043fa
+
+	/// Average supplier payment terms, weighted by stock value.
+	measure 'Weighted payment terms (days)' = DIVIDE ( SUMX ( fato_estoque_produto, fato_estoque_produto[valor_custo] * fato_estoque_produto[prazo_pagamento_dias] ), [Stock value (cost)] )
+		formatString: 0
+		lineageTag: 8c17fdca-6e97-57a7-b6ba-54f8e524c2a9
+
+	/// Stock value of products with DOS lower than the payment terms.
+	measure 'Value sold before payment' = CALCULATE ( [Stock value (cost)], fato_estoque_produto[vende_antes_de_pagar] = 1 )
+		formatString: "$"#,0
+		lineageTag: 9fdf234a-cd4f-5dac-b912-7f6dbc845ce2
+
+	/// Stock value of products with DOS greater than or equal to the payment terms, or with no sales.
+	measure 'Value paid before selling' = [Stock value (cost)] - [Value sold before payment]
+		formatString: "$"#,0
+		lineageTag: 68752403-5e58-573b-b9e8-2e568320c0ad
+
+	/// Share of stock value that sells before the supplier is paid.
+	measure '% sells before payment' = DIVIDE ( [Value sold before payment], [Stock value (cost)] )
+		formatString: 0.0%
+		lineageTag: e21e5361-20f4-5803-9983-e4dde7adc846
+
 	partition fato_estoque_produto = m
 		mode: import
 		source =
@@ -119,4 +119,3 @@ table fato_estoque_produto
 				    Tipos
 
 	annotation PBI_ResultType = Table
-

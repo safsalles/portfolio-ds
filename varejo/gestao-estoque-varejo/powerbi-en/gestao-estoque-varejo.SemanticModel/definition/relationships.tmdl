@@ -73,4 +73,3 @@ relationship 08d98b8b-f2d8-54c5-8139-7287c459bdcc
 relationship e5b5ad23-ba75-5f60-8521-626c51948c66
 	fromColumn: dim_produto.comprador_id
 	toColumn: dim_comprador.comprador_id
-

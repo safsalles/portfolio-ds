@@ -174,6 +174,7 @@ DESCRICOES = {
     "Combinações loja x produto ativas com estoque zero na loja hoje.": "Active store × product combinations with zero store stock today.",
     "Cor do mapa: vermelho acima de 5%, rosa de 4% a 5%, cinza escuro abaixo de 4%.": "Map color: red above 5%, pink from 4% to 5%, dark grey below 4%.",
     "Cor fixa de cada causa nos gráficos.": "Fixed color of each cause in the charts.",
+    "Destaque: a causa com mais itens zerados em vermelho, as outras em cinza.": "Highlight: the cause with the most stockouts in red, the others in grey.",
     "Dias de venda: estoque (lojas + CD) ÷ venda média diária do grupo. Produtos sem venda ficam de fora.": "Days of sales (DOS): stock (stores + DC) ÷ average daily group sales. Products without sales are left out.",
     "Dinheiro parado: unidades acima do ideal, a custo, nos itens com mais de 1,5× o ideal e 1 caixa de sobra.": "Idle money: units above ideal, at cost, on items with more than 1.5× the ideal and 1 spare case.",
     "Estoque das lojas a custo.": "Store stock at cost.",
@@ -272,6 +273,10 @@ def troca_json(o, chave=None):
                 return d[o]
             if len(o) > 2 and o[0] == o[-1] == "'" and o[1:-1] in d:
                 return "'" + d[o[1:-1]] + "'"
+        seta = "  →'" if o.endswith("  →'") else "  →" if o.endswith("  →") else ""
+        if seta:   # links da Início: "1. Visão geral: ...  →"; traduz o texto e devolve a seta
+            base = troca_json(o[:-len(seta)] + ("'" if seta.endswith("'") else ""), chave)
+            return base.rstrip("'") + seta if seta.endswith("'") else base + seta
         return o
     return o
 

@@ -12,7 +12,9 @@ def test_versao_em_ingles_sem_textos_em_portugues(tmp_path, monkeypatch):
     # nenhum texto ou nome de medida do dicionário sobrou no relatório e no modelo
     texto = "\n".join(f.read_text(encoding="utf-8") for f in saida.rglob("*")
                       if f.suffix in (".json", ".tmdl") and "StaticResources" not in f.parts)
-    for pt in list(t.MEDIDAS) + [k for k in t.TEXTOS if len(k) > 25]:
+    for pt in list(t.MEDIDAS) + [k for k in t.TEXTOS if len(k) > 25] + list(t.DESCRICOES):
+        assert pt not in texto, pt
+    for pt in ("Por onde começar", "Próximo", "Visão geral: quanto", "Hoje: pontos"):   # topo e Início novos
         assert pt not in texto, pt
 
     # os CSV mantêm as linhas e perdem os valores em português

@@ -2,7 +2,7 @@ table dim_loja
 	lineageTag: 9fe1a4d4-abe7-59b9-800f-a4b9226388aa
 
 	/// Cor do mapa: vermelho acima de 5%, rosa de 4% a 5%, cinza escuro abaixo de 4%.
-	measure 'Cor da região' = VAR r = [Ruptura loja x produto %] RETURN IF ( r >= 0.05, "#D62828", IF ( r >= 0.04, "#E57373", "#495057" ) )
+	measure 'Cor da região' = VAR r = [Ruptura loja x produto %] RETURN IF ( r >= 0.05, "#D62828", IF ( r >= 0.04, "#E5605F", "#4A4745" ) )
 		lineageTag: e59167b4-6279-5170-8c18-8bb9c353eb37
 
 	column loja

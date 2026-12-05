@@ -80,6 +80,57 @@ def test_perda_empilha_perdido_e_a_perder():
 
 
 
+PADRAO = Path(__file__).resolve().parents[3] / "auxiliar" / "padrao-paineis" / "PADRAO.md"
+
+
+def _paleta():
+    import re
+    secao = PADRAO.read_text(encoding="utf-8").split("## Paleta")[1].split("\n## ")[0]
+    return {h.upper() for h in re.findall(r"#[0-9A-Fa-f]{6}", secao)}
+
+
+def _texto_todo():
+    """Todos os visuais e o modelo (medidas de cor) como texto."""
+    vis = json.dumps([v for p in g.paginas() for v in p.visuais], ensure_ascii=False)
+    med = json.dumps([m for t in g.TABELAS.values() for m in t["medidas"]], ensure_ascii=False)
+    return vis + med
+
+
+def test_padrao_visual_fontes_e_cores():
+    import re
+    txt = _texto_todo()
+    assert "Segoe" not in txt
+    fora = {h.upper() for h in re.findall(r"#[0-9A-Fa-f]{6}", txt)} - _paleta()
+    assert not fora, fora
+
+
+def test_padrao_visual_sem_caixas_e_linha_reta():
+    for p in g.paginas():
+        for v in p.visuais:
+            vco = v["visual"].get("visualContainerObjects", {})
+            for item in vco.get("dropShadow", []):
+                assert item["properties"].get("show") != lit_true(), (p.pid, v["name"], "sombra")
+            for item in vco.get("background", []):   # fundo só branco (cartão), preto (topo, números) ou o fio
+                if item["properties"].get("show") == lit_true():
+                    assert item["properties"]["color"] in [g.cor(c) for c in ("#FFFFFF", "#111111", "#E3DFDB")], \
+                        (p.pid, v["name"])
+            for item in vco.get("border", []):       # borda só para arredondar: mesma cor do fundo, invisível
+                if item["properties"].get("show") == lit_true():
+                    assert item["properties"]["color"] == _fundo(v), (p.pid, v["name"])
+            if v["visual"]["visualType"] == "lineChart":
+                estilo = v["visual"]["objects"]["lineStyles"][0]["properties"]
+                assert estilo["lineChartType"] == g.lit("'linear'"), (p.pid, v["name"])
+
+
+def lit_true():
+    return g.lit("true")
+
+
+def test_relatorio_usa_tema_do_padrao():
+    rep = json.dumps(g.report_json())
+    assert "tema-vasco.json" in rep and "VascoMercados.json" not in rep
+
+
 def _visual(pid, sufixo):
     p = [p for p in g.paginas() if p.pid == pid][0]
     return [v for v in p.visuais if v["name"].endswith(sufixo)][0]
@@ -98,3 +149,74 @@ def test_ajustes_finais_do_painel():
     assert "ddv_produto" in json.dumps(_visual("p8detalhe", "det"))
     nota = json.dumps(_visual("p0inicio", "tnu"), ensure_ascii=False)
     assert "à parte" in nota
+
+
+def _fundo(v):
+    for item in v["visual"].get("visualContainerObjects", {}).get("background", []):
+        if item["properties"].get("show") == g.lit("true"):
+            return item["properties"]["color"]
+
+
+def _raio(v):
+    for item in v["visual"].get("visualContainerObjects", {}).get("border", []):
+        return item["properties"].get("radius")
+
+
+def test_visual_a_cartoes_arredondados_e_numeros_em_preto():
+    """Amostra A da rodada 3 (Sérgio): cartões brancos arredondados; a linha de números num cartão preto."""
+    paginas_com_numeros = {"p0inicio", "p1visaogeral", "p3perda", "p4desbal", "p5estoque"}
+    for p in g.paginas():
+        pretos = [v for v in p.visuais if _fundo(v) == g.cor("#111111") and v["position"]["y"] > 0]
+        assert (len(pretos) == 1) == (p.pid in paginas_com_numeros), (p.pid, [v["name"] for v in pretos])
+        for v in pretos:
+            assert _raio(v) == g.lit(f"{g.RAIO}D"), p.pid
+        for v in p.visuais:
+            if _fundo(v) == g.cor("#FFFFFF"):
+                assert _raio(v) == g.lit(f"{g.RAIO}D"), (p.pid, v["name"])   # todo cartão branco arredondado
+
+
+def test_visual_b_topo_escuro_e_blocos_brancos():
+    """Topo escuro, fundo cinza quente, seções em cartões brancos sem borda visível."""
+    for p in g.paginas():
+        topo = [v for v in p.visuais if _fundo(v) == g.cor("#111111") and v["position"]["y"] == 0]
+        assert len(topo) == 1 and topo[0]["position"]["width"] == 1920, p.pid
+        nav = [v for v in p.visuais if v["visual"]["visualType"] == "pageNavigator"][0]
+        assert "#FFFFFF" in json.dumps(nav), p.pid               # menu claro sobre o topo escuro
+        z_conteudo = min(v["position"]["z"] for v in p.visuais if _fundo(v) is None)
+        for v in p.visuais:
+            if _fundo(v) in (g.cor("#111111"),) or (v["name"].find("bloco") >= 0):
+                assert v["position"]["z"] < z_conteudo, (p.pid, v["name"])   # faixa e blocos ficam atrás
+            titulo_ = v["visual"].get("visualContainerObjects", {}).get("title", [{}])[0].get("properties", {})
+            if titulo_.get("show") == g.lit("true") and v["visual"]["visualType"] != "textbox":
+                assert _fundo(v) == g.cor("#FFFFFF"), (p.pid, v["name"])     # visual com título = bloco branco
+    tema = json.loads((g.PADRAO / "powerbi" / g.TEMA).read_text(encoding="utf-8"))
+    assert tema["visualStyles"]["page"]["*"]["background"][0]["color"]["solid"]["color"] == "#E3DFDB"
+
+
+def test_topo_sem_banner_e_proximo_discreto():
+    for p in g.paginas():
+        txt = json.dumps(p.visuais, ensure_ascii=False)
+        assert "banner-vasco-mercados.png" not in txt, p.pid
+        prox = [v for v in p.visuais if v["visual"]["visualType"] == "actionButton" and "Próximo" in json.dumps(v, ensure_ascii=False)][0]
+        fill = prox["visual"]["objects"]["fill"][0]["properties"]
+        assert fill["show"] == g.lit("false"), p.pid             # "Próximo" sem fundo vermelho
+    assert "banner-vasco-mercados.png" not in json.dumps(g.report_json())
+
+
+def test_inicio_sem_icones_botoes_cheios_e_um_destaque():
+    inicio = g.paginas()[0]
+    txt = json.dumps(inicio.visuais, ensure_ascii=False)
+    assert "icone-" not in txt and all("icone-" not in a for a in g.IMAGENS)
+    for v in inicio.visuais:
+        if v["visual"]["visualType"] == "actionButton":
+            for f in v["visual"]["objects"].get("fill", []):
+                assert f["properties"]["show"] == g.lit("false"), v["name"]
+    vermelhos = [v for v in inicio.visuais if v["visual"]["visualType"] == "card" and "#D62828" in json.dumps(v)]
+    assert len(vermelhos) == 1
+
+
+def test_no_maximo_um_destaque_vermelho_por_pagina():
+    for p in g.paginas():
+        vermelhos = [v["name"] for v in p.visuais
+                     if v["visual"]["visualType"] != "pageNavigator" and "#D62828" in json.dumps(v)]
+        assert len(vermelhos) <= 1, (p.pid, vermelhos)

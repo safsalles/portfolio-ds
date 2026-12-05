@@ -1,16 +1,6 @@
 table fato_ruptura_diaria
 	lineageTag: 4ca9ab7f-55dc-538f-84d1-264b40abf96c
 
-	/// Stockouts summed over the period in context.
-	measure 'Stockouts per day' = SUM ( fato_ruptura_diaria[itens_zerados] )
-		formatString: #,0
-		lineageTag: 429b6486-9a74-5853-804a-cac3f62954d0
-
-	/// Daily average of stockouts over active items (store × product), last 90 days.
-	measure 'Daily stockout %' = DIVIDE ( [Stockouts per day], SUM ( fato_ativos[itens_ativos] ) * DISTINCTCOUNT ( dim_data[data] ) )
-		formatString: 0.0%
-		lineageTag: b597b766-6b3c-5db2-bc4e-2130ce1152b3
-
 	column data
 		dataType: dateTime
 		formatString: mm/dd/yyyy
@@ -46,6 +36,16 @@ table fato_ruptura_diaria
 		summarizeBy: sum
 		sourceColumn: itens_zerados
 
+	/// Stockouts summed over the period in context.
+	measure 'Stockouts per day' = SUM ( fato_ruptura_diaria[itens_zerados] )
+		formatString: #,0
+		lineageTag: 429b6486-9a74-5853-804a-cac3f62954d0
+
+	/// Daily average of stockouts over active items (store × product), last 90 days.
+	measure 'Daily stockout %' = DIVIDE ( [Stockouts per day], SUM ( fato_ativos[itens_ativos] ) * DISTINCTCOUNT ( dim_data[data] ) )
+		formatString: 0.0%
+		lineageTag: b597b766-6b3c-5db2-bc4e-2130ce1152b3
+
 	partition fato_ruptura_diaria = m
 		mode: import
 		source =
@@ -58,4 +58,3 @@ table fato_ruptura_diaria
 				    Tipos
 
 	annotation PBI_ResultType = Table
-

@@ -1,11 +1,6 @@
 table fato_estoque_cd
 	lineageTag: a73fc5de-faee-5d82-8e78-91cbf875f743
 
-	/// Cases in stock at the distribution centers.
-	measure 'DC stock (cases)' = SUM ( fato_estoque_cd[estoque_cd_cx] )
-		formatString: #,0
-		lineageTag: c98d0a04-746a-5343-b8a2-b8a7bf0fbd3c
-
 	column regiao
 		dataType: string
 		lineageTag: f91388fd-8056-523d-aced-4505d4c5d793
@@ -32,6 +27,11 @@ table fato_estoque_cd
 		summarizeBy: sum
 		sourceColumn: estoque_cd_cx
 
+	/// Cases in stock at the distribution centers.
+	measure 'DC stock (cases)' = SUM ( fato_estoque_cd[estoque_cd_cx] )
+		formatString: #,0
+		lineageTag: c98d0a04-746a-5343-b8a2-b8a7bf0fbd3c
+
 	partition fato_estoque_cd = m
 		mode: import
 		source =
@@ -44,4 +44,3 @@ table fato_estoque_cd
 				    Tipos
 
 	annotation PBI_ResultType = Table
-

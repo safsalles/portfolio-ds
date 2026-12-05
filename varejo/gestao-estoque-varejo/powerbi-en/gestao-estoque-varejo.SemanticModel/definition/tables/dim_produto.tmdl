@@ -71,4 +71,3 @@ table dim_produto
 				    Tipos
 
 	annotation PBI_ResultType = Table
-

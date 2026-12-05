@@ -1,16 +1,6 @@
 table fato_pedido_compra_aberto
 	lineageTag: 90a4e174-17fd-50d0-9932-6b55e109b90a
 
-	/// Supplier orders not yet delivered (to the DC and direct to the store).
-	measure 'Open orders' = COUNTROWS ( fato_pedido_compra_aberto )
-		formatString: #,0
-		lineageTag: 461f707c-ac96-5157-bc2d-b7082627b354
-
-	/// Orders open for more days than the supplier's average lead time.
-	measure 'Late orders' = CALCULATE ( COUNTROWS ( fato_pedido_compra_aberto ), fato_pedido_compra_aberto[atrasado] = 1 )
-		formatString: #,0
-		lineageTag: 19b3ea93-8dd7-52cb-8ca4-927b334ae6a9
-
 	column regiao
 		dataType: string
 		lineageTag: ded27274-a4a4-5ba2-a578-2e8ff7232ad3
@@ -78,6 +68,16 @@ table fato_pedido_compra_aberto
 		summarizeBy: none
 		sourceColumn: loja
 
+	/// Supplier orders not yet delivered (to the DC and direct to the store).
+	measure 'Open orders' = COUNTROWS ( fato_pedido_compra_aberto )
+		formatString: #,0
+		lineageTag: 461f707c-ac96-5157-bc2d-b7082627b354
+
+	/// Orders open for more days than the supplier's average lead time.
+	measure 'Late orders' = CALCULATE ( COUNTROWS ( fato_pedido_compra_aberto ), fato_pedido_compra_aberto[atrasado] = 1 )
+		formatString: #,0
+		lineageTag: 19b3ea93-8dd7-52cb-8ca4-927b334ae6a9
+
 	partition fato_pedido_compra_aberto = m
 		mode: import
 		source =
@@ -90,4 +90,3 @@ table fato_pedido_compra_aberto
 				    Tipos
 
 	annotation PBI_ResultType = Table
-

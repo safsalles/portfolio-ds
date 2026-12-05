@@ -1,10 +1,6 @@
 table dim_loja
 	lineageTag: 9fe1a4d4-abe7-59b9-800f-a4b9226388aa
 
-	/// Map color: red above 5%, pink from 4% to 5%, dark grey below 4%.
-	measure 'Region color' = VAR r = [Store × product stockout %] RETURN IF ( r >= 0.05, "#D62828", IF ( r >= 0.04, "#E57373", "#495057" ) )
-		lineageTag: e59167b4-6279-5170-8c18-8bb9c353eb37
-
 	column loja
 		dataType: string
 		lineageTag: 45f54b9d-f41f-50fb-8849-954f1405d3e1
@@ -26,9 +22,9 @@ table dim_loja
 	column estado_mapa
 		dataType: string
 		lineageTag: 2668dfe6-8c1d-5a05-aebd-db180bd4a83a
-		dataCategory: StateOrProvince
 		summarizeBy: none
 		sourceColumn: estado_mapa
+		dataCategory: StateOrProvince
 
 	column cd
 		dataType: string
@@ -43,6 +39,10 @@ table dim_loja
 		summarizeBy: sum
 		sourceColumn: prazo_cd_loja_dias
 
+	/// Map color: red above 5%, pink from 4% to 5%, dark grey below 4%.
+	measure 'Region color' = VAR r = [Store × product stockout %] RETURN IF ( r >= 0.05, "#D62828", IF ( r >= 0.04, "#E5605F", "#4A4745" ) )
+		lineageTag: e59167b4-6279-5170-8c18-8bb9c353eb37
+
 	partition dim_loja = m
 		mode: import
 		source =
@@ -55,4 +55,3 @@ table dim_loja
 				    Tipos
 
 	annotation PBI_ResultType = Table
-

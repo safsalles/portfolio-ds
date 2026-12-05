@@ -1,11 +1,6 @@
 table fato_ruptura_venda
 	lineageTag: 30319538-2f43-51ac-a2d7-a6716d2c95e6
 
-	/// Expected and missed sales on the item with a sales gap: days without sales × average sales × price.
-	measure 'Lost sales (item)' = SUMX ( fato_ruptura_venda, fato_ruptura_venda[dias_sem_venda] * fato_ruptura_venda[venda_media_un] * fato_ruptura_venda[preco] )
-		formatString: "$"#,0
-		lineageTag: 38b4208c-87aa-5152-86e2-7aa1c6dfe950
-
 	column loja
 		dataType: string
 		lineageTag: 858306c2-5c19-5428-a823-b5958dd0d931
@@ -198,6 +193,11 @@ table fato_ruptura_venda
 		summarizeBy: sum
 		sourceColumn: ddv_produto
 
+	/// Expected and missed sales on the item with a sales gap: days without sales × average sales × price.
+	measure 'Lost sales (item)' = SUMX ( fato_ruptura_venda, fato_ruptura_venda[dias_sem_venda] * fato_ruptura_venda[venda_media_un] * fato_ruptura_venda[preco] )
+		formatString: "$"#,0
+		lineageTag: 38b4208c-87aa-5152-86e2-7aa1c6dfe950
+
 	partition fato_ruptura_venda = m
 		mode: import
 		source =
@@ -211,4 +211,3 @@ table fato_ruptura_venda
 				    Filtrado
 
 	annotation PBI_ResultType = Table
-

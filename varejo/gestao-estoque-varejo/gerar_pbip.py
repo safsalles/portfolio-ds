@@ -15,9 +15,9 @@ NOME = "gestao-estoque-varejo"
 SM = PBI / f"{NOME}.SemanticModel"
 RP = PBI / f"{NOME}.Report"
 MARCA = RAIZ.parents[1] / "auxiliar" / "marca-vasco" / "saida" / "mercados"
+PADRAO = RAIZ.parents[1] / "auxiliar" / "padrao-paineis"
 EXEMPLO = RAIZ.parent / "pricing-olist" / "powerbi" / "pbip" / "pricing-olist.Report" / "StaticResources"
-ICONES = ["compras", "supply", "logistica", "fornecedor", "loja"]
-IMAGENS = [f"icone-{a}.png" for a in ICONES] + ["fluxograma.png"]
+IMAGENS = ["fluxograma.png"]
 NS = uuid.UUID("5f1d2c80-0000-4000-8000-00000000a001")
 
 
@@ -55,7 +55,7 @@ TABELAS = {
                      sort={"dia_semana": "dia_semana_num"}, medidas=[]),
     "dim_loja": dict(csv="dim_loja.csv", cols=[("loja", T), ("regiao", T), ("regiao_nome", T), ("estado_mapa", T), ("cd", T), ("prazo_cd_loja_dias", I)],
                      categoria_dados={"estado_mapa": "StateOrProvince"},
-                     medidas=[("Cor da região", "VAR r = [Ruptura loja x produto %] RETURN IF ( r >= 0.05, \"#D62828\", IF ( r >= 0.04, \"#E57373\", \"#495057\" ) )", None, "Cor do mapa: vermelho acima de 5%, rosa de 4% a 5%, cinza escuro abaixo de 4%.")]),
+                     medidas=[("Cor da região", "VAR r = [Ruptura loja x produto %] RETURN IF ( r >= 0.05, \"#D62828\", IF ( r >= 0.04, \"#E5605F\", \"#4A4745\" ) )", None, "Cor do mapa: vermelho acima de 5%, rosa de 4% a 5%, cinza escuro abaixo de 4%.")]),
     "dim_fornecedor": dict(csv="dim_fornecedor.csv", cols=[("fornecedor_id", I), ("fornecedor", T), ("prazo_medio_dias", N),
                                                            ("entregas_no_historico", I), ("prazo_pagamento_dias", I),
                                                            ("curva_fornecedor", T)],
@@ -71,9 +71,9 @@ TABELAS = {
                         medidas=[]),
     "dim_causa": dict(csv="dim_causa.csv", cols=[("causa_id", I), ("causa", T), ("dono", T)],
                       medidas=[("Cor da causa",
-                                'SWITCH ( SELECTEDVALUE ( dim_causa[causa] ), "Compra", "#111111", "Supply", "#D62828", '
-                                '"Logística", "#6C757D", "Fornecedor", "#ADB5BD", "Desbalanceamento", "#8E1B1B", "#BDBDBD" )',
-                                None, "Cor fixa de cada causa nos gráficos.")]),
+                                'VAR r = RANKX ( ALLSELECTED ( dim_causa[causa] ), [Itens zerados] ) '
+                                'RETURN IF ( r = 1, "#D62828", "#8A8683" )',
+                                None, "Destaque: a causa com mais itens zerados em vermelho, as outras em cinza.")]),
     "fato_estoque_hoje": dict(
         csv="fato_estoque_hoje.csv", cols=COLS_ESTOQUE,
         medidas=[
@@ -348,9 +348,27 @@ def M(e, p, n=None):
     return proj("Measure", e, p, n)
 
 
+TITULO, CORPO = "Georgia", "Trebuchet MS"   # padrão: auxiliar/padrao-paineis/PADRAO.md
+
+
+RAIO = 20   # canto dos cartões (px do relatório); amostra A da rodada 3, escolhida pelo Sérgio
+
+
+def arredondado(cor_):
+    """Fundo liso com canto arredondado: o Power BI só arredonda com a borda ligada, então ela tem a cor do fundo."""
+    return {"background": [{"properties": {"show": lit("true"), "color": cor(cor_), "transparency": lit("0D")}}],
+            "border": [{"properties": {"show": lit("true"), "color": cor(cor_), "radius": lit(f"{RAIO}D")}}]}
+
+
 def titulo(texto):
     return {"title": [{"properties": {"show": lit("true"), "text": lit(f"'{texto}'"), "fontSize": lit("14D"),
-                                      "bold": lit("true"), "fontColor": cor("#111111")}}]}
+                                      "bold": lit("false"), "fontColor": cor("#111111"),
+                                      "fontFamily": lit(f"'{TITULO}'")}}],
+            "subTitle": [{"properties": {"show": lit("false")}}],   # sem o subtítulo automático do Power BI
+            # todo visual com título é um cartão branco arredondado, sem borda visível nem sombra
+            **arredondado("#FFFFFF"),
+            "padding": [{"properties": {"top": lit("12D"), "bottom": lit("12D"), "left": lit("16D"),
+                                        "right": lit("16D")}}]}
 
 
 SEM_CAIXA = {"title": [{"properties": {"show": lit("false")}}], "background": [{"properties": {"show": lit("false")}}],
@@ -372,45 +390,53 @@ def sem_ruptura_fora(proj_):
 
 class Pagina:
     def __init__(self, pid, nome):
-        self.pid, self.nome, self.visuais, self.z = pid, nome, [], 1000
+        self.pid, self.nome, self.visuais, self.z, self.z_fundo = pid, nome, [], 1000, 0
 
-    def add(self, nome, x, y, w, h, visual, extra=None):
-        self.z += 1
+    def add(self, nome, x, y, w, h, visual, extra=None, atras=False):
+        """atras=True: camada de fundo (topo escuro, blocos brancos), sempre abaixo do conteúdo."""
+        if atras:
+            self.z_fundo += 1
+            z = self.z_fundo
+        else:
+            self.z += 1
+            z = self.z
         v = {"$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
              "name": f"{self.pid}v{len(self.visuais):02d}{nome}"[:20],
-             "position": {"x": x, "y": y, "z": self.z, "height": h, "width": w, "tabOrder": self.z},
+             "position": {"x": x, "y": y, "z": z, "height": h, "width": w, "tabOrder": z},
              "visual": visual}
         if extra:
             v.update(extra)
         self.visuais.append(v)
 
-    def texto(self, nome, x, y, w, h, texto, pt=14, negrito=False, cor_="#111111"):
-        estilo = {"fontSize": f"{pt}pt", "color": cor_, "fontFamily": "Segoe UI"}
+    def texto(self, nome, x, y, w, h, texto, pt=14, negrito=False, cor_="#111111", fonte=CORPO):
+        estilo = {"fontSize": f"{pt}pt", "color": cor_, "fontFamily": fonte}
         if negrito:
             estilo["fontWeight"] = "bold"
         self.add(nome, x, y, w, h, {"visualType": "textbox", "objects": {"general": [{"properties": {
             "paragraphs": [{"textRuns": [{"value": texto, "textStyle": estilo}]}]}}]},
             "visualContainerObjects": SEM_CAIXA, "drillFilterOtherVisuals": True})
 
-    def cartao(self, nome, x, y, w, h, medida, rotulo, entidade="fato_estoque_hoje", caixa=True, cor_valor="#111111"):
+    def cartao(self, nome, x, y, w, h, medida, rotulo, entidade="fato_estoque_hoje", cor_valor="#FFFFFF",
+               cor_rotulo="#C9C5C1"):
+        """Número solto, sem caixa: valor grande à esquerda e rótulo embaixo."""
         self.add(nome, x, y, w, h, {"visualType": "card", "query": {"queryState": {"Values": {"projections": [
             M(entidade, medida, rotulo)]}}},
             "objects": {"labels": [{"properties": {"fontSize": lit("30D"), "color": cor(cor_valor),
-                                                   "labelDisplayUnits": lit("1D")}}],
+                                                   "labelDisplayUnits": lit("1D"), "fontFamily": lit(f"'{CORPO}'")}}],
                         "categoryLabels": [{"properties": {"show": lit("true"), "fontSize": lit("12D"),
-                                                           "color": cor("#495057")}}]},
-            **({} if caixa else {"visualContainerObjects": SEM_CAIXA}),
-            "drillFilterOtherVisuals": True})
+                                                           "color": cor(cor_rotulo), "fontFamily": lit(f"'{CORPO}'")}}]},
+            "visualContainerObjects": SEM_CAIXA, "drillFilterOtherVisuals": True})
 
     def grafico(self, nome, tipo, x, y, w, h, categoria, medida, titulo_, serie=None, cor_medida=None,
-                ordenar_por=None, rotulos=True, cor_fixa=None):
+                ordenar_por=None, rotulos=True, cor_fixa=None, cores_cat=None):
+        """cores_cat = {valor da categoria: hex} pinta só essas barras; as outras ficam com cor_fixa."""
         qs = {"Category": {"projections": [categoria]}, "Y": {"projections": [medida]}}
         if serie:
             qs["Series"] = {"projections": [serie]}
         ordem = ordenar_por or medida
         qs_def = {"sort": [{"field": ordem["field"], "direction": "Descending" if not ordenar_por else "Ascending"}]}
         objetos = {"labels": [{"properties": {"show": lit(str(rotulos).lower()), "fontSize": lit("10D"),
-                                              "color": cor("#495057")}}]}
+                                              "color": cor("#4A4745")}}]}
         if cor_medida:
             e, p = cor_medida
             objetos["dataPoint"] = [{"properties": {"fill": {"solid": {"color": {"expr": {"Measure": {
@@ -418,6 +444,14 @@ class Pagina:
                 "selector": {"data": [{"dataViewWildcard": {"matchingOption": 1}}]}}]
         elif cor_fixa:
             objetos["dataPoint"] = [{"properties": {"fill": cor(cor_fixa)}}]
+        if cores_cat:
+            col = {"Column": categoria["field"]["Column"]}
+            objetos.setdefault("dataPoint", []).extend(
+                {"properties": {"fill": cor(c_)}, "selector": {"data": [{"scopeId": {"Comparison": {
+                    "ComparisonKind": 0, "Left": col, "Right": {"Literal": {"Value": f"'{k}'"}}}}}]}}
+                for k, c_ in cores_cat.items())
+        if tipo == "lineChart":   # o tema base (Fluent2) suaviza a linha; o padrão pede segmentos retos
+            objetos["lineStyles"] = [{"properties": {"lineChartType": lit("'linear'")}}]
         self.add(nome, x, y, w, h, {"visualType": tipo, "query": {"queryState": qs, "sortDefinition": qs_def},
                                     "objects": objetos, "visualContainerObjects": titulo(titulo_),
                                     "drillFilterOtherVisuals": True})
@@ -445,8 +479,8 @@ class Pagina:
         """Gráfico com várias medidas na mesma categoria, uma cor fixa por medida."""
         ordem = ordenar_por or medidas[0]
         sort = [{"field": ordem["field"], "direction": "Ascending" if ordenar_por else "Descending"}]
-        escuro = lambda c: c.upper() in ("#111111", "#6C757D", "#D62828", "#495057")
-        objs = {"labels": [{"properties": {"show": lit(str(rotulos).lower()), "fontSize": lit("10D"), "color": cor("#495057"),
+        escuro = lambda c: c.upper() in ("#111111", "#8A8683", "#D62828", "#4A4745")
+        objs = {"labels": [{"properties": {"show": lit(str(rotulos).lower()), "fontSize": lit("10D"), "color": cor("#4A4745"),
                                            "labelDisplayUnits": lit("1D")}}] + [
                     {"properties": {"color": cor("#FFFFFF" if escuro(c) else "#111111")},
                      "selector": {"metadata": m["queryRef"]}} for m, c in zip(medidas, cores)
@@ -484,13 +518,15 @@ class Pagina:
             "visualContainerObjects": titulo(titulo_), "drillFilterOtherVisuals": True},
             sem_ruptura_fora(C(entidade, coluna)))
 
-    def botao(self, nome, x, y, w, h, destino, texto="", fundo=None, cor_txt="#FFFFFF", pt=14):
+    def botao(self, nome, x, y, w, h, destino, texto="", fundo=None, cor_txt="#FFFFFF", pt=14, negrito=True,
+              alinhar=None):
         objs = {"icon": [{"properties": {"shapeType": lit("'blank'")}, "selector": {"id": "default"}}],
                 "outline": [{"properties": {"show": lit("false")}}]}
         if texto:
             objs["text"] = [{"properties": {"show": lit("true")}},
                             {"properties": {"text": lit(f"'{texto}'"), "fontColor": cor(cor_txt), "fontSize": lit(f"{pt}D"),
-                                            "bold": lit("true"), "fontFamily": lit("'Segoe UI'")},
+                                            "bold": lit(str(negrito).lower()), "fontFamily": lit(f"'{CORPO}'"),
+                                            **({"horizontalAlignment": lit(f"'{alinhar}'")} if alinhar else {})},
                              "selector": {"id": "default"}}]
         objs["fill"] = ([{"properties": {"show": lit("true"), "fillColor": cor(fundo), "transparency": lit("0D")},
                           "selector": {"id": "default"}}] if fundo else [{"properties": {"show": lit("false")}}])
@@ -499,15 +535,25 @@ class Pagina:
                                                         "navigationSection": lit(f"'{destino}'")}}]},
             "drillFilterOtherVisuals": True}, {"howCreated": "InsertVisualButton"})
 
-    def painel(self, nome, x, y, w, h):
+    def faixa(self, nome, x, y, w, h, cor_, atras=False, redondo=False):
+        """Retângulo liso (caixa de texto vazia com fundo), sem borda visível nem sombra."""
+        fundo = arredondado(cor_) if redondo else {
+            "background": [{"properties": {"show": lit("true"), "color": cor(cor_), "transparency": lit("0D")}}],
+            "border": [{"properties": {"show": lit("false")}}]}
         self.add(nome, x, y, w, h, {"visualType": "textbox", "objects": {"general": [{"properties": {
             "paragraphs": [{"textRuns": [{"value": " "}]}]}}]},
-            "visualContainerObjects": {"title": [{"properties": {"show": lit("false")}}],
-                                       "background": [{"properties": {"show": lit("true"), "color": cor("#FFFFFF"),
-                                                                      "transparency": lit("0D")}}],
-                                       "border": [{"properties": {"show": lit("true"), "color": cor("#E1E5EA"),
-                                                                  "radius": lit("10D"), "width": lit("1D")}}]},
-            "drillFilterOtherVisuals": True})
+            "visualContainerObjects": {"title": [{"properties": {"show": lit("false")}}], **fundo,
+                                       "padding": [{"properties": {"top": lit("0D"), "bottom": lit("0D"),
+                                                                   "left": lit("0D"), "right": lit("0D")}}]},
+            "drillFilterOtherVisuals": True}, atras=atras)
+
+    def fio(self, nome, x, y, w):
+        """Linha fina horizontal que separa seções dentro de um bloco branco."""
+        self.faixa(f"fio{nome}", x, y, w, 2, "#E3DFDB")
+
+    def bloco(self, nome, x, y, w, h, cor_="#FFFFFF"):
+        """Cartão arredondado atrás de um grupo de visuais: branco, ou preto na linha de números."""
+        self.faixa(f"bloco{nome}", x, y, w, h, cor_, atras=True, redondo=True)
 
     def imagem(self, nome, x, y, w, h, arquivo):
         self.add(nome, x, y, w, h, {"visualType": "image", "objects": {"image": [{"properties": {"sourceFile": {
@@ -521,34 +567,35 @@ class Pagina:
             "sortDefinition": {"sort": [{"field": medida["field"], "direction": "Descending"}]}},
             "objects": {"labels": [{"properties": {"show": lit("true"), "fontSize": lit("12D"), "color": cor("#111111"),
                                                    "labelDisplayUnits": lit("1D"), "labelPrecision": lit("1L")}}],
-                        "sentimentColors": [{"properties": {"increaseFill": cor("#D62828"), "decreaseFill": cor("#6C757D"),
+                        # cascata sem vermelho: o destaque da página fica em outro visual (padrão: um por página)
+                        "sentimentColors": [{"properties": {"increaseFill": cor("#8A8683"), "decreaseFill": cor("#C9C5C1"),
                                                             "totalFill": cor("#111111")}}],
                         "legend": [{"properties": {"show": lit("false")}}]},
             "visualContainerObjects": titulo(titulo_), "drillFilterOtherVisuals": True},
             sem_ruptura_fora(categoria))
 
     def moldura(self, pagina_pergunta, proximo=None):
-        self.add("ban", 0, 0, 1920, 108, {"visualType": "image", "objects": {"image": [{"properties": {"sourceFile": {
-            "image": {"name": lit("'banner-vasco-mercados.png'"), "url": {"expr": {"ResourcePackageItem": {
-                "PackageName": "RegisteredResources", "PackageType": 1, "ItemName": "banner-vasco-mercados.png"}}},
-                "scaling": lit("'Fit'")}}}}]}, "visualContainerObjects": SEM_CAIXA, "drillFilterOtherVisuals": True})
+        """Topo escuro (amostra B escolhida pelo Sérgio): faixa #111111, logo, nome em Georgia, menu claro."""
+        self.faixa("topo", 0, 0, 1920, 96, "#111111", atras=True)
+        self.imagem("logo_img", 32, 18, 60, 60, "logo-vasco-mercados.png")
+        self.texto("marca", 100, 22, 320, 52, "Vasco Mercados", 20, False, "#FFFFFF", fonte=TITULO)
         txt = lambda c, extra=None: {"properties": {"fontColor": cor(c), **(extra or {})}}
-        self.add("nav", 460, 30, 1430, 50, {"visualType": "pageNavigator", "objects": {
-            "text": [{"properties": {"fontFamily": lit("'Segoe UI'"), "fontSize": lit("12D"), "fontColor": cor("#BDBDBD")},
+        self.add("nav", 460, 22, 1430, 52, {"visualType": "pageNavigator", "objects": {
+            "text": [{"properties": {"fontFamily": lit(f"'{CORPO}'"), "fontSize": lit("12D"), "fontColor": cor("#C9C5C1")},
                       "selector": {"id": "default"}},
                      {**txt("#FFFFFF"), "selector": {"id": "hover"}},
                      {**txt("#FFFFFF", {"bold": lit("true")}), "selector": {"id": "selected"}}],
             "fill": [{"properties": {"show": lit("false")}}], "outline": [{"properties": {"show": lit("false")}}],
             "accentBar": [{"properties": {"show": lit("true"), "position": lit("'Bottom'"), "color": cor("#D62828"),
-                                          "width": lit("4D")}, "selector": {"id": "selected"}}]},
+                                          "width": lit("2D")}, "selector": {"id": "selected"}}]},
             "visualContainerObjects": SEM_CAIXA, "drillFilterOtherVisuals": True})
-        self.botao("logo", 0, 0, 420, 108, "p0inicio")
+        self.botao("logo", 0, 0, 420, 92, "p0inicio")
         if proximo:
-            self.botao("prox", 1648, 1032, 240, 40, proximo[0], f"Próximo: {proximo[1]} →", "#D62828", pt=12)
-        self.texto("rod", 32, 1040, 1600, 32,
+            self.botao("prox", 1588, 1032, 300, 40, proximo[0], f"Próximo: {proximo[1]} →", None, "#111111", pt=12)
+        self.texto("rod", 32, 1040, 1540, 32,
                    "Empresa fictícia. Vendas e preços reais do M5 (Walmart, CC BY 4.0); estoque, CD, pedidos e "
-                   "fornecedores são simulados. Hoje = 22/05/2016.", 11, False, "#495057")
-        self.texto("per", 32, 122, 1856, 56, pagina_pergunta, 22, True)
+                   "fornecedores são simulados. Hoje = 22/05/2016.", 11, False, "#4A4745")
+        self.texto("per", 32, 116, 1856, 56, pagina_pergunta, 22, False, fonte=TITULO)
 
     def gravar(self):
         pasta = RP / "definition" / "pages" / self.pid
@@ -577,12 +624,14 @@ def _nova(i, pergunta):
     return p
 
 
-def _cartoes(p, y, h, itens, x0=32, largura=1856, gap=24):
-    """Fila de cartões do mesmo tamanho: itens = [(medida, rótulo, entidade)]."""
+def _cartoes(p, y, h, itens, x0=32, largura=1856, gap=24, destaque=None):
+    """Fila de cartões do mesmo tamanho: itens = [(medida, rótulo, entidade)]; destaque = índice do número em vermelho."""
     n = len(itens)
     w = (largura - gap * (n - 1)) / n
+    p.bloco("num", x0, y, largura, h, "#111111")   # um cartão preto para a linha inteira de números
     for k, (medida, rotulo, ent) in enumerate(itens):
-        p.cartao(f"c{k}", round(x0 + k * (w + gap)), y, round(w), h, medida, rotulo, ent)
+        p.cartao(f"c{k}", round(x0 + k * (w + gap)), y, round(w), h, medida, rotulo, ent,
+                 cor_valor="#D62828" if k == destaque else "#FFFFFF")
 
 
 def paginas():
@@ -591,30 +640,26 @@ def paginas():
     p = _nova(0, "Gestão de estoque: o que falta, quanto custa e onde o estoque está fora do lugar")
     p.texto("int", 32, 170, 1856, 40,
             "Cada produto ativo zerado numa loja recebe uma causa e uma área responsável, seguindo as perguntas abaixo. "
-            "As outras páginas mostram a perda em dinheiro, o estoque parado e o que fazer.", 14, False, "#495057")
-    p.painel("pfl", 32, 216, 1130, 804)
-    p.texto("tfl", 56, 224, 1080, 40, "Quem responde por um item zerado", 18, True)
-    p.imagem("flu", 56, 268, 1080, 742, "fluxograma.png")
-    p.texto("tnv", 1186, 224, 702, 40, "Por onde começar", 18, True)
+            "As outras páginas mostram a perda em dinheiro, o estoque parado e o que fazer.", 14, False, "#4A4745")
+    p.bloco("flu", 16, 220, 1162, 808)    # bloco do fluxograma
+    p.bloco("nav", 1194, 220, 710, 412)   # cartão branco da lista de páginas
+    p.bloco("num", 1194, 648, 710, 380, "#111111")   # cartão preto dos números
+    p.texto("tfl", 32, 228, 1130, 40, "Quem responde por um item zerado", 18, False, fonte=TITULO)
+    p.imagem("flu", 32, 272, 1130, 748, "fluxograma.png")
+    p.texto("tnv", 1210, 228, 678, 40, "Por onde começar", 18, False, fonte=TITULO)
     for k in range(1, len(PAGINAS)):
         pid, _, longo = PAGINAS[k]
-        p.botao(f"b{k}", 1186, 268 + (k - 1) * 60, 702, 50, pid, f"{k}. {longo}", "#111111", pt=14)
-    # números de hoje: ruptura total, 4 áreas e ruptura de venda (Loja), em 2 linhas de 3
-    p.texto("tnu", 1186, 752, 702, 32, "Hoje: pontos de ruptura (loja × produto); ruptura de venda à parte", 13, True, "#495057")
-    pecas = [(None, "Ruptura loja x produto %", "Ruptura total"),
-             ("compras", "Ruptura Compras", "Compras"), ("supply", "Ruptura Supply", "Supply"),
-             ("logistica", "Ruptura Logística", "Logística"), ("fornecedor", "Ruptura Fornecedor", "Fornecedor"),
-             ("loja", "Ruptura de venda %", "Venda (à parte)")]
-    lw, lh = 223, 110
-    for k, (ic, medida, nome) in enumerate(pecas):
-        x, y = 1186 + (k % 3) * (lw + 16), 790 + (k // 3) * (lh + 10)
-        p.painel(f"k{k}", x, y, lw, lh)
-        if ic:
-            p.imagem(f"i{k}", x + 10, y + 27, 56, 56, f"icone-{ic}.png")
-            p.cartao(f"v{k}", x + 68, y + 4, lw - 74, lh - 8, medida, nome, caixa=False,
-                     cor_valor="#6C757D" if ic == "loja" else "#D62828")
-        else:
-            p.cartao(f"v{k}", x + 6, y + 4, lw - 12, lh - 8, medida, nome, caixa=False)
+        p.botao(f"b{k}", 1210, 272 + (k - 1) * 44, 678, 40, pid, f"{k}. {longo}  →", None, "#111111", pt=13,
+                negrito=False, alinhar="left")
+    # números de hoje, soltos: ruptura total (o destaque, em vermelho), 4 áreas e ruptura de venda (Loja)
+    p.texto("tnu", 1210, 656, 678, 32, "Hoje: pontos de ruptura (loja × produto); ruptura de venda à parte", 13, True, "#C9C5C1")
+    pecas = [("Ruptura loja x produto %", "Ruptura total"), ("Ruptura Compras", "Compras"),
+             ("Ruptura Supply", "Supply"), ("Ruptura Logística", "Logística"),
+             ("Ruptura Fornecedor", "Fornecedor"), ("Ruptura de venda %", "Venda (à parte)")]
+    lw, lh = 220, 140
+    for k, (medida, nome) in enumerate(pecas):
+        x, y = 1210 + (k % 3) * (lw + 9), 700 + (k // 3) * (lh + 16)
+        p.cartao(f"v{k}", x, y, lw, lh, medida, nome, cor_valor="#D62828" if k == 0 else "#FFFFFF")
     ps.append(p)
 
     # 1. Visão geral
@@ -622,6 +667,7 @@ def paginas():
     p.filtro("reg", 32, 200, 620, 186, "dim_loja", "regiao_nome", "Região")
     larg = 284
     xs = [680 + i * (larg + 24) for i in range(4)]
+    p.bloco("num", 680, 200, 1208, 186, "#111111")
     p.cartao("c1", xs[0], 200, larg, 186, "Ruptura loja x produto %", "Ruptura loja × produto")
     p.cartao("c2", xs[1], 200, larg, 186, "Ruptura total %", "Ruptura total (alguma loja)")
     p.cartao("c3", xs[2], 200, larg, 186, "Itens zerados", "Itens zerados hoje")
@@ -647,7 +693,8 @@ def paginas():
               "Como a ruptura de hoje se forma: pontos percentuais de cada área até o total")
     p.grafico("abc", "clusteredColumnChart", 1404, 580, 484, 440, C(E, "curva", "Curva", True),
               M(E, "Itens zerados", "Itens zerados"),
-              "Itens zerados por curva ABC (A = maior faturamento)", ordenar_por=C(E, "curva"), cor_fixa="#D62828")
+              "Itens zerados por curva ABC (A = maior faturamento)", ordenar_por=C(E, "curva"), cor_fixa="#8A8683",
+              cores_cat={"A": "#D62828"})   # destaque da página: os zerados curva A (os que mais vendem)
     p.tabela("lis", 340, 580, 1040, 440, [
         C("dim_causa", "dono", "Área"), C("dim_causa", "causa", "Causa"), C("fato_rupturas_hoje", "subtipo", "Detalhe"),
         C("dim_loja", "loja", "Loja"), C("dim_produto", "produto", "Produto"),
@@ -662,14 +709,14 @@ def paginas():
     _cartoes(p, 200, 140, [("Perda até hoje", "Perda de venda até hoje", E),
                            ("Perda projetada", "Ainda a perder até o produto voltar", E),
                            ("Ruptura de venda (itens)", "Itens com ruptura de venda (dono: Loja)", E),
-                           ("Venda perdida na gôndola", "Venda que não aconteceu na gôndola", E)])
+                           ("Venda perdida na gôndola", "Venda que não aconteceu na gôndola", E)], destaque=0)
     p.texto("nota", 32, 346, 1856, 48,
             "Como ler: perda = dias zerado × venda média diária dos últimos 90 dias × preço de hoje (US$, preço do M5); "
             "a perder = dias até a volta prevista. Ruptura de venda = tem estoque e não vende há mais de 3 (A), 7 (B) "
             "ou 14 (C) dias, com venda esperada de 3 unidades ou mais. Ela fica fora da taxa de ruptura.",
-            11, False, "#495057")
+            11, False, "#4A4745")
     perdas_ = [M(E, "Perda até hoje", "Perdido"), M(E, "Perda projetada", "A perder")]
-    cores_ = ["#111111", "#6C757D"]
+    cores_ = ["#111111", "#8A8683"]
     p.empilhado("par", 32, 400, 440, 300, C("dim_causa", "dono", "Área", True), perdas_, cores_,
                 "Perda de venda por área (US$)")
     p.empilhado("pde", 492, 400, 440, 300, C("dim_produto", "departamento", "Departamento", True), perdas_, cores_,
@@ -691,12 +738,13 @@ def paginas():
     p.filtro("reg", 32, 200, 440, 186, "dim_loja", "regiao_nome", "Região (loja que recebe)")
     _cartoes(p, 200, 186, [("Transferências", "Transferências sugeridas", T_),
                            ("Caixas a transferir", "Caixas a transferir", T_),
-                           ("Perda evitada", "Perda evitada se fizer todas (US$)", T_)], x0=496, largura=1392)
+                           ("Perda evitada", "Perda evitada se fizer todas (US$)", T_)], x0=496, largura=1392,
+             destaque=2)
     p.texto("nota", 32, 392, 1856, 48,
             "Como ler: primeiro os itens zerados por desbalanceamento, pela perda evitada (transferir amanhã em vez de "
             "esperar a compra do CD); depois itens curva A abaixo do ideal que o abastecimento normal não resolve. "
             "A origem é a loja da mesma região com mais caixas acima do ideal; uma sobra não é usada duas vezes.",
-            11, False, "#495057")
+            11, False, "#4A4745")
     p.tabela("tra", 32, 448, 1240, 572, [
         C(T_, "prioridade", "Prioridade"), C("dim_loja", "regiao_nome", "Região"), C(T_, "produto", "Produto"),
         C(T_, "loja_origem", "De"), C(T_, "loja_destino", "Para"), C(T_, "caixas", "Caixas"),
@@ -720,10 +768,10 @@ def paginas():
             "Como ler: custo = preço × (1 − margem), com margem simulada de 25% (FOODS), 35% (HOUSEHOLD) e 40% (HOBBIES). "
             "Curva do grupo pela venda de 90 dias em todas as lojas (80/15/5). DDV = estoque ÷ venda média diária; "
             "vende antes de pagar quando o DDV é menor que o prazo de pagamento do fornecedor (simulado).",
-            11, False, "#495057")
+            11, False, "#4A4745")
     # duas roscas, uma dentro da outra: fora = % da venda (o que deveria ser), dentro = % do valor do estoque (real)
     cat = C("dim_produto", "curva_grupo", "Curva do grupo", True)
-    cores_c = {"A": "#111111", "B": "#D62828", "C": "#6C757D"}
+    cores_c = {"A": "#111111", "B": "#8A8683", "C": "#C9C5C1"}   # destaque da página: lojas "acima" (fai)
 
     def rosca(nome, x, y, w, h, medida, legenda, rotulos, tipo="donutChart"):
         pontos = [{"properties": {"fill": cor(c_)}, "selector": {"data": [{"scopeId": {"Comparison": {
@@ -740,8 +788,9 @@ def paginas():
                "visualContainerObjects": SEM_CAIXA, "drillFilterOtherVisuals": True}
         p.add(nome, x, y, w, h, vis, sem_ruptura_fora(cat))
 
-    p.painel("curf", 32, 400, 900, 300)
-    p.texto("curt", 48, 408, 860, 32, "Curva do grupo: venda (anel de fora) × valor do estoque (anel de dentro)", 14, True)
+    p.bloco("cur", 32, 400, 900, 300)   # roscas + tabela da curva num bloco só
+    p.texto("curt", 48, 408, 860, 32, "Curva do grupo: venda (anel de fora) × valor do estoque (anel de dentro)", 14, False,
+            fonte=TITULO)   # título de visual: Georgia, como os outros
     rosca("curo", 60, 440, 250, 256, M(P_, "% da venda do grupo", "% da venda"), True, False)
     rosca("curi", 104, 512, 180, 180, M(P_, "% do valor do estoque", "% do valor do estoque"), False, False,
           tipo="pieChart")
@@ -750,16 +799,16 @@ def paginas():
              "", ordem=C("dim_produto", "curva_grupo"), pt=13, direcao="Ascending")
     p.agrupado("ddv", 956, 400, 932, 300, C("dim_produto", "departamento", "Departamento", True),
                [M(P_, "DDV (dias)", "DDV (dias)"), M(P_, "Prazo de pagamento ponderado (dias)", "Prazo de pagamento (dias)")],
-               ["#111111", "#BDBDBD"], "Dias de venda em estoque × prazo de pagamento, por departamento", tipo="clusteredBarChart")
+               ["#111111", "#C9C5C1"], "Dias de venda em estoque × prazo de pagamento, por departamento", tipo="clusteredBarChart")
     p.empilhado("pag", 32, 720, 900, 300, C("dim_produto", "departamento", "Departamento", True),
                 [M(P_, "Valor que vende antes de pagar", "Vende antes de pagar"),
                  M(P_, "Valor que paga antes de vender", "Paga antes de vender")],
-                ["#111111", "#6C757D"], "Valor do estoque: vende antes ou paga antes? (US$ a custo)",
+                ["#111111", "#8A8683"], "Valor do estoque: vende antes ou paga antes? (US$ a custo)",
                 tipo="hundredPercentStackedBarChart")
     p.empilhado("fai", 956, 720, 932, 300, C("dim_loja", "loja", "Loja", True),
                 [M(E, "Itens abaixo", "Abaixo do ideal"), M(E, "Itens ok", "No ideal"),
                  M(E, "Itens acima", "Acima (mais de 1,5×)")],
-                ["#111111", "#6C757D", "#D62828"], "Lojas desreguladas: itens com estoque abaixo, no ou acima do ideal",
+                ["#111111", "#8A8683", "#D62828"], "Lojas desreguladas: itens com estoque abaixo, no ou acima do ideal",
                 tipo="hundredPercentStackedColumnChart", ordenar_por=C("dim_loja", "loja"))
     ps.append(p)
 
@@ -838,6 +887,30 @@ def paginas():
     return ps
 
 
+TEMA = "tema-vasco.json"   # auxiliar/padrao-paineis/powerbi/
+
+
+def report_json() -> dict:
+    versao = {"visual": "2.14.0", "report": "3.4.0", "page": "2.3.1"}
+    return {
+        "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/report/3.4.0/schema.json",
+        "themeCollection": {"baseTheme": {"name": "Fluent2-CY26SU10", "reportVersionAtImport": versao, "type": "SharedResources"},
+                            "customTheme": {"name": TEMA, "reportVersionAtImport": versao,
+                                            "type": "RegisteredResources"}},
+        "objects": {"section": [{"properties": {"verticalAlignment": lit("'Top'")}}],
+                    "outspacePane": [{"properties": {"expanded": lit("false")}}]},
+        "resourcePackages": [
+            {"name": "SharedResources", "type": "SharedResources", "items": [
+                {"name": "Fluent2-CY26SU10", "path": "BaseThemes/Fluent2-CY26SU10.json", "type": "BaseTheme"}]},
+            {"name": "RegisteredResources", "type": "RegisteredResources", "items": [
+                {"name": "logo-vasco-mercados.png", "path": "logo-vasco-mercados.png", "type": "Image"},
+                *[{"name": a, "path": a, "type": "Image"} for a in IMAGENS],
+                {"name": TEMA, "path": TEMA, "type": "CustomTheme"}]}],
+        "settings": {"useStylableVisualContainerHeader": True, "exportDataMode": "AllowSummarized",
+                     "defaultDrillFilterOtherVisuals": True, "allowChangeFilterTypes": True, "useEnhancedTooltips": True,
+                     "useDefaultAggregateDisplayName": True}, "linguisticSchemaSyncVersion": 2}
+
+
 def gerar_relatorio() -> None:
     d = RP / "definition"
     escrever(PBI / f"{NOME}.pbip", json.dumps({"version": "1.0", "artifacts": [{"report": {"path": f"{NOME}.Report"}}],
@@ -850,24 +923,7 @@ def gerar_relatorio() -> None:
     escrever(d / "version.json", json.dumps({
         "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/versionMetadata/1.0.0/schema.json",
         "version": "2.0.0"}, indent=2))
-    versao = {"visual": "2.14.0", "report": "3.4.0", "page": "2.3.1"}
-    escrever(d / "report.json", json.dumps({
-        "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/report/3.4.0/schema.json",
-        "themeCollection": {"baseTheme": {"name": "Fluent2-CY26SU10", "reportVersionAtImport": versao, "type": "SharedResources"},
-                            "customTheme": {"name": "VascoMercados.json", "reportVersionAtImport": versao,
-                                            "type": "RegisteredResources"}},
-        "objects": {"section": [{"properties": {"verticalAlignment": lit("'Top'")}}],
-                    "outspacePane": [{"properties": {"expanded": lit("false")}}]},
-        "resourcePackages": [
-            {"name": "SharedResources", "type": "SharedResources", "items": [
-                {"name": "Fluent2-CY26SU10", "path": "BaseThemes/Fluent2-CY26SU10.json", "type": "BaseTheme"}]},
-            {"name": "RegisteredResources", "type": "RegisteredResources", "items": [
-                {"name": "banner-vasco-mercados.png", "path": "banner-vasco-mercados.png", "type": "Image"},
-                *[{"name": a, "path": a, "type": "Image"} for a in IMAGENS],
-                {"name": "VascoMercados.json", "path": "VascoMercados.json", "type": "CustomTheme"}]}],
-        "settings": {"useStylableVisualContainerHeader": True, "exportDataMode": "AllowSummarized",
-                     "defaultDrillFilterOtherVisuals": True, "allowChangeFilterTypes": True, "useEnhancedTooltips": True,
-                     "useDefaultAggregateDisplayName": True}, "linguisticSchemaSyncVersion": 2}, indent=2, ensure_ascii=False))
+    escrever(d / "report.json", json.dumps(report_json(), indent=2, ensure_ascii=False))
     ps = paginas()
     escrever(d / "pages" / "pages.json", json.dumps({
         "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/pagesMetadata/1.1.0/schema.json",
@@ -876,8 +932,8 @@ def gerar_relatorio() -> None:
         p.gravar()
     rr = RP / "StaticResources" / "RegisteredResources"
     rr.mkdir(parents=True, exist_ok=True)
-    shutil.copy(MARCA / "banner-1920.png", rr / "banner-vasco-mercados.png")
-    shutil.copy(MARCA / "VascoMercados.json", rr / "VascoMercados.json")
+    shutil.copy(MARCA / "logo-512.png", rr / "logo-vasco-mercados.png")
+    shutil.copy(PADRAO / "powerbi" / TEMA, rr / TEMA)
     for a in IMAGENS:
         shutil.copy(RAIZ / "assets" / "icones" / a, rr / a)
     bt = RP / "StaticResources" / "SharedResources" / "BaseThemes"

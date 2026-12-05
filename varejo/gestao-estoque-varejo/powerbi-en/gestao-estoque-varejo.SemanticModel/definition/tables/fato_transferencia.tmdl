@@ -1,21 +1,6 @@
 table fato_transferencia
 	lineageTag: f93bc8ca-b6ba-5164-878a-387be874a6f2
 
-	/// Suggested transfers between stores.
-	measure Transfers = COUNTROWS ( fato_transferencia )
-		formatString: #,0
-		lineageTag: 16456da0-51f2-5b7a-af7d-49a906b859fd
-
-	/// Cases in the suggested transfers.
-	measure 'Cases to transfer' = SUM ( fato_transferencia[caixas] )
-		formatString: #,0
-		lineageTag: 6716fdae-60c5-50a9-ad3a-cb52c34971a4
-
-	/// Sales not lost if the out-of-stock item receives the transfer tomorrow instead of waiting for normal replenishment (purchase order + supplier lead time + DC→store lead time).
-	measure 'Avoided lost sales' = SUM ( fato_transferencia[perda_evitada] )
-		formatString: "$"#,0
-		lineageTag: a6df5877-afe6-539d-8e53-894fe4a0797a
-
 	column prioridade
 		dataType: int64
 		formatString: 0
@@ -74,6 +59,21 @@ table fato_transferencia
 		summarizeBy: sum
 		sourceColumn: perda_evitada
 
+	/// Suggested transfers between stores.
+	measure Transfers = COUNTROWS ( fato_transferencia )
+		formatString: #,0
+		lineageTag: 16456da0-51f2-5b7a-af7d-49a906b859fd
+
+	/// Cases in the suggested transfers.
+	measure 'Cases to transfer' = SUM ( fato_transferencia[caixas] )
+		formatString: #,0
+		lineageTag: 6716fdae-60c5-50a9-ad3a-cb52c34971a4
+
+	/// Sales not lost if the out-of-stock item receives the transfer tomorrow instead of waiting for normal replenishment (purchase order + supplier lead time + DC→store lead time).
+	measure 'Avoided lost sales' = SUM ( fato_transferencia[perda_evitada] )
+		formatString: "$"#,0
+		lineageTag: a6df5877-afe6-539d-8e53-894fe4a0797a
+
 	partition fato_transferencia = m
 		mode: import
 		source =
@@ -86,4 +86,3 @@ table fato_transferencia
 				    Tipos
 
 	annotation PBI_ResultType = Table
-

@@ -43,4 +43,3 @@ table dim_data
 				    Tipos
 
 	annotation PBI_ResultType = Table
-

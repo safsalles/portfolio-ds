@@ -1,16 +1,6 @@
 table dim_fornecedor
 	lineageTag: eede4534-2fcb-5c3f-aafb-1bd102d7a158
 
-	/// Average supplier lead time, calculated from orders already delivered in the history.
-	measure 'Average lead time (days)' = AVERAGE ( dim_fornecedor[prazo_medio_dias] )
-		formatString: 0.0
-		lineageTag: 5184e39a-86a2-5743-9c8e-3b708b363e15
-
-	/// Supplier payment terms (simulated: 28, 45, 60 or 90 days).
-	measure 'Payment terms (days)' = AVERAGE ( dim_fornecedor[prazo_pagamento_dias] )
-		formatString: 0
-		lineageTag: f3cc691c-0f5d-5e82-a99a-18d7e795c8df
-
 	column fornecedor_id
 		dataType: int64
 		formatString: 0
@@ -50,6 +40,16 @@ table dim_fornecedor
 		summarizeBy: none
 		sourceColumn: curva_fornecedor
 
+	/// Average supplier lead time, calculated from orders already delivered in the history.
+	measure 'Average lead time (days)' = AVERAGE ( dim_fornecedor[prazo_medio_dias] )
+		formatString: 0.0
+		lineageTag: 5184e39a-86a2-5743-9c8e-3b708b363e15
+
+	/// Supplier payment terms (simulated: 28, 45, 60 or 90 days).
+	measure 'Payment terms (days)' = AVERAGE ( dim_fornecedor[prazo_pagamento_dias] )
+		formatString: 0
+		lineageTag: f3cc691c-0f5d-5e82-a99a-18d7e795c8df
+
 	partition dim_fornecedor = m
 		mode: import
 		source =
@@ -62,4 +62,3 @@ table dim_fornecedor
 				    Tipos
 
 	annotation PBI_ResultType = Table
-

@@ -1,6 +1,7 @@
 """Gera as imagens da página Início: ícones das áreas e o fluxograma de responsabilidade.
 
-Precisa do Windows (fontes Segoe UI e Segoe Fluent Icons). Uso: python gerar_icones.py
+Precisa do Windows (Trebuchet MS e Georgia; os ícones usam Segoe Fluent Icons). Uso: python gerar_icones.py
+O fluxograma segue auxiliar/padrao-paineis/PADRAO.md: sem caixas, sem ícones, fundo transparente.
 """
 from pathlib import Path
 
@@ -12,7 +13,8 @@ ICONES = {"compras": 0xE7BF, "supply": 0xE895, "logistica": 0xE806, "fornecedor"
 
 ESC = 2                      # desenha em 2x para ficar nítido
 W, H = 1250, 880             # tamanho do visual na página (px do relatório)
-PRETO, VERMELHO, CINZA, BORDA, FUNDO_Q = "#111111", "#D62828", "#495057", "#BDBDBD", "#F2F2F2"
+PRETO, VERMELHO, CINZA, BORDA = "#111111", "#D62828", "#4A4745", "#C9C5C1"
+CINZA_MEDIO = "#8A8683"
 
 
 def fonte(nome, pt):
@@ -38,7 +40,7 @@ EN = {
     "Produto ativo\nzerado na loja": "Product out\nof stock\nin the store",
     "Entregue direto\nna loja?": "Delivered\ndirect to\nthe store?",
     "Tem mercadoria\nem trânsito\npara a loja?": "Is there stock\nin transit\nto the store?",
-    "O pedido tem mais\ndias que o prazo\nCD→loja?": "Is the order older\nthan the DC→store\nlead time?",
+    "O pedido tem mais\ndias que o prazo\nCD–loja?": "Is the order older\nthan the DC–store\nlead time?",
     "O CD tem estoque\ndo produto?": "Does the DC have\nthe product in stock?",
     "O pedido de reposição\nfoi digitado?": "Was the replenishment\norder entered?",
     "Outra loja da região\ntem excedente?": "Surplus in another\nstore of the region?",
@@ -55,30 +57,26 @@ EN = {
 
 def fluxograma(en=False):
     t = (lambda x: EN.get(x, x)) if en else (lambda x: x)
-    img = Image.new("RGB", (W * ESC, H * ESC), "white")
+    img = Image.new("RGBA", (W * ESC, H * ESC), (0, 0, 0, 0))   # transparente: fica sobre o fundo da página
     d = ImageDraw.Draw(img)
-    f_q, f_b, f_s, f_lbl = fonte("segoeui.ttf", 15), fonte("seguisb.ttf", 16), fonte("segoeui.ttf", 13), \
-        fonte("seguisb.ttf", 12)
+    f_q, f_b, f_s, f_lbl = fonte("trebuc.ttf", 14), fonte("trebucbd.ttf", 15), fonte("trebuc.ttf", 12), \
+        fonte("trebucbd.ttf", 11)
+    f_raiz = fonte("georgia.ttf", 16)
     s = lambda *v: [x * ESC for x in v]
 
     def caixa(x, y, w, h, texto, tipo="q"):
         """x, y = canto esquerdo e centro vertical."""
         r = (x, y - h / 2, x + w, y + h / 2)
-        if tipo == "q":
-            d.rounded_rectangle(s(*r), radius=10 * ESC, fill=FUNDO_Q, outline=BORDA, width=2)
+        if tipo == "q":       # pergunta: só o texto, sem caixa
             d.multiline_text(s(x + w / 2, y), t(texto), font=f_q, fill=PRETO, anchor="mm", align="center", spacing=4)
-        elif tipo == "raiz":
-            d.rounded_rectangle(s(*r), radius=10 * ESC, fill=PRETO)
-            d.multiline_text(s(x + w / 2, y), t(texto), font=f_b, fill="white", anchor="mm", align="center", spacing=4)
+        elif tipo == "raiz":  # ponto de partida, em Georgia
+            d.multiline_text(s(x + w / 2, y), t(texto), font=f_raiz, fill=PRETO, anchor="mm", align="center", spacing=4)
         return r
 
     def folha(x, y, area, nome, detalhe):
-        w, h = 200, 58
-        d.rounded_rectangle(s(x, y - h / 2, x + w, y + h / 2), radius=10 * ESC, fill="white", outline=BORDA, width=2)
-        ic = icone(area, 40 * ESC)
-        img.paste(ic, (int((x + 9) * ESC), int((y - 20) * ESC)), ic)
-        d.text(s(x + 58, y - 11), t(nome), font=f_b, fill=PRETO, anchor="lm")
-        d.text(s(x + 58, y + 12), t(detalhe), font=f_s, fill=CINZA, anchor="lm")
+        # área responsável: nome e detalhe, sem caixa e sem ícone
+        d.text(s(x + 6, y - 9), t(nome), font=f_b, fill=PRETO, anchor="lm")
+        d.text(s(x + 6, y + 11), t(detalhe), font=f_s, fill=CINZA_MEDIO, anchor="lm")
         return (x, y)
 
     def liga(r_pai, alvo, rotulo):
@@ -87,9 +85,9 @@ def fluxograma(en=False):
         x1, y1 = alvo
         xm = x0 + 10
         pts = [(x0, y0), (xm, y0), (xm, y1), (x1 - 2, y1)]
-        d.line([tuple(s(*p)) for p in pts], fill=CINZA, width=2 * ESC, joint="curve")
-        d.polygon([tuple(s(x1, y1)), tuple(s(x1 - 9, y1 - 5)), tuple(s(x1 - 9, y1 + 5))], fill=CINZA)
-        cor = VERMELHO if rotulo == "Sim" else CINZA
+        d.line([tuple(s(*p)) for p in pts], fill=BORDA, width=ESC + 1, joint="curve")
+        d.polygon([tuple(s(x1, y1)), tuple(s(x1 - 8, y1 - 4)), tuple(s(x1 - 8, y1 + 4))], fill=CINZA_MEDIO)
+        cor = CINZA
         d.text(s(xm + 4, y1 - 4), t(rotulo), font=f_lbl, fill=cor, anchor="ld")
 
     # colunas e linhas (em px do relatório); em cima o fluxo do CD, embaixo o da entrega direta
@@ -99,7 +97,7 @@ def fluxograma(en=False):
     raiz = caixa(4, 494, 114, 84, "Produto ativo\nzerado na loja", "raiz")
     q0 = caixa(146, 494, 118, 64, "Entregue direto\nna loja?")
     q1 = caixa(306, 276, 124, 74, "Tem mercadoria\nem trânsito\npara a loja?")
-    q2 = caixa(472, 84, 150, 74, "O pedido tem mais\ndias que o prazo\nCD→loja?")
+    q2 = caixa(472, 84, 150, 74, "O pedido tem mais\ndias que o prazo\nCD–loja?")
     q3 = caixa(472, 352, 150, 64, "O CD tem estoque\ndo produto?")
     q4 = caixa(664, 236, 162, 64, "O pedido de reposição\nfoi digitado?")
     q5 = caixa(664, 392, 162, 64, "Outra loja da região\ntem excedente?")
@@ -142,13 +140,12 @@ def fluxograma(en=False):
     folha(xL, yd[2], "supply", "Supply", "desbalanceamento")
     folha(xL, yd[3], "compras", "Compras", "sem pedido")
     # separa os dois fluxos
-    d.line([tuple(s(470, 560)), tuple(s(W - 4, 560))], fill=BORDA, width=ESC)
-    d.text(s(472, 572), t("Entrega direta na loja (não passa pelo CD)"), font=f_lbl, fill=CINZA, anchor="lt")
+    d.line([tuple(s(470, 560)), tuple(s(W - 4, 560))], fill="#E3DFDB", width=ESC)
+    d.text(s(472, 572), t("Entrega direta na loja (não passa pelo CD)"), font=f_lbl, fill=CINZA_MEDIO, anchor="lt")
     img.save(PASTA / ("fluxograma-en.png" if en else "fluxograma.png"))
 
 
-def main():
-    gerar_icones()
+def main():   # os ícones das áreas saíram do painel (padrão sem ícones); gerar_icones() fica para referência
     fluxograma()
     fluxograma(en=True)
 

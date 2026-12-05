@@ -1,171 +1,6 @@
 table fato_estoque_hoje
 	lineageTag: c3b9abb7-6c6a-5030-8980-02dde9898ddc
 
-	/// Active store × product combinations (simulated purchasing status).
-	measure 'Active items' = CALCULATE ( COUNTROWS ( fato_estoque_hoje ), fato_estoque_hoje[ativo] = 1 )
-		formatString: #,0
-		lineageTag: 78b217e6-462b-551d-a1cb-d8eb006d8597
-
-	/// Active store × product combinations with zero store stock today.
-	measure Stockouts = CALCULATE ( COUNTROWS ( fato_estoque_hoje ), fato_estoque_hoje[ruptura] = 1 )
-		formatString: #,0
-		lineageTag: c0493ba0-57b8-5176-937e-4ab7f587af52
-
-	/// Stockouts divided by active items. For one product: stores out of stock / stores where it is active.
-	measure 'Store × product stockout %' = DIVIDE ( [Stockouts], [Active items] )
-		formatString: 0.0%
-		lineageTag: ffa5ef26-435b-5682-a3fe-232d21f88a88
-
-	/// Products active in at least one store.
-	measure 'Active products' = CALCULATE ( DISTINCTCOUNT ( fato_estoque_hoje[produto] ), fato_estoque_hoje[ativo] = 1 )
-		formatString: #,0
-		lineageTag: 72bb23bd-a88b-5ba2-b527-a56fb604f8a9
-
-	/// Products out of stock in at least one store.
-	measure 'Products with stockout' = CALCULATE ( DISTINCTCOUNT ( fato_estoque_hoje[produto] ), fato_estoque_hoje[ruptura] = 1 )
-		formatString: #,0
-		lineageTag: b27373de-38e3-569d-ab90-77a0e2cf112b
-
-	/// Products out of stock in some store divided by active products.
-	measure 'Total stockout %' = DIVIDE ( [Products with stockout], [Active products] )
-		formatString: 0.0%
-		lineageTag: 51f650d5-e518-5c73-9f7f-b97d5f6d89d7
-
-	/// Stockouts caused by supplier delay.
-	measure 'Stockouts by supplier' = CALCULATE ( [Stockouts], dim_causa[causa] = "Supplier" )
-		formatString: #,0
-		lineageTag: f4f4b2c3-5890-526f-a8a7-c63a00aeb7bd
-
-	/// Stockouts whose responsible area is Purchasing.
-	measure 'Stockouts by Purchasing' = CALCULATE ( [Stockouts], dim_causa[dono] = "Purchasing" )
-		formatString: #,0
-		lineageTag: 438f6f52-ede7-5f0b-b310-a1947f79021b
-
-	/// Stockouts that are curve A in the store.
-	measure 'Curve A stockouts' = CALCULATE ( [Stockouts], fato_estoque_hoje[curva] = "A" )
-		formatString: #,0
-		lineageTag: 7bd65e01-a310-5eaf-8d90-2cabc950c6e3
-
-	/// Share of the store × product stockout coming from each cause, area or department; the parts add up to the total stockout.
-	measure 'Stockout by area (p.p.)' = DIVIDE ( [Stockouts], CALCULATE ( [Active items], REMOVEFILTERS ( dim_causa ), REMOVEFILTERS ( dim_produto ) ) )
-		formatString: 0.00%
-		lineageTag: b044fe71-e1f5-53a3-8d08-37c52abb8041
-
-	/// Stockout points whose responsible area is Purchasing.
-	measure 'Purchasing stockout' = CALCULATE ( [Stockout by area (p.p.)], dim_causa[dono] = "Purchasing" )
-		formatString: 0.0%
-		lineageTag: 59bcc97f-2200-5d32-899a-c1a4a87a21f7
-
-	/// Stockout points whose responsible area is Supply (includes imbalance).
-	measure 'Supply stockout' = CALCULATE ( [Stockout by area (p.p.)], dim_causa[dono] = "Supply" )
-		formatString: 0.0%
-		lineageTag: cc33c652-1faa-58fe-9452-21a408f9da38
-
-	/// Stockout points whose responsible area is Logistics.
-	measure 'Logistics stockout' = CALCULATE ( [Stockout by area (p.p.)], dim_causa[dono] = "Logistics" )
-		formatString: 0.0%
-		lineageTag: 8552d195-0153-5789-87b5-57e6a61a89cc
-
-	/// Stockout points whose responsible area is the supplier.
-	measure 'Supplier stockout' = CALCULATE ( [Stockout by area (p.p.)], dim_causa[dono] = "Supplier" )
-		formatString: 0.0%
-		lineageTag: 4479b1cf-0ef8-541c-b674-c921818cf9d8
-
-	/// Cases above the ideal stock, which could be transferred between stores.
-	measure 'Transferable surplus (cases)' = SUMX ( fato_estoque_hoje, MAX ( fato_estoque_hoje[excedente_cx], 0 ) )
-		formatString: #,0
-		lineageTag: a660c6ec-e09c-536d-9c72-6e48d5372204
-
-	/// Sales lost since the item went out of stock: days out of stock × average daily sales (90 days) × today's price.
-	measure 'Lost sales to date' = SUM ( fato_estoque_hoje[perda_ate_hoje] )
-		formatString: "$"#,0
-		lineageTag: 29051bfb-f7c0-5354-88be-fc958ba6c148
-
-	/// Sales that will still be lost until the product's expected return: days until back × average sales × price.
-	measure 'Projected lost sales' = SUM ( fato_estoque_hoje[perda_projetada] )
-		formatString: "$"#,0
-		lineageTag: 2b809499-6271-5d92-b64c-07a161ec90e1
-
-	/// Lost sales to date plus the projected ones.
-	measure 'Total lost sales' = [Lost sales to date] + [Projected lost sales]
-		formatString: "$"#,0
-		lineageTag: 8d278148-7974-5a6b-a98c-9e013f1cb66b
-
-	/// Average daily sales of the last 90 days at today's price, active items only.
-	measure 'Daily sales (USD)' = SUMX ( FILTER ( fato_estoque_hoje, fato_estoque_hoje[ativo] = 1 ), fato_estoque_hoje[venda_media_un] * fato_estoque_hoje[preco] )
-		formatString: "$"#,0
-		lineageTag: c96ad0fa-cba1-51e1-a403-1ce8cd710675
-
-	/// Share of daily sales of each store curve.
-	measure '% of sales' = DIVIDE ( [Daily sales (USD)], CALCULATE ( [Daily sales (USD)], REMOVEFILTERS ( fato_estoque_hoje[curva] ) ) )
-		formatString: 0.0%
-		lineageTag: da502d4b-d88b-5514-8b75-79ae2ef35b82
-
-	/// Share of stockouts of each store curve.
-	measure '% of stockouts' = DIVIDE ( [Stockouts], CALCULATE ( [Stockouts], REMOVEFILTERS ( fato_estoque_hoje[curva] ) ) )
-		formatString: 0.0%
-		lineageTag: 3f5c0012-a865-54d5-b8e3-15bc6d6b5b4e
-
-	/// Active items with stock in the store.
-	measure 'Items in stock' = CALCULATE ( COUNTROWS ( fato_estoque_hoje ), fato_estoque_hoje[ativo] = 1, fato_estoque_hoje[estoque_loja_un] > 0 )
-		formatString: #,0
-		lineageTag: e7b49d41-43e1-5fdf-9395-d6e753e94138
-
-	/// Items with stock in the system and no sales for more than 3 (A), 7 (B) or 14 (C) days, with expected sales of 3 units or more.
-	measure 'Sales gap (items)' = CALCULATE ( COUNTROWS ( fato_estoque_hoje ), fato_estoque_hoje[ruptura_venda] = 1 )
-		formatString: #,0
-		lineageTag: 410897fc-e527-51e5-bd5d-0ce07d378aac
-
-	/// Items with a sales gap over active items with stock. Owner: Store.
-	measure 'Sales gap %' = DIVIDE ( [Sales gap (items)], [Items in stock] )
-		formatString: 0.0%
-		lineageTag: 9faeb7e1-4b2f-5aab-a537-2d29d3fe7b5a
-
-	/// Expected and missed sales on the items with a sales gap: days without sales × average sales × price.
-	measure 'Lost sales on shelf' = SUMX ( FILTER ( fato_estoque_hoje, fato_estoque_hoje[ruptura_venda] = 1 ), fato_estoque_hoje[dias_sem_venda] * fato_estoque_hoje[venda_media_un] * fato_estoque_hoje[preco] )
-		formatString: "$"#,0
-		lineageTag: 3d03a639-0c6f-59a0-b1f2-a4d02f920c1a
-
-	/// Store stock at cost.
-	measure 'Store stock value' = SUM ( fato_estoque_hoje[valor_custo_loja] )
-		formatString: "$"#,0
-		lineageTag: 665b43bb-985f-517d-ae63-7672558e21ff
-
-	/// Active items with stock in the 'below' band relative to the ideal stock.
-	measure 'Items below' = CALCULATE ( COUNTROWS ( fato_estoque_hoje ), fato_estoque_hoje[faixa_ideal] = "below" )
-		formatString: #,0
-		lineageTag: e50c310c-38f1-5909-a22e-66e418128809
-
-	/// Active items with stock in the 'ok' band relative to the ideal stock.
-	measure 'Items OK' = CALCULATE ( COUNTROWS ( fato_estoque_hoje ), fato_estoque_hoje[faixa_ideal] = "ok" )
-		formatString: #,0
-		lineageTag: eb3c9b70-1f30-53b6-905f-425a4da216e1
-
-	/// Active items with stock in the 'above' band relative to the ideal stock.
-	measure 'Items above' = CALCULATE ( COUNTROWS ( fato_estoque_hoje ), fato_estoque_hoje[faixa_ideal] = "above" )
-		formatString: #,0
-		lineageTag: dd25335d-06aa-571a-98b1-f4d54974faa8
-
-	/// Share of active items with stock that are below ideal (stockouts are left out: they are stockouts).
-	measure 'Items below %' = DIVIDE ( [Items below], [Items in stock] )
-		formatString: 0.0%
-		lineageTag: d1ff97a0-e84f-566d-90a3-4bbf2c207230
-
-	/// Share of active items with stock that are at the ideal (stockouts are left out: they are stockouts).
-	measure 'Items OK %' = DIVIDE ( [Items OK], [Items in stock] )
-		formatString: 0.0%
-		lineageTag: 40f27098-f0ab-5478-8ed2-b4941c2b5634
-
-	/// Share of active items with stock that are above ideal (stockouts are left out: they are stockouts).
-	measure 'Items above %' = DIVIDE ( [Items above], [Items in stock] )
-		formatString: 0.0%
-		lineageTag: 290cff4f-35d3-51c1-b3fe-c7317e7d1512
-
-	/// Idle money: units above ideal, at cost, on items with more than 1.5× the ideal and 1 spare case.
-	measure 'Value above ideal' = SUM ( fato_estoque_hoje[valor_acima_ideal] )
-		formatString: "$"#,0
-		lineageTag: 37ddb11a-bc05-50be-9b42-ca1a788bc739
-
 	column loja
 		dataType: string
 		lineageTag: 5a4d7784-8129-5f46-88aa-0c61ac388f51
@@ -358,6 +193,171 @@ table fato_estoque_hoje
 		summarizeBy: sum
 		sourceColumn: ddv_produto
 
+	/// Active store × product combinations (simulated purchasing status).
+	measure 'Active items' = CALCULATE ( COUNTROWS ( fato_estoque_hoje ), fato_estoque_hoje[ativo] = 1 )
+		formatString: #,0
+		lineageTag: 78b217e6-462b-551d-a1cb-d8eb006d8597
+
+	/// Active store × product combinations with zero store stock today.
+	measure 'Stockouts' = CALCULATE ( COUNTROWS ( fato_estoque_hoje ), fato_estoque_hoje[ruptura] = 1 )
+		formatString: #,0
+		lineageTag: c0493ba0-57b8-5176-937e-4ab7f587af52
+
+	/// Stockouts divided by active items. For one product: stores out of stock / stores where it is active.
+	measure 'Store × product stockout %' = DIVIDE ( [Stockouts], [Active items] )
+		formatString: 0.0%
+		lineageTag: ffa5ef26-435b-5682-a3fe-232d21f88a88
+
+	/// Products active in at least one store.
+	measure 'Active products' = CALCULATE ( DISTINCTCOUNT ( fato_estoque_hoje[produto] ), fato_estoque_hoje[ativo] = 1 )
+		formatString: #,0
+		lineageTag: 72bb23bd-a88b-5ba2-b527-a56fb604f8a9
+
+	/// Products out of stock in at least one store.
+	measure 'Products with stockout' = CALCULATE ( DISTINCTCOUNT ( fato_estoque_hoje[produto] ), fato_estoque_hoje[ruptura] = 1 )
+		formatString: #,0
+		lineageTag: b27373de-38e3-569d-ab90-77a0e2cf112b
+
+	/// Products out of stock in some store divided by active products.
+	measure 'Total stockout %' = DIVIDE ( [Products with stockout], [Active products] )
+		formatString: 0.0%
+		lineageTag: 51f650d5-e518-5c73-9f7f-b97d5f6d89d7
+
+	/// Stockouts caused by supplier delay.
+	measure 'Stockouts by supplier' = CALCULATE ( [Stockouts], dim_causa[causa] = "Supplier" )
+		formatString: #,0
+		lineageTag: f4f4b2c3-5890-526f-a8a7-c63a00aeb7bd
+
+	/// Stockouts whose responsible area is Purchasing.
+	measure 'Stockouts by Purchasing' = CALCULATE ( [Stockouts], dim_causa[dono] = "Purchasing" )
+		formatString: #,0
+		lineageTag: 438f6f52-ede7-5f0b-b310-a1947f79021b
+
+	/// Stockouts that are curve A in the store.
+	measure 'Curve A stockouts' = CALCULATE ( [Stockouts], fato_estoque_hoje[curva] = "A" )
+		formatString: #,0
+		lineageTag: 7bd65e01-a310-5eaf-8d90-2cabc950c6e3
+
+	/// Share of the store × product stockout coming from each cause, area or department; the parts add up to the total stockout.
+	measure 'Stockout by area (p.p.)' = DIVIDE ( [Stockouts], CALCULATE ( [Active items], REMOVEFILTERS ( dim_causa ), REMOVEFILTERS ( dim_produto ) ) )
+		formatString: 0.00%
+		lineageTag: b044fe71-e1f5-53a3-8d08-37c52abb8041
+
+	/// Stockout points whose responsible area is Purchasing.
+	measure 'Purchasing stockout' = CALCULATE ( [Stockout by area (p.p.)], dim_causa[dono] = "Purchasing" )
+		formatString: 0.0%
+		lineageTag: 59bcc97f-2200-5d32-899a-c1a4a87a21f7
+
+	/// Stockout points whose responsible area is Supply (includes imbalance).
+	measure 'Supply stockout' = CALCULATE ( [Stockout by area (p.p.)], dim_causa[dono] = "Supply" )
+		formatString: 0.0%
+		lineageTag: cc33c652-1faa-58fe-9452-21a408f9da38
+
+	/// Stockout points whose responsible area is Logistics.
+	measure 'Logistics stockout' = CALCULATE ( [Stockout by area (p.p.)], dim_causa[dono] = "Logistics" )
+		formatString: 0.0%
+		lineageTag: 8552d195-0153-5789-87b5-57e6a61a89cc
+
+	/// Stockout points whose responsible area is the supplier.
+	measure 'Supplier stockout' = CALCULATE ( [Stockout by area (p.p.)], dim_causa[dono] = "Supplier" )
+		formatString: 0.0%
+		lineageTag: 4479b1cf-0ef8-541c-b674-c921818cf9d8
+
+	/// Cases above the ideal stock, which could be transferred between stores.
+	measure 'Transferable surplus (cases)' = SUMX ( fato_estoque_hoje, MAX ( fato_estoque_hoje[excedente_cx], 0 ) )
+		formatString: #,0
+		lineageTag: a660c6ec-e09c-536d-9c72-6e48d5372204
+
+	/// Sales lost since the item went out of stock: days out of stock × average daily sales (90 days) × today's price.
+	measure 'Lost sales to date' = SUM ( fato_estoque_hoje[perda_ate_hoje] )
+		formatString: "$"#,0
+		lineageTag: 29051bfb-f7c0-5354-88be-fc958ba6c148
+
+	/// Sales that will still be lost until the product's expected return: days until back × average sales × price.
+	measure 'Projected lost sales' = SUM ( fato_estoque_hoje[perda_projetada] )
+		formatString: "$"#,0
+		lineageTag: 2b809499-6271-5d92-b64c-07a161ec90e1
+
+	/// Lost sales to date plus the projected ones.
+	measure 'Total lost sales' = [Lost sales to date] + [Projected lost sales]
+		formatString: "$"#,0
+		lineageTag: 8d278148-7974-5a6b-a98c-9e013f1cb66b
+
+	/// Average daily sales of the last 90 days at today's price, active items only.
+	measure 'Daily sales (USD)' = SUMX ( FILTER ( fato_estoque_hoje, fato_estoque_hoje[ativo] = 1 ), fato_estoque_hoje[venda_media_un] * fato_estoque_hoje[preco] )
+		formatString: "$"#,0
+		lineageTag: c96ad0fa-cba1-51e1-a403-1ce8cd710675
+
+	/// Share of daily sales of each store curve.
+	measure '% of sales' = DIVIDE ( [Daily sales (USD)], CALCULATE ( [Daily sales (USD)], REMOVEFILTERS ( fato_estoque_hoje[curva] ) ) )
+		formatString: 0.0%
+		lineageTag: da502d4b-d88b-5514-8b75-79ae2ef35b82
+
+	/// Share of stockouts of each store curve.
+	measure '% of stockouts' = DIVIDE ( [Stockouts], CALCULATE ( [Stockouts], REMOVEFILTERS ( fato_estoque_hoje[curva] ) ) )
+		formatString: 0.0%
+		lineageTag: 3f5c0012-a865-54d5-b8e3-15bc6d6b5b4e
+
+	/// Active items with stock in the store.
+	measure 'Items in stock' = CALCULATE ( COUNTROWS ( fato_estoque_hoje ), fato_estoque_hoje[ativo] = 1, fato_estoque_hoje[estoque_loja_un] > 0 )
+		formatString: #,0
+		lineageTag: e7b49d41-43e1-5fdf-9395-d6e753e94138
+
+	/// Items with stock in the system and no sales for more than 3 (A), 7 (B) or 14 (C) days, with expected sales of 3 units or more.
+	measure 'Sales gap (items)' = CALCULATE ( COUNTROWS ( fato_estoque_hoje ), fato_estoque_hoje[ruptura_venda] = 1 )
+		formatString: #,0
+		lineageTag: 410897fc-e527-51e5-bd5d-0ce07d378aac
+
+	/// Items with a sales gap over active items with stock. Owner: Store.
+	measure 'Sales gap %' = DIVIDE ( [Sales gap (items)], [Items in stock] )
+		formatString: 0.0%
+		lineageTag: 9faeb7e1-4b2f-5aab-a537-2d29d3fe7b5a
+
+	/// Expected and missed sales on the items with a sales gap: days without sales × average sales × price.
+	measure 'Lost sales on shelf' = SUMX ( FILTER ( fato_estoque_hoje, fato_estoque_hoje[ruptura_venda] = 1 ), fato_estoque_hoje[dias_sem_venda] * fato_estoque_hoje[venda_media_un] * fato_estoque_hoje[preco] )
+		formatString: "$"#,0
+		lineageTag: 3d03a639-0c6f-59a0-b1f2-a4d02f920c1a
+
+	/// Store stock at cost.
+	measure 'Store stock value' = SUM ( fato_estoque_hoje[valor_custo_loja] )
+		formatString: "$"#,0
+		lineageTag: 665b43bb-985f-517d-ae63-7672558e21ff
+
+	/// Active items with stock in the 'below' band relative to the ideal stock.
+	measure 'Items below' = CALCULATE ( COUNTROWS ( fato_estoque_hoje ), fato_estoque_hoje[faixa_ideal] = "below" )
+		formatString: #,0
+		lineageTag: e50c310c-38f1-5909-a22e-66e418128809
+
+	/// Active items with stock in the 'ok' band relative to the ideal stock.
+	measure 'Items OK' = CALCULATE ( COUNTROWS ( fato_estoque_hoje ), fato_estoque_hoje[faixa_ideal] = "ok" )
+		formatString: #,0
+		lineageTag: eb3c9b70-1f30-53b6-905f-425a4da216e1
+
+	/// Active items with stock in the 'above' band relative to the ideal stock.
+	measure 'Items above' = CALCULATE ( COUNTROWS ( fato_estoque_hoje ), fato_estoque_hoje[faixa_ideal] = "above" )
+		formatString: #,0
+		lineageTag: dd25335d-06aa-571a-98b1-f4d54974faa8
+
+	/// Share of active items with stock that are below ideal (stockouts are left out: they are stockouts).
+	measure 'Items below %' = DIVIDE ( [Items below], [Items in stock] )
+		formatString: 0.0%
+		lineageTag: d1ff97a0-e84f-566d-90a3-4bbf2c207230
+
+	/// Share of active items with stock that are at the ideal (stockouts are left out: they are stockouts).
+	measure 'Items OK %' = DIVIDE ( [Items OK], [Items in stock] )
+		formatString: 0.0%
+		lineageTag: 40f27098-f0ab-5478-8ed2-b4941c2b5634
+
+	/// Share of active items with stock that are above ideal (stockouts are left out: they are stockouts).
+	measure 'Items above %' = DIVIDE ( [Items above], [Items in stock] )
+		formatString: 0.0%
+		lineageTag: 290cff4f-35d3-51c1-b3fe-c7317e7d1512
+
+	/// Idle money: units above ideal, at cost, on items with more than 1.5× the ideal and 1 spare case.
+	measure 'Value above ideal' = SUM ( fato_estoque_hoje[valor_acima_ideal] )
+		formatString: "$"#,0
+		lineageTag: 37ddb11a-bc05-50be-9b42-ca1a788bc739
+
 	partition fato_estoque_hoje = m
 		mode: import
 		source =
@@ -370,4 +370,3 @@ table fato_estoque_hoje
 				    Tipos
 
 	annotation PBI_ResultType = Table
-
