@@ -16,6 +16,7 @@ jobs:
           - varejo/pricing-olist
           - varejo/fotos-por-codigo-de-barras
           - varejo/gestao-estoque-varejo
+          - varejo/thelook-bigquery-ml
           - operacoes/dimensionamento-equipe
           - futebol-analytics/escalacao-e-contratacoes
           - setor-publico/votacao-camara-kmeans

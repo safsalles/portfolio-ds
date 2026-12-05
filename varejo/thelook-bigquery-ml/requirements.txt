@@ -1,5 +1,6 @@
-google-cloud-bigquery>=3.20
-db-dtypes
-pandas
-pytest
-openpyxl
+google-cloud-bigquery>=3.20,<4
+db-dtypes<2
+pandas<4
+openpyxl<4
+pillow<14
+pytest<10
