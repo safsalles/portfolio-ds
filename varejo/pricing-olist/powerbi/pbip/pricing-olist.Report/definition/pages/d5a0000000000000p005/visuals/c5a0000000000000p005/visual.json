@@ -23,8 +23,7 @@
                     "textStyle": {
                       "fontSize": "22pt",
                       "color": "#111111",
-                      "fontFamily": "Segoe UI",
-                      "fontWeight": "bold"
+                      "fontFamily": "Georgia"
                     }
                   }
                 ]
@@ -35,8 +34,8 @@
                     "value": "Os limites vêm dos dados disponíveis. Eles estão aqui para que ninguém tire do painel uma conclusão que os dados não sustentam.",
                     "textStyle": {
                       "fontSize": "14pt",
-                      "color": "#495057",
-                      "fontFamily": "Segoe UI"
+                      "color": "#4A4745",
+                      "fontFamily": "Trebuchet MS"
                     }
                   }
                 ]
@@ -46,6 +45,7 @@
         }
       ]
     },
-    "drillFilterOtherVisuals": true
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {}
   }
 }

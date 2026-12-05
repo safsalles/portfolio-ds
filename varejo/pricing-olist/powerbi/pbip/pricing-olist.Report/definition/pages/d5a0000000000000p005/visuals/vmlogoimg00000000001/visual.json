@@ -1,13 +1,13 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
-  "name": "vmban000000000000000",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "vmlogoimg00000000001",
   "position": {
-    "x": 0,
-    "y": 0,
-    "z": 20000,
-    "height": 108,
-    "width": 1920,
-    "tabOrder": 20000
+    "x": 32,
+    "y": 24,
+    "z": 6,
+    "height": 60,
+    "width": 60,
+    "tabOrder": 6
   },
   "visual": {
     "visualType": "image",
@@ -20,7 +20,7 @@
                 "name": {
                   "expr": {
                     "Literal": {
-                      "Value": "'banner-vasco-mercados.png'"
+                      "Value": "'logo-vasco-mercados.png'"
                     }
                   }
                 },
@@ -29,7 +29,7 @@
                     "ResourcePackageItem": {
                       "PackageName": "RegisteredResources",
                       "PackageType": 1,
-                      "ItemName": "banner-vasco-mercados.png"
+                      "ItemName": "logo-vasco-mercados.png"
                     }
                   }
                 },
@@ -85,9 +85,21 @@
             }
           }
         }
+      ],
+      "dropShadow": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
       ]
     },
     "drillFilterOtherVisuals": true
-  },
-  "howCreated": "InsertVisualButton"
+  }
 }

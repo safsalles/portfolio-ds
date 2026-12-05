@@ -22,8 +22,8 @@
                     "value": "PASSO 2",
                     "textStyle": {
                       "fontSize": "11pt",
-                      "color": "#6C757D",
-                      "fontFamily": "Segoe UI",
+                      "color": "#8A8683",
+                      "fontFamily": "Trebuchet MS",
                       "fontWeight": "bold"
                     }
                   }
@@ -37,8 +37,7 @@
                     "textStyle": {
                       "fontSize": "18pt",
                       "color": "#111111",
-                      "fontFamily": "Segoe UI",
-                      "fontWeight": "bold"
+                      "fontFamily": "Georgia"
                     }
                   }
                 ],
@@ -156,7 +155,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#E0E0E0'"
+                      "Value": "'#FFFFFF'"
                     }
                   }
                 }
@@ -165,14 +164,7 @@
             "radius": {
               "expr": {
                 "Literal": {
-                  "Value": "10D"
-                }
-              }
-            },
-            "width": {
-              "expr": {
-                "Literal": {
-                  "Value": "1D"
+                  "Value": "20D"
                 }
               }
             }

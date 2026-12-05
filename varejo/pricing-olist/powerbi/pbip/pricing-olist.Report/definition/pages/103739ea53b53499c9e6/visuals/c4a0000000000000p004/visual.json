@@ -23,8 +23,7 @@
                     "textStyle": {
                       "fontSize": "22pt",
                       "color": "#111111",
-                      "fontFamily": "Segoe UI",
-                      "fontWeight": "bold"
+                      "fontFamily": "Georgia"
                     }
                   }
                 ]
@@ -35,8 +34,8 @@
                     "value": "Os 10 produtos A-alta de maior receita, separados pela sensibilidade a preço da categoria. A-alta = classe A da curva ABC e venda frequente.",
                     "textStyle": {
                       "fontSize": "14pt",
-                      "color": "#495057",
-                      "fontFamily": "Segoe UI"
+                      "color": "#4A4745",
+                      "fontFamily": "Trebuchet MS"
                     }
                   }
                 ]
@@ -46,6 +45,7 @@
         }
       ]
     },
-    "drillFilterOtherVisuals": true
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {}
   }
 }

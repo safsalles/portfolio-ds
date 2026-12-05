@@ -23,8 +23,7 @@
                     "textStyle": {
                       "fontSize": "22pt",
                       "color": "#111111",
-                      "fontFamily": "Segoe UI",
-                      "fontWeight": "bold"
+                      "fontFamily": "Georgia"
                     }
                   }
                 ]
@@ -35,8 +34,8 @@
                     "value": "Das 12 categorias que somam 69% da receita, 3 são sensíveis a preço (20% da receita): vigiar a concorrência. Outras 7 respondem pouco a preço (37%): promoção rende menos.",
                     "textStyle": {
                       "fontSize": "14pt",
-                      "color": "#495057",
-                      "fontFamily": "Segoe UI"
+                      "color": "#4A4745",
+                      "fontFamily": "Trebuchet MS"
                     }
                   }
                 ]
@@ -46,6 +45,7 @@
         }
       ]
     },
-    "drillFilterOtherVisuals": true
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {}
   }
 }

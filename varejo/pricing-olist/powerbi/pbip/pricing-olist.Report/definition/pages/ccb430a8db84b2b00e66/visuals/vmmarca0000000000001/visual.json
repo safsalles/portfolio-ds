@@ -1,13 +1,13 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
-  "name": "in2p2topo00000000000",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "vmmarca0000000000001",
   "position": {
-    "x": 516,
-    "y": 344,
-    "z": 601,
-    "height": 5,
-    "width": 414,
-    "tabOrder": 601
+    "x": 100,
+    "y": 28,
+    "z": 7,
+    "height": 52,
+    "width": 360,
+    "tabOrder": 7
   },
   "visual": {
     "visualType": "textbox",
@@ -19,11 +19,11 @@
               {
                 "textRuns": [
                   {
-                    "value": " ",
+                    "value": "Vasco Mercados",
                     "textStyle": {
-                      "fontSize": "1pt",
-                      "color": "#111111",
-                      "fontFamily": "Segoe UI"
+                      "fontSize": "20pt",
+                      "color": "#FFFFFF",
+                      "fontFamily": "Georgia"
                     }
                   }
                 ]
@@ -35,19 +35,6 @@
     },
     "visualContainerObjects": {
       "title": [
-        {
-          "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "dropShadow": [
         {
           "properties": {
             "show": {
@@ -100,25 +87,7 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "color": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#111111'"
-                    }
-                  }
-                }
-              }
-            },
-            "transparency": {
-              "expr": {
-                "Literal": {
-                  "Value": "0D"
+                  "Value": "false"
                 }
               }
             }
@@ -126,6 +95,19 @@
         }
       ],
       "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "dropShadow": [
         {
           "properties": {
             "show": {
