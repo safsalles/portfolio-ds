@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
   "name": "p5estoquev17curi",
   "position": {
-    "x": 95.220417633410676,
-    "y": 493.64269141531321,
+    "x": 121,
+    "y": 538,
     "z": 1015,
-    "height": 180,
-    "width": 180,
+    "height": 140,
+    "width": 140,
     "tabOrder": 1015
   },
   "visual": {
@@ -28,8 +28,8 @@
               },
               "queryRef": "dim_produto.curva_grupo",
               "nativeQueryRef": "Curva do grupo",
-              "active": true,
-              "displayName": "Curva do grupo"
+              "displayName": "Curva do grupo",
+              "active": true
             }
           ]
         },

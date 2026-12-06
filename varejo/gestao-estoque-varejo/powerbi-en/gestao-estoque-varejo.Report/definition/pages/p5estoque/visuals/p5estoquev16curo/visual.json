@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
   "name": "p5estoquev16curo",
   "position": {
-    "x": 60,
-    "y": 440,
+    "x": 79,
+    "y": 480,
     "z": 1014,
-    "height": 256,
-    "width": 250,
+    "height": 230,
+    "width": 225,
     "tabOrder": 1014
   },
   "visual": {

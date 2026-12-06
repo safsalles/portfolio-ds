@@ -791,8 +791,8 @@ def paginas():
     p.bloco("cur", 32, 400, 900, 300)   # roscas + tabela da curva num bloco só
     p.texto("curt", 48, 408, 860, 32, "Curva do grupo: venda (anel de fora) × valor do estoque (anel de dentro)", 14, False,
             fonte=TITULO)   # título de visual: Georgia, como os outros
-    rosca("curo", 60, 440, 250, 256, M(P_, "% da venda do grupo", "% da venda"), True, False)
-    rosca("curi", 104, 512, 180, 180, M(P_, "% do valor do estoque", "% do valor do estoque"), False, False,
+    rosca("curo", 79, 480, 225, 230, M(P_, "% da venda do grupo", "% da venda"), True, False)
+    rosca("curi", 121, 538, 140, 140, M(P_, "% do valor do estoque", "% do valor do estoque"), False, False,
           tipo="pieChart")
     p.tabela("curx", 340, 452, 570, 230, [C("dim_produto", "curva_grupo", "Curva do grupo"), M(P_, "% da venda do grupo", "Venda (deveria ser)"),
                                          M(P_, "% do valor do estoque", "Valor do estoque (real)")],
