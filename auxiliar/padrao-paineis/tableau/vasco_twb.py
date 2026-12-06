@@ -180,6 +180,7 @@ class Filtro:
     campo: Campo
     valores: list | None = None   # None = todos; lista = só esses valores
     grupo: int | None = None      # mesmo número em várias planilhas = um filtro só (controlado no painel)
+    contexto: bool = False        # filtro de contexto: aplicado antes do "top N" das outras planilhas
 
     def xml(self):
         lvl = f"[{self.campo.inst}]"
@@ -195,6 +196,7 @@ class Filtro:
             gf = (f"<groupfilter function='union' user:ui-domain='database' user:ui-enumeration='inclusive' "
                   f"user:ui-marker='enumerate'>{filhos}</groupfilter>")
         g = f" filter-group='{self.grupo}'" if self.grupo else ""
+        g += " context='true'" if self.contexto else ""
         return f"          <filter class='categorical' column='{self.campo.ref}'{g}>{gf}</filter>\n"
 
 
@@ -206,6 +208,23 @@ class NaoNulo:
 
     def xml(self):
         return f"          <filter class='quantitative' column='{self.campo.ref}' included-values='non-null' />\n"
+
+
+@dataclass
+class Topo:
+    """Só os n primeiros valores do campo pela expressão (ex.: 10 categorias com mais receita)."""
+    campo: Campo
+    n: int
+    expressao: str                # fórmula do Tableau, ex.: "SUM([receita])"
+    grupo: None = None
+
+    def xml(self):
+        lvl = f"[{self.campo.inst}]"
+        return (f"          <filter class='categorical' column='{self.campo.ref}'><groupfilter count='{self.n}' "
+                f"end='top' function='end' units='records' user:ui-marker='end' user:ui-top-by-field='true'>"
+                f"<groupfilter direction='DESC' expression={quoteattr(self.expressao)} function='order' "
+                f"user:ui-marker='order'><groupfilter function='level-members' level='{lvl}' "
+                f"user:ui-enumeration='all' user:ui-marker='enumerate' /></groupfilter></groupfilter></filter>\n")
 
 
 def _membro(v):
@@ -263,6 +282,8 @@ class Planilha:
     fundo: str = "#ffffff"
     fonte_rot: int = 10
     ajuste: str = "entire-view"                   # entire-view | fit-width (listas longas rolam na vertical)
+    camada2: dict | None = None                   # eixo duplo: {"campo", "marca", "tamanho" (campo), "cor_campo",
+                                                  #  "cor", "espessura"}; o eixo do campo fica sincronizado e oculto
 
     def campos(self):
         cs = list(self.linhas) + list(self.colunas) + list(self.detalhe) + list(self.dica)
@@ -272,6 +293,9 @@ class Planilha:
             cs += [self.ordem[0], self.ordem[1]]
         if self.linha_ref:
             cs.append(self.linha_ref[0])
+        if self.camada2:
+            cs += [c for c in (self.camada2["campo"], self.camada2.get("tamanho"), self.camada2.get("cor_campo"))
+                   if c is not None]
         vistos, out = set(), []
         for c in cs:
             if c.inst not in vistos:
@@ -302,8 +326,19 @@ class Planilha:
                   "<format attr='line-visibility' scope='rows' value='off' /></style-rule>",
                   f"<style-rule element='table'><format attr='background-color' value='{self.fundo}' /></style-rule>",
                   f"<style-rule element='pane'><format attr='background-color' value='{self.fundo}' /></style-rule>"]
-        if self.eixos:
-            estilo.append("<style-rule element='axis'>" + "".join(e.xml() for e in self.eixos) + "</style-rule>")
+        eixos = "".join(e.xml() for e in self.eixos)
+        if self.camada2:
+            c2 = self.camada2["campo"].ref
+            eixos += (f"<format attr='display' class='0' field='{c2}' scope='cols' value='false' />"
+                      f"<encoding attr='space' class='0' field='{c2}' field-type='quantitative' scope='cols' "
+                      f"synchronized='true' type='space' />")
+        if eixos:
+            estilo.append("<style-rule element='axis'>" + eixos + "</style-rule>")
+        if self.linha_ref:
+            estilo.append("<style-rule element='refline'><format attr='stroke-color' id='refline0' value='#d62828' />"
+                          "<format attr='line-pattern-only' id='refline0' value='dashed' />"
+                          "<format attr='color' id='refline0' value='#d62828' />"
+                          "<format attr='font-size' id='refline0' value='9' /></style-rule>")
         tam_tab = (self.tabela or {}).get("tam", 11)
         if self.tabela:
             larg = "".join(f"<format attr='width' field='{c.ref}' value='{w}' />"
@@ -313,7 +348,6 @@ class Planilha:
                           f"</style-rule>")
             estilo.append(f"<style-rule element='field-labels'><format attr='font-size' value='{tam_tab}' />"
                           f"<format attr='font-weight' value='bold' /><format attr='color' value='#4a4745' /></style-rule>")
-            estilo.append("<style-rule element='refline'><format attr='stroke-color' value='#e3dfdb' /></style-rule>")
         if self.kpi:
             k = self.kpi
             estilo.append(f"<style-rule element='cell'><format attr='text-align' value='center' />"
@@ -332,7 +366,9 @@ class Planilha:
             linhas = f"({linhas})"
         if len(self.colunas) > 1:
             colunas = f"({colunas})"
-        ref = ""   # linha_ref: o Tableau recusou <reference-line> dentro de <view>; fica sem linha por enquanto
+        if self.camada2:
+            colunas = f"({self.colunas[0].ref} + {self.camada2['campo'].ref})"
+        ref = ""
         return f"""    <worksheet name={quoteattr(self.nome)}>
       <table>
         <view>
@@ -386,8 +422,35 @@ class Planilha:
                    f"fontsize='{tam}'>&lt;{self.texto.ref}&gt;</run></formatted-text></customized-label>")
         enc_xml = f"<encodings>{''.join(enc)}</encodings>" if enc else ""
         est = f"<style><style-rule element='mark'>{''.join(fmt)}</style-rule></style>" if fmt else ""
-        return (f"          <pane selection-relaxation-option='selection-relaxation-allow'><view>"
-                f"<breakdown value='auto' /></view><mark class='{self.marca}' />{enc_xml}{lab}{est}</pane>")
+        ref = ""
+        if self.linha_ref:
+            campo, valor, rotulo = self.linha_ref
+            ref = (f"<reference-line axis-column='{campo.ref}' enable-instant-analytics='false' formula='constant' "
+                   f"id='refline0' label={quoteattr(rotulo)} label-type='{'custom' if rotulo else 'none'}' "
+                   f"scope='per-table' value='{valor}' value-column='{campo.ref}' z-order='1' />")
+        vista = "<view><breakdown value='auto' /></view>"
+        if not self.camada2:
+            return (f"          <pane selection-relaxation-option='selection-relaxation-allow'>{vista}"
+                    f"<mark class='{self.marca}' />{enc_xml}{ref}{lab}{est}</pane>")
+        c2 = self.camada2
+        enc2 = []
+        if c2.get("cor_campo"):
+            enc2.append(f"<color column='{c2['cor_campo'].ref}' />")
+        if c2.get("tamanho"):
+            enc2.append(f"<size column='{c2['tamanho'].ref}' />")
+        fmt2 = []
+        if c2.get("cor"):
+            fmt2.append(f"<format attr='mark-color' value='{c2['cor'].lower()}' />")
+        if c2.get("espessura"):
+            fmt2.append(f"<format attr='size' value='{c2['espessura']}' />")
+        enc2_xml = f"<encodings>{''.join(enc2)}</encodings>" if enc2 else ""
+        est2 = f"<style><style-rule element='mark'>{''.join(fmt2)}</style-rule></style>" if fmt2 else ""
+        sel = "selection-relaxation-option='selection-relaxation-allow'"
+        return (f"          <pane {sel}>{vista}<mark class='Automatic' /></pane>\n"
+                f"          <pane id='1' {sel} x-axis-name='{self.colunas[0].ref}'>{vista}"
+                f"<mark class='{self.marca}' />{enc_xml}{ref}{lab}{est}</pane>\n"
+                f"          <pane id='2' {sel} x-axis-name='{c2['campo'].ref}'>{vista}"
+                f"<mark class='{c2.get('marca', 'GanttBar')}' />{enc2_xml}{est2}</pane>")
 
 
 def kpi(nome, fonte, campo, tam=28, cor="#ffffff", fundo="#111111", filtros=()):
