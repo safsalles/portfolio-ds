@@ -10,7 +10,7 @@ Who delivers more than their minutes on the pitch and the size of their club wou
 
 Also in **Power BI** (`powerbi/eficiencia-dea.pbip`, 7 pages, e.g. [home](docs/painel-1-inicio.jpg), [low-priced](docs/painel-3-baratos.jpg), [clubs](docs/painel-5-clubes.jpg), [club efficiency](docs/painel-6-clube-eficiente.jpg)). To refresh it, set the `PastaDados` parameter in Transform data to the `powerbi/dados/` folder on your machine.
 
-And in **Tableau**, with the same 7 pages and the same numbers (in Portuguese; e.g. [home](docs/tableau-1-inicio.jpg), [frontier](docs/tableau-2-fronteira.jpg), [low-priced](docs/tableau-3-baratos.jpg), [player](docs/tableau-4-jogador.jpg), [club efficiency](docs/tableau-6-clube-eficiente.jpg)). `python tableau/gerar_tableau.py` rebuilds the workbook `tableau/vasco-scout.twb` from `powerbi/dados/`; when opening it in Tableau Public, choose "Regenerate extract" for each data source.
+And in **Tableau** ([open on Tableau Public](https://public.tableau.com/app/profile/sergio.salles/viz/VascoScout-EficinciadejogadoreseclubesDEA/Incio)), with the same 7 pages and the same numbers (in Portuguese; e.g. [home](docs/tableau-1-inicio.jpg), [frontier](docs/tableau-2-fronteira.jpg), [low-priced](docs/tableau-3-baratos.jpg), [player](docs/tableau-4-jogador.jpg), [club efficiency](docs/tableau-6-clube-eficiente.jpg)). `python tableau/gerar_tableau.py` rebuilds the workbook `tableau/vasco-scout.twb` from `powerbi/dados/`; when opening it in Tableau Public, choose "Regenerate extract" for each data source.
 
 ## Objective and source paper
 
