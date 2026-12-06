@@ -138,8 +138,7 @@ The generator runs 150 days up to 2016-05-22 using each day's real sales. Stores
 |---|---|
 | ![By team](docs/telas-en/painel-2-por-area.jpg) | ![Lost sales](docs/telas-en/painel-3-perda-de-venda.jpg) |
 | ![Transfers](docs/telas-en/painel-4-transferencias.jpg) | ![Inventory](docs/telas-en/painel-5-estoque.jpg) |
-| ![Stores and regions](docs/telas-en/painel-6-lojas.jpg) | ![Suppliers and buyers](docs/telas-en/painel-7-fornecedores.jpg) |
-| ![Product × store detail](docs/telas-en/painel-8-detalhe.jpg) | |
+| ![Suppliers and buyers](docs/telas-en/painel-7-fornecedores.jpg) | ![Product × store detail](docs/telas-en/painel-8-detalhe.jpg) |
 
 ## Limits you should know
 
