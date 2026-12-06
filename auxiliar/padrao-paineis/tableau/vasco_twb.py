@@ -11,7 +11,7 @@ O .twb guarda caminhos absolutos desta máquina; os projetos o deixam fora do gi
 Ao abrir pela primeira vez, o Tableau pede para recriar a extração de cada fonte ("Gerar novamente a extração").
 """
 import uuid
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from xml.sax.saxutils import escape, quoteattr
 
@@ -61,6 +61,11 @@ class Fonte:
             if leg in vistas:
                 raise ValueError(f"{self.nome}: legenda '{c.legenda or c.nome}' repetida em {vistas[leg]} e {c.nome}")
             vistas[leg] = c.nome
+
+    def copia(self, sufixo):
+        """Mesma aba do xlsx como outra fonte. Um filtro com todas=True vale para todas as planilhas da fonte; com
+        uma cópia por página, o filtro da página não mexe nas outras (filter-group sozinho não liga as planilhas)."""
+        return replace(self, prefixo=self.prefixo + sufixo)
 
     @property
     def ds(self):
@@ -181,6 +186,7 @@ class Filtro:
     valores: list | None = None   # None = todos; lista = só esses valores
     grupo: int | None = None      # mesmo número em várias planilhas = um filtro só (controlado no painel)
     contexto: bool = False        # filtro de contexto: aplicado antes do "top N" das outras planilhas
+    todas: bool = False           # vale para todas as planilhas da fonte (<shared-views>); filter-group sozinho não liga
 
     def xml(self):
         lvl = f"[{self.campo.inst}]"
@@ -250,7 +256,10 @@ class Eixo:
             out.append(f"<format attr='title' class='0' field='{self.campo.ref}' scope='{self.escopo}' "
                        f"value={quoteattr(self.titulo)} />")
         if self.minimo is not None or self.maximo is not None or self.log:
-            a = " range-type='fixed'" if self.minimo is not None or self.maximo is not None else ""
+            # só um dos lados fixo: fixedmin / fixedmax ('fixed' sem o outro lado deixa o eixo quebrado)
+            tem_min, tem_max = self.minimo is not None, self.maximo is not None
+            tipo = "fixed" if tem_min and tem_max else "fixedmin" if tem_min else "fixedmax" if tem_max else ""
+            a = f" range-type='{tipo}'" if tipo else ""
             a += f" min='{self.minimo}'" if self.minimo is not None else ""
             a += f" max='{self.maximo}'" if self.maximo is not None else ""
             a += " scale='log'" if self.log else ""
@@ -281,6 +290,7 @@ class Planilha:
     linha_ref: tuple | None = None                # (campo do eixo, valor, rótulo)
     fundo: str = "#ffffff"
     fonte_rot: int = 10
+    todos_rotulos: bool = False                   # True: não esconde rótulos que se sobrepõem
     ajuste: str = "entire-view"                   # entire-view | fit-width (listas longas rolam na vertical)
     camada2: dict | None = None                   # eixo duplo: {"campo", "marca", "tamanho" (campo), "cor_campo",
                                                   #  "cor", "espessura"}; o eixo do campo fica sincronizado e oculto
@@ -306,17 +316,20 @@ class Planilha:
     def xml(self):
         f = self.fonte
         cs = self.campos()
+        outras = {c.fonte.ds for c in cs} - {f.ds}
+        if outras:   # campo de outra fonte (ex.: de uma cópia) fica indefinido no Tableau
+            raise ValueError(f"{self.nome}: campos de {outras}, mas a planilha é da fonte {f.ds}")
         usados = []
         for c in cs:
             if c.coluna not in usados:
                 usados.append(c.coluna)
         dep = "\n".join("            " + col_xml(f.col(u)) for u in usados)
         dep += "\n" + "\n".join("            " + c.instancia_xml() for c in cs)
-        vista = "".join(fl.xml() for fl in self.filtros)
+        vista = "".join(fl.xml() for fl in self.filtros if not getattr(fl, "todas", False))
         if self.ordem:   # ordem exigida pelo Tableau: filter, shelf-sorts, slices, aggregation
             dim, med, dire = self.ordem
             vista += f"          <sort class='computed' column='{dim.ref}' direction='{dire}' using='{med.ref}' />\n"
-        fatias = [fl.campo for fl in self.filtros if fl.grupo]
+        fatias = [fl.campo for fl in self.filtros if fl.grupo and not getattr(fl, "todas", False)]
         if fatias:
             vista += "          <slices>" + "".join(f"<column>{c.ref}</column>" for c in fatias) + "</slices>\n"
         estilo = [f"<style-rule element='worksheet'><format attr='display-field-labels' scope='rows' "
@@ -325,12 +338,13 @@ class Planilha:
                   "<style-rule element='gridline'><format attr='line-visibility' scope='cols' value='off' />"
                   "<format attr='line-visibility' scope='rows' value='off' /></style-rule>",
                   f"<style-rule element='table'><format attr='background-color' value='{self.fundo}' /></style-rule>",
-                  f"<style-rule element='pane'><format attr='background-color' value='{self.fundo}' /></style-rule>"]
+                  f"<style-rule element='pane'><format attr='background-color' value='{self.fundo}' />"
+                  + ("<format attr='band-size' scope='rows' value='0' />" if self.tabela else "") + "</style-rule>"]
         eixos = "".join(e.xml() for e in self.eixos)
         if self.camada2:
             c2 = self.camada2["campo"].ref
             eixos += (f"<format attr='display' class='0' field='{c2}' scope='cols' value='false' />"
-                      f"<encoding attr='space' class='0' field='{c2}' field-type='quantitative' scope='cols' "
+                      f"<encoding attr='space' class='0' field='{c2}' field-type='quantitative' fold='true' scope='cols' "
                       f"synchronized='true' type='space' />")
         if eixos:
             estilo.append("<style-rule element='axis'>" + eixos + "</style-rule>")
@@ -409,7 +423,7 @@ class Planilha:
             fmt.append(f"<format attr='size' value='{self.tamanho}' />")
         if self.rotulos and self.marca != "Text":
             fmt.append("<format attr='mark-labels-show' value='true' />")
-            fmt.append("<format attr='mark-labels-cull' value='true' />")
+            fmt.append(f"<format attr='mark-labels-cull' value='{'false' if self.todos_rotulos else 'true'}' />")
         lab = ""
         if self.kpi and self.texto:
             k = self.kpi
@@ -536,6 +550,30 @@ CARTOES = ("<cards><edge name='left'><strip size='160'><card type='pages' /><car
            "</strip></edge></cards>")
 
 
+def _compartilhados(planilhas):
+    """Filtros com todas=True viram <shared-views>: valem para todas as planilhas da fonte."""
+    por_fonte = {}
+    for p in planilhas:
+        for fl in p.filtros:
+            if getattr(fl, "todas", False):
+                por_fonte.setdefault(fl.campo.fonte.ds, {})[fl.campo.inst] = fl
+    if not por_fonte:
+        return ""
+    vs = []
+    for ds, fls in por_fonte.items():
+        f = next(iter(fls.values())).campo.fonte
+        usados = []
+        for fl in fls.values():
+            if fl.campo.coluna not in usados:
+                usados.append(fl.campo.coluna)
+        dep = "".join(col_xml(f.col(u)) for u in usados) + "".join(fl.campo.instancia_xml() for fl in fls.values())
+        filtros = "".join(fl.xml().strip() for fl in fls.values())
+        vs.append(f"    <shared-view name='{ds}'><datasources><datasource caption='{f.prefixo + f.nome}' name='{ds}' />"
+                  f"</datasources><datasource-dependencies datasource='{ds}'>{dep}</datasource-dependencies>"
+                  f"{filtros}</shared-view>")
+    return "  <shared-views>\n" + "\n".join(vs) + "\n  </shared-views>\n"
+
+
 def gerar(saida: Path, fontes, paineis):
     """Grava o .twb com as fontes, todas as planilhas usadas nos painéis e os painéis (o primeiro abre)."""
     janelas = {pn.chave: uid() for pn in paineis}
@@ -565,7 +603,7 @@ def gerar(saida: Path, fontes, paineis):
   <datasources>
 {chr(10).join(fonte_xml(f) for f in fontes)}
   </datasources>
-  <worksheets>
+{_compartilhados(planilhas)}  <worksheets>
 {chr(10).join(p.xml() for p in planilhas)}
   </worksheets>
   <dashboards>

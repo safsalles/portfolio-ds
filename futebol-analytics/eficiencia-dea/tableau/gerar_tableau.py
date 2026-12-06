@@ -138,7 +138,8 @@ def fontes():
                Calc("calc_no_modelo", "Clubes no modelo", "COUNT([eficiencia_clube])", "integer", formato="n#,##0"),
                Calc("calc_fronteira", "Clubes na fronteira", "SUM([na_fronteira])", "integer", formato="n#,##0")],
         paletas={"serie": {"Série A": PRETO, "Série B": VERMELHO}}, prefixo="scout_")
-    return jog, pos, jc, clu
+    # uma cópia da fonte por página com filtro: o filtro da página (todas=True) não mexe nas outras páginas
+    return jog, pos, jc, clu, jog.copia("fr_"), jog.copia("ba_"), clu.copia("cl_"), clu.copia("ce_")
 
 
 # ---------------------------------------------------------------- 3. páginas
@@ -158,7 +159,7 @@ def nova(chave, titulo, sub):
 
 
 def paginas(j, c, F):
-    jog, pos, jc, clu = F
+    jog, pos, jc, clu, jfr, jba, ccl, cce = F
     nome = dict(MENU)
     out = []
     caixa = lambda r, topo=58: (r[0] + 10, r[1] + topo, r[2] - 10, r[3] - 10)
@@ -201,22 +202,22 @@ def paginas(j, c, F):
     p.cartao(*rf, "Posição")
     p.cartao(*r2, "Critério decisivo de cada eficiente")
     pn = Painel("fronteira", nome["fronteira"], p.salvar(FUNDOS))
-    so_ef = Filtro(jog.d("eficiente"), ["Sim"])
-    f_pos = Filtro(jog.d("posicao"), None, grupo=1)
-    b = Planilha("Fronteira: além da fronteira", jog, linhas=[jog.d("jogador")], colunas=[jog.media("alem_da_fronteira")],
-                 cor=PRETO, texto=jog.media("alem_da_fronteira"), rotulos=True, filtros=[so_ef, f_pos],
-                 ordem=(jog.d("jogador"), jog.media("alem_da_fronteira"), "DESC"),
-                 eixos=[Eixo(jog.media("alem_da_fronteira"), "cols", minimo=1,
+    so_ef = Filtro(jfr.d("eficiente"), ["Sim"])
+    f_pos = Filtro(jfr.d("posicao"), None, todas=True)
+    b = Planilha("Fronteira: além da fronteira", jfr, linhas=[jfr.d("jogador")], colunas=[jfr.media("alem_da_fronteira")],
+                 cor=PRETO, texto=jfr.media("alem_da_fronteira"), rotulos=True, filtros=[so_ef, f_pos],
+                 ordem=(jfr.d("jogador"), jfr.media("alem_da_fronteira"), "DESC"),
+                 eixos=[Eixo(jfr.media("alem_da_fronteira"), "cols", minimo=1,
                              maximo=round(j["alem_da_fronteira"].max() + 0.1, 1))], ajuste="fit-width")
-    t = Planilha("Fronteira: critério decisivo", jog, linhas=[jog.d("jogador"), jog.d("grupo"),
-                                                               jog.d("criterio_decisivo"), jog.d("alem_txt")],
-                 marca="Text", texto=jog.media("alem_da_fronteira"), ajuste="fit-width",
+    t = Planilha("Fronteira: critério decisivo", jfr, linhas=[jfr.d("jogador"), jfr.d("grupo"),
+                                                               jfr.d("criterio_decisivo"), jfr.d("alem_txt")],
+                 marca="Text", texto=jfr.media("alem_da_fronteira"), ajuste="fit-width",
                  tabela={"tam": 10, "larg": [220, 95, 250, 60], "ocultar_medida": True},
-                 filtros=[Filtro(jog.d("eficiente"), ["Sim"]), Filtro(jog.d("posicao"), None, grupo=1)],
-                 ordem=(jog.d("jogador"), jog.media("alem_da_fronteira"), "DESC"))
+                 filtros=[Filtro(jfr.d("eficiente"), ["Sim"]), Filtro(jfr.d("posicao"), None, todas=True)],
+                 ordem=(jfr.d("jogador"), jfr.media("alem_da_fronteira"), "DESC"))
     pn.planilha(b, caixa(r1, 44))
     pn.planilha(t, caixa(r2, 44))
-    pn.filtro(b, jog.d("posicao"), (rf[0] + 120, rf[1] + 22, rf[2] - 16, rf[3] - 18))
+    pn.filtro(b, jfr.d("posicao"), (rf[0] + 120, rf[1] + 22, rf[2] - 16, rf[3] - 18))
     botoes_menu(pn)
     out.append(pn)
 
@@ -230,22 +231,22 @@ def paginas(j, c, F):
     p.cartao(*rf, "Posição")
     p.cartao(*r2, "Eficientes abaixo da mediana, pela eficiência cruzada")
     pn = Painel("baratos", nome["baratos"], p.salvar(FUNDOS))
-    d = Planilha("Baratos: valor x eficiência", jog, linhas=[jog.media("eixo_fronteira")],
-                 colunas=[jog.media("valor_pct_mediana")], marca="Circle", cor_campo=jog.d("situacao"),
-                 detalhe=[jog.d("jogador")], filtros=[Filtro(jog.d("posicao"), None, grupo=2),
-                                                         NaoNulo(jog.media("valor_pct_mediana"))], tamanho="0.6",
-                 eixos=[Eixo(jog.media("valor_pct_mediana"), "cols", titulo="Valor (% da mediana do grupo)", log=True),
-                        Eixo(jog.media("eixo_fronteira"), "rows", titulo="Nota (abaixo de 1) ou além da fronteira")],
-                 linha_ref=(jog.media("eixo_fronteira"), 1, "Fronteira"))
-    t = Planilha("Baratos: eficientes baratos", jog, linhas=[jog.d("jogador"), jog.d("grupo"), jog.d("pct_mediana_txt"),
-                                                         jog.d("cruzada_txt")],
-                 marca="Text", texto=jog.media("cruzada"), ajuste="fit-width",
+    d = Planilha("Baratos: valor x eficiência", jba, linhas=[jba.media("eixo_fronteira")],
+                 colunas=[jba.media("valor_pct_mediana")], marca="Circle", cor_campo=jba.d("situacao"),
+                 detalhe=[jba.d("jogador")], filtros=[Filtro(jba.d("posicao"), None, todas=True),
+                                                         NaoNulo(jba.media("valor_pct_mediana"))], tamanho="0.6",
+                 eixos=[Eixo(jba.media("valor_pct_mediana"), "cols", titulo="Valor (% da mediana do grupo)", log=True),
+                        Eixo(jba.media("eixo_fronteira"), "rows", titulo="Nota (abaixo de 1) ou além da fronteira")],
+                 linha_ref=(jba.media("eixo_fronteira"), 1, "Fronteira"))
+    t = Planilha("Baratos: eficientes baratos", jba, linhas=[jba.d("jogador"), jba.d("grupo"), jba.d("pct_mediana_txt"),
+                                                         jba.d("cruzada_txt")],
+                 marca="Text", texto=jba.media("cruzada"), ajuste="fit-width",
                  tabela={"tam": 10, "larg": [240, 100, 95, 70], "ocultar_medida": True},
-                 filtros=[Filtro(jog.d("barato"), ["Sim"]), Filtro(jog.d("posicao"), None, grupo=2)],
-                 ordem=(jog.d("jogador"), jog.media("cruzada"), "DESC"))
+                 filtros=[Filtro(jba.d("barato"), ["Sim"]), Filtro(jba.d("posicao"), None, todas=True)],
+                 ordem=(jba.d("jogador"), jba.media("cruzada"), "DESC"))
     pn.planilha(d, caixa(r1, 64))
     pn.planilha(t, caixa(r2, 44))
-    pn.filtro(d, jog.d("posicao"), (rf[0] + 120, rf[1] + 22, rf[2] - 16, rf[3] - 18))
+    pn.filtro(d, jba.d("posicao"), (rf[0] + 120, rf[1] + 22, rf[2] - 16, rf[3] - 18))
     botoes_menu(pn)
     out.append(pn)
 
@@ -265,7 +266,7 @@ def paginas(j, c, F):
                      "50 em tudo.\nPasse o mouse numa barra para ver o peso da categoria na nota.",
                      420, 13, "r", CINZA_TXT)
     pn = Painel("jogador", nome["jogador"], p.salvar(FUNDOS))
-    fj = lambda: Filtro(jc.d("jogador"), [JOGADOR_INICIAL], grupo=3)
+    fj = lambda: Filtro(jc.d("jogador"), [JOGADOR_INICIAL], todas=True)
     for k_, col in enumerate(["situacao", "nota_txt", "posicao_txt", "valor_txt"]):
         pn.planilha(kpi(f"Jogador: {col}", jc, jc.d(col), tam=17, filtros=[fj()]), kp[k_])
     bj = Planilha("Jogador: categorias", jc, linhas=[jc.d("categoria")], colunas=[jc.media("percentil")], cor=PRETO,
@@ -289,22 +290,22 @@ def paginas(j, c, F):
     p.cartao(*rd, "Nota média x pontos por jogo", "Preto: Série A. Vermelho: Série B.")
     p.cartao(*rt, "Clubes pelo percentual de eficientes")
     pn = Painel("clubes", nome["clubes"], p.salvar(FUNDOS))
-    fs = lambda: Filtro(clu.d("serie"), None, grupo=4)
-    pn.planilha(kpi("Clubes: correlação", clu, clu.calc("calc_corr"), filtros=[fs()]), kp[0])
-    dc = Planilha("Clubes: nota x pontos", clu, linhas=[clu.media("pontos_por_jogo")], colunas=[clu.media("nota_media")],
-                  marca="Circle", cor_campo=clu.d("serie"), detalhe=[clu.d("clube")], texto=clu.d("clube"),
+    fs = lambda: Filtro(ccl.d("serie"), None, todas=True)
+    pn.planilha(kpi("Clubes: correlação", ccl, ccl.calc("calc_corr"), filtros=[fs()]), kp[0])
+    dc = Planilha("Clubes: nota x pontos", ccl, linhas=[ccl.media("pontos_por_jogo")], colunas=[ccl.media("nota_media")],
+                  marca="Circle", cor_campo=ccl.d("serie"), detalhe=[ccl.d("clube")], texto=ccl.d("clube"),
                   rotulos=True, filtros=[fs()], tamanho="0.5", fonte_rot=9,
-                  eixos=[Eixo(clu.media("nota_media"), "cols", titulo="Nota média dos jogadores",
+                  eixos=[Eixo(ccl.media("nota_media"), "cols", titulo="Nota média dos jogadores",
                                 minimo=round(c["nota_media"].min() - 0.02, 2), maximo=round(c["nota_media"].max() + 0.02, 2)),
-                         Eixo(clu.media("pontos_por_jogo"), "rows", titulo="Pontos por jogo")])
-    tc = Planilha("Clubes: percentual de eficientes", clu, linhas=[clu.d("clube"), clu.d("serie"), clu.d("pct_txt"),
-                                                                   clu.d("nota_txt"), clu.d("ppj_txt")],
-                  marca="Text", texto=clu.media("pontos_por_jogo"), filtros=[fs()], ajuste="fit-width",
+                         Eixo(ccl.media("pontos_por_jogo"), "rows", titulo="Pontos por jogo")])
+    tc = Planilha("Clubes: percentual de eficientes", ccl, linhas=[ccl.d("clube"), ccl.d("serie"), ccl.d("pct_txt"),
+                                                                   ccl.d("nota_txt"), ccl.d("ppj_txt")],
+                  marca="Text", texto=ccl.media("pontos_por_jogo"), filtros=[fs()], ajuste="fit-width",
                   tabela={"tam": 10, "larg": [170, 70, 95, 90, 110], "ocultar_medida": True},
-                  ordem=(clu.d("clube"), clu.media("pct_eficientes"), "DESC"))
+                  ordem=(ccl.d("clube"), ccl.media("pct_eficientes"), "DESC"))
     pn.planilha(dc, caixa(rd, 64))
     pn.planilha(tc, caixa(rt, 44))
-    pn.filtro(dc, clu.d("serie"), (rs[0] + 100, rs[1] + 22, rs[2] - 16, rs[3] - 18))
+    pn.filtro(dc, ccl.d("serie"), (rs[0] + 100, rs[1] + 22, rs[2] - 16, rs[3] - 18))
     botoes_menu(pn)
     out.append(pn)
 
@@ -317,22 +318,22 @@ def paginas(j, c, F):
     p.cartao(*rd, "Nota do clube (1 = na fronteira)", "Preto: Série A. Vermelho: Série B.")
     p.cartao(*rt, "Receita e eficiência por clube", "Acima do esperado: nota do clube menos a esperada pela receita.")
     pn = Painel("clube_eficiente", nome["clube_eficiente"], p.salvar(FUNDOS))
-    fs2 = lambda: Filtro(clu.d("serie"), None, grupo=5)
-    no_mod = lambda: Filtro(clu.d("no_modelo"), ["Sim"])
-    pn.planilha(kpi("Clube eficiente: no modelo", clu, clu.calc("calc_no_modelo"), filtros=[fs2()]), kp[0])
-    pn.planilha(kpi("Clube eficiente: na fronteira", clu, clu.calc("calc_fronteira"), filtros=[fs2()]), kp[1])
-    be = Planilha("Clube eficiente: nota", clu, linhas=[clu.d("clube")], colunas=[clu.media("eficiencia_clube")],
-                  cor_campo=clu.d("serie"), texto=clu.media("eficiencia_clube"), rotulos=True,
-                  filtros=[fs2(), no_mod()], ordem=(clu.d("clube"), clu.media("eficiencia_clube"), "DESC"),
-                  eixos=[Eixo(clu.media("eficiencia_clube"), "cols", minimo=0.4, maximo=1.05)], fonte_rot=9)
-    te = Planilha("Clube eficiente: receita", clu, linhas=[clu.d("clube"), clu.d("col_txt"), clu.d("receita_txt"),
-                                                           clu.d("efic_txt"), clu.d("acima_txt")],
-                  marca="Text", texto=clu.media("acima_esperado"), filtros=[fs2(), no_mod()], ajuste="fit-width",
+    fs2 = lambda: Filtro(cce.d("serie"), None, todas=True)
+    no_mod = lambda: Filtro(cce.d("no_modelo"), ["Sim"])
+    pn.planilha(kpi("Clube eficiente: no modelo", cce, cce.calc("calc_no_modelo"), filtros=[fs2()]), kp[0])
+    pn.planilha(kpi("Clube eficiente: na fronteira", cce, cce.calc("calc_fronteira"), filtros=[fs2()]), kp[1])
+    be = Planilha("Clube eficiente: nota", cce, linhas=[cce.d("clube")], colunas=[cce.media("eficiencia_clube")],
+                  cor_campo=cce.d("serie"), texto=cce.media("eficiencia_clube"), rotulos=True,
+                  filtros=[fs2(), no_mod()], ordem=(cce.d("clube"), cce.media("eficiencia_clube"), "DESC"),
+                  eixos=[Eixo(cce.media("eficiencia_clube"), "cols", minimo=0.4, maximo=1.05)], fonte_rot=9)
+    te = Planilha("Clube eficiente: receita", cce, linhas=[cce.d("clube"), cce.d("col_txt"), cce.d("receita_txt"),
+                                                           cce.d("efic_txt"), cce.d("acima_txt")],
+                  marca="Text", texto=cce.media("acima_esperado"), filtros=[fs2(), no_mod()], ajuste="fit-width",
                   tabela={"tam": 10, "larg": [170, 50, 110, 60, 130], "ocultar_medida": True},
-                  ordem=(clu.d("clube"), clu.media("receita_2025_mi"), "DESC"))
+                  ordem=(cce.d("clube"), cce.media("receita_2025_mi"), "DESC"))
     pn.planilha(be, caixa(rd, 64))
     pn.planilha(te, caixa(rt, 64))
-    pn.filtro(be, clu.d("serie"), (rs[0] + 100, rs[1] + 22, rs[2] - 16, rs[3] - 18))
+    pn.filtro(be, cce.d("serie"), (rs[0] + 100, rs[1] + 22, rs[2] - 16, rs[3] - 18))
     botoes_menu(pn)
     out.append(pn)
 

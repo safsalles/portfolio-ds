@@ -78,6 +78,8 @@ The dashboard itself is in Portuguese.
 - **DAX:** measures for revenue, orders, ticket, freight as % of price, previous month, share by class, and the action-group column (`powerquery/medidas.dax`).
 - **Text-based project (PBIP):** the dashboard is also saved as a Power BI project (`powerbi/pbip/`), with the model in TMDL and the pages in PBIR. Formats, descriptions and helper columns were set through the Power BI modeling MCP server; the theme and layout by editing the project files.
 
+**Also in Tableau**, with the same six pages and the same numbers (in Portuguese: [home](docs/tableau-0-inicio.jpg), [revenue](docs/tableau-1-receita.jpg), [price](docs/tableau-2-preco.jpg), [sensitivity](docs/tableau-3-sensibilidade.jpg), [products](docs/tableau-4-produtos.jpg), [limits](docs/tableau-5-limites.jpg)). The region filter on the Revenue page changes the numbers, the line and the top 10 categories together. On the Sensitivity page, the bar and the 95% interval share one axis (dual axis), as in Power BI.
+
 ## Steps and methods
 
 ```mermaid
@@ -132,6 +134,7 @@ py -m pytest -q
 `rodar_tudo.py` redoes the whole analysis from the raw CSVs and writes to `data/` the tables used by Power BI and `resultados.json`. A test checks that the numbers in this README and in the Portuguese README come from that file.
 
 3. Power BI: follow `powerquery/README.md` (set the path in `00_PastaDados.m`) or open the project `powerbi/pbip/pricing-olist.pbip` and, in Transform data, change the `PastaDados` query to the `data\` folder on your computer before refreshing.
+4. Tableau: `py tableau/gerar_tableau.py` rebuilds the workbook `tableau/vasco-mercados.twb` (data sheet, page backgrounds and dashboards) from the raw CSVs and `data/`. When opening it in Tableau Public, choose "Regenerate extract" for each data source.
 
 ## Structure
 
@@ -141,6 +144,7 @@ tests/          tests with hand-built and synthetic data
 notebooks/      step-by-step analysis
 powerquery/     M queries, DAX measures and the Power BI guide
 powerbi/pbip/   Power BI project in text format (TMDL model and PBIR pages)
+tableau/        generator for the Tableau version of the dashboard (the script rebuilds the workbook)
 data/           output tables, resultados.json and ACHADOS.md (raw CSVs stay out of git)
 docs/           dashboard screenshots
 ```

@@ -76,6 +76,8 @@ Seis páginas, cada uma com a pergunta de negócio no topo e a resposta em uma l
 - **DAX:** medidas de receita, pedidos, ticket, frete como % do preço, mês anterior, participação por classe e a coluna do grupo de ação (`powerquery/medidas.dax`).
 - **Projeto em texto (PBIP):** o painel também está salvo como projeto do Power BI (`powerbi/pbip/`), com o modelo em TMDL e as páginas em PBIR. Formatos, descrições e colunas auxiliares foram ajustados pelo servidor MCP de modelagem do Power BI; o tema e o layout, editando os arquivos do projeto.
 
+**Também em Tableau**, com as mesmas seis páginas e os mesmos números ([início](docs/tableau-0-inicio.jpg), [receita](docs/tableau-1-receita.jpg), [preço](docs/tableau-2-preco.jpg), [sensibilidade](docs/tableau-3-sensibilidade.jpg), [produtos](docs/tableau-4-produtos.jpg), [limites](docs/tableau-5-limites.jpg)). O filtro de região da página Receita muda os números, a linha e as 10 maiores categorias juntos. Na Sensibilidade, barra e intervalo de 95% dividem o mesmo eixo (eixo duplo), como no Power BI.
+
 ## Etapas e métodos
 
 ```mermaid
@@ -131,6 +133,8 @@ py -m pytest -q
 
 3. Power BI: siga o roteiro de `powerquery/README.md` (ajuste o caminho em `00_PastaDados.m`) ou abra o projeto `powerbi/pbip/pricing-olist.pbip` e troque o caminho da consulta `PastaDados` (Transformar dados) pela pasta `data\` no seu computador antes de atualizar.
 
+4. Tableau: `py tableau/gerar_tableau.py` refaz a pasta de trabalho `tableau/vasco-mercados.twb` (planilha de dados, fundos das páginas e painéis) a partir dos CSVs brutos e de `data/`. Ao abrir no Tableau Public, escolha "Gerar novamente a extração" em cada fonte.
+
 ## Estrutura
 
 ```
@@ -139,6 +143,7 @@ tests/          testes com dados construídos à mão e sintéticos
 notebooks/      análise passo a passo
 powerquery/     consultas M, medidas DAX e roteiro do Power BI
 powerbi/pbip/   projeto do Power BI em formato texto (modelo TMDL e páginas PBIR)
+tableau/        gerador da versão Tableau do painel (a pasta de trabalho é refeita pelo script)
 data/           tabelas de saída, resultados.json e ACHADOS.md (os CSVs brutos ficam fora do git)
 docs/           capturas do painel
 ```

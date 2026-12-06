@@ -70,20 +70,22 @@ class Pagina:
     def largura(self, txt, tam=13, peso="r"):
         return self.d.textlength(txt, font=fonte(tam, peso)) / S
 
-    def texto_quebrado(self, x, y, txt, largura, tam=13, peso="r", cor=PRETO, entre=1.45):
-        """Quebra em linhas que cabem na largura; \n começa parágrafo novo. Devolve o y depois do texto."""
+    def texto_quebrado(self, x, y, txt, largura, tam=13, peso="r", cor=PRETO, entre=1.45, centro=False):
+        """Quebra em linhas que cabem na largura; \n começa parágrafo novo. Devolve o y depois do texto.
+        centro=True: x é o meio da caixa e cada linha sai centralizada."""
         f = fonte(tam, peso)
+        ancora = "ma" if centro else "la"
         for par in txt.split("\n"):
             linha = ""
             for palavra in par.split(" "):
                 teste = (linha + " " + palavra).strip()
                 if self.d.textlength(teste, font=f) / S > largura and linha:
-                    self.texto(x, y, linha, tam, peso, cor)
+                    self.texto(x, y, linha, tam, peso, cor, ancora)
                     y += tam * entre
                     linha = palavra
                 else:
                     linha = teste
-            self.texto(x, y, linha, tam, peso, cor)
+            self.texto(x, y, linha, tam, peso, cor, ancora)
             y += tam * entre + (tam * 0.6 if par else 0)
         return y
 
@@ -109,10 +111,16 @@ class Pagina:
                 meio = min(60, (x1 - x0) / 2 - 6)
                 self.d.rectangle(z(cx - meio, 68, cx + meio, 72), fill=VERMELHO)
 
-    def titulo(self, titulo, subtitulo=""):
+    def titulo(self, titulo, subtitulo="", largura=1350):
+        """largura: do subtítulo (menor quando há um filtro à direita do título)."""
         self.texto(24, 86, titulo, 22, "g")
         if subtitulo:
-            self.texto_quebrado(24, 122, subtitulo, 1350, 13.5, "r", CINZA_TXT, 1.3)
+            self.texto_quebrado(24, 122, subtitulo, largura, 13.5, "r", CINZA_TXT, 1.3)
+
+    def botao(self, x0, y0, x1, y1, rotulo):
+        """Botão preto desenhado (o clique vem de um botão transparente do Tableau por cima)."""
+        self.d.rounded_rectangle(z(x0, y0, x1, y1), radius=6 * S, fill=PRETO)
+        self.texto((x0 + x1) / 2, (y0 + y1) / 2, rotulo, 12.5, "b", "white", "mm")
 
     def cartao(self, x0, y0, x1, y1, titulo=None, sub=None, cor="white"):
         """Cartão arredondado sem borda nem sombra; título em Georgia, subtítulo em cinza."""
