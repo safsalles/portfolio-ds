@@ -1,0 +1,114 @@
+table segmentos
+	lineageTag: cac07a0e-015a-5387-a16e-7db4e657be8a
+
+	column ordem
+		dataType: int64
+		formatString: 0
+		lineageTag: 479d7115-a7e2-504f-b644-a34e9d0b0168
+		summarizeBy: none
+		sourceColumn: ordem
+
+	column segmento
+		dataType: string
+		lineageTag: 3ef90cb1-3cbb-5695-8118-541e6c0a7b51
+		summarizeBy: none
+		sourceColumn: segmento
+		sortByColumn: ordem
+
+	column clientes
+		dataType: int64
+		formatString: #,0
+		lineageTag: 1ed09f1f-d88f-5422-8b2e-952fbd57b1a0
+		summarizeBy: none
+		sourceColumn: clientes
+
+	column recencia_media
+		dataType: double
+		formatString: #,0
+		lineageTag: 924d3180-1def-5e27-a273-d9da22d8d985
+		summarizeBy: none
+		sourceColumn: recencia_media
+
+	column frequencia_media
+		dataType: double
+		formatString: 0.00
+		lineageTag: 26711bc8-16f0-5638-b161-7f075ba4bee3
+		summarizeBy: none
+		sourceColumn: frequencia_media
+
+	column monetario_medio
+		dataType: double
+		formatString: "US$ "#,0.00
+		lineageTag: 0c8c56a9-9065-5cdf-81f8-353097224e18
+		summarizeBy: none
+		sourceColumn: monetario_medio
+
+	column pct_clientes
+		dataType: double
+		lineageTag: a18886a7-3c46-5101-9370-b56ea29f3d3d
+		summarizeBy: none
+		sourceColumn: pct_clientes
+
+	column pct_receita
+		dataType: double
+		lineageTag: 7b3efd35-89dc-5538-a325-7b0a3b800634
+		summarizeBy: none
+		sourceColumn: pct_receita
+
+	column acao
+		dataType: string
+		lineageTag: 0aa5c78e-f654-5f0f-ae36-d47fc08acb6a
+		summarizeBy: none
+		sourceColumn: acao
+
+	/// Parte dos clientes do RFM em cada segmento.
+	measure '% dos clientes' = SUM ( segmentos[pct_clientes] )
+		formatString: 0.0%
+		lineageTag: ee6c3a90-38ca-5008-bf08-526184c357e9
+
+	/// Parte da receita gerada por cada segmento.
+	measure '% da receita' = SUM ( segmentos[pct_receita] )
+		formatString: 0.0%
+		lineageTag: 58c4f3ea-3a1a-56dd-b425-f869f5121581
+
+	/// Clientes fiéis de alto valor.
+	measure 'Clientes Fiéis' = CALCULATE ( SUM ( segmentos[clientes] ), segmentos[segmento] = "Fiéis de alto valor" )
+		formatString: #,0
+		lineageTag: 6a5aa907-2814-54fa-896b-cf3739747252
+
+	/// Clientes recentes de 1 compra.
+	measure 'Clientes Recentes' = CALCULATE ( SUM ( segmentos[clientes] ), segmentos[segmento] = "Recentes de 1 compra" )
+		formatString: #,0
+		lineageTag: 8b18619f-3022-5f0a-b313-c0299dc9b670
+
+	/// Clientes em risco.
+	measure 'Clientes Em risco' = CALCULATE ( SUM ( segmentos[clientes] ), segmentos[segmento] = "Em risco" )
+		formatString: #,0
+		lineageTag: c70564a2-6d2d-51bf-a019-040f1343e675
+
+	/// Clientes perdidos.
+	measure 'Clientes Perdidos' = CALCULATE ( SUM ( segmentos[clientes] ), segmentos[segmento] = "Perdidos" )
+		formatString: #,0
+		lineageTag: c744957d-4cad-507d-9dbe-95de0af59f03
+
+	/// Parte da receita que vem dos fiéis de alto valor.
+	measure '% da receita dos fiéis' = CALCULATE ( SUM ( segmentos[pct_receita] ), segmentos[segmento] = "Fiéis de alto valor" )
+		formatString: 0.0%
+		lineageTag: 41f1dbee-ad09-57e9-b774-fccadced70d3
+
+	/// Cor da barra de receita: vermelho só nos fiéis.
+	measure 'Cor da receita' = IF ( SELECTEDVALUE ( segmentos[segmento] ) = "Fiéis de alto valor", "#D62828", "#111111" )
+		lineageTag: c4e704d3-9f57-5b3d-a0c4-f11bb29e9bf6
+
+	partition segmentos = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "segmentos.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"ordem", Int64.Type}, {"segmento", type text}, {"clientes", Int64.Type}, {"recencia_media", type number}, {"frequencia_media", type number}, {"monetario_medio", type number}, {"pct_clientes", type number}, {"pct_receita", type number}, {"acao", type text}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

@@ -10,6 +10,8 @@ Everything runs inside BigQuery (SQL and BigQuery ML) without moving the data ou
 
 Other dashboard pages: [Home](imagens/painel-inicio.png) · [Customers](imagens/painel-clientes.png) · [Demand](imagens/painel-demanda.png) · [Method and limits](imagens/painel-metodo.png)
 
+The same dashboard also exists in **Power BI** (folder `powerbi/`), with the same five pages and numbers (in Portuguese): [Home](imagens/powerbi-inicio.jpg) · [Customers](imagens/powerbi-clientes.jpg) · [Repurchase](imagens/powerbi-recompra.jpg) · [Demand](imagens/powerbi-demanda.jpg) · [Method and limits](imagens/powerbi-metodo.jpg)
+
 ## Data
 
 `bigquery-public-data.thelook_ecommerce`, a **synthetic** clothing store from Google. I took a snapshot into my own dataset (`thelook_ml`) cut at 2026-12-01, because the public table is regenerated daily and the numbers would drift. The snapshot has **175,474** items sold, **121,421** orders and **77,895** customers, from 2019-01-11 to 2026-11-30. Of the items, **15.0%** were cancelled and **10.0%** returned.
@@ -90,6 +92,11 @@ Tableau Public cannot connect to BigQuery, so the dashboard reads `resultados/ta
 
 The `.twb` stores paths from this machine, so it stays out of git; the scripts rebuild it on any computer.
 
+### Power BI dashboard
+
+1. `python powerbi/gerar_pbip.py` prepares the tables in `powerbi/dados/` (from `resultados/`) and builds the project `powerbi/vasco-moda.pbip` (model and five pages).
+2. Open the `.pbip` in Power BI Desktop, set the `PastaDados` parameter (Transform data > Manage parameters) to the `powerbi/dados/` folder on your machine and click Refresh.
+
 ## Structure
 
 ```
@@ -97,7 +104,8 @@ sql/          01 snapshot · 02 exploration · 03 RFM · 04 repurchase table · 
 scripts/      rodar.py (runs the SQL) · exportar.py (CSV) · rodar_tudo.py (all + json)
 resultados/   CSVs, tableau.xlsx and resultados.json
 tableau/      desenhar_paginas.py (backgrounds) · gerar_twb.py (workbook) · assets/ (logo)
-imagens/      screenshots of the five dashboard pages
+powerbi/      gerar_pbip.py (builds the dashboard) · dados/ (dashboard tables) · vasco-moda.pbip
+imagens/      screenshots of the five dashboard pages (Tableau and Power BI)
 tests/        test_readme.py
 ```
 

@@ -1,0 +1,2 @@
+clientes,pedidos,receita_liquida,pct_devolvidos,pct_cancelados,clientes_rfm,auc_arvores,auc_logistica,taxa_recompra_teste,lift_decil1,captura_top3,clientes_acima_15pct,wape_arima_total,wape_ingenuo_total,series,arima_vence
+77895,121421,7862920.6,0.09960000000000001,0.1503,64502,0.679133,0.673441,0.057578,2.74,0.5776,1394,0.2212,0.231,9,5

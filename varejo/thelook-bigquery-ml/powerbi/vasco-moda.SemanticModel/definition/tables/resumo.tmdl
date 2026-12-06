@@ -1,0 +1,184 @@
+table resumo
+	lineageTag: 9587b7f7-84de-5dd2-a565-a42f2a3cb783
+
+	column clientes
+		dataType: int64
+		formatString: 0
+		lineageTag: 04e4817b-4319-5a86-93cf-12aac64a3ac6
+		summarizeBy: none
+		sourceColumn: clientes
+
+	column pedidos
+		dataType: int64
+		formatString: 0
+		lineageTag: 5f25eacc-7911-5808-b491-930ebc1af621
+		summarizeBy: none
+		sourceColumn: pedidos
+
+	column receita_liquida
+		dataType: double
+		lineageTag: 98e8250a-58ee-5662-bef0-228a12c75b10
+		summarizeBy: none
+		sourceColumn: receita_liquida
+
+	column pct_devolvidos
+		dataType: double
+		lineageTag: 2d384735-de39-5032-bbb7-60a0d68ae556
+		summarizeBy: none
+		sourceColumn: pct_devolvidos
+
+	column pct_cancelados
+		dataType: double
+		lineageTag: 20e53a58-2c0e-5dc8-98f3-9b755d40d510
+		summarizeBy: none
+		sourceColumn: pct_cancelados
+
+	column clientes_rfm
+		dataType: int64
+		formatString: 0
+		lineageTag: 537a38d6-285a-5623-ac80-a12f38b40786
+		summarizeBy: none
+		sourceColumn: clientes_rfm
+
+	column auc_arvores
+		dataType: double
+		lineageTag: 98b56b9b-e37b-5616-bb2a-018897fa9290
+		summarizeBy: none
+		sourceColumn: auc_arvores
+
+	column auc_logistica
+		dataType: double
+		lineageTag: 381ec96a-d0cc-5017-8f60-95987ae81e4f
+		summarizeBy: none
+		sourceColumn: auc_logistica
+
+	column taxa_recompra_teste
+		dataType: double
+		lineageTag: f1e517b3-8376-5bfe-b36d-0d2bd6d3a6e9
+		summarizeBy: none
+		sourceColumn: taxa_recompra_teste
+
+	column lift_decil1
+		dataType: double
+		lineageTag: 5fef22c8-ac39-599b-b17a-639772ca842f
+		summarizeBy: none
+		sourceColumn: lift_decil1
+
+	column captura_top3
+		dataType: double
+		lineageTag: a55db8a3-8350-5673-b177-7857760d8f92
+		summarizeBy: none
+		sourceColumn: captura_top3
+
+	column clientes_acima_15pct
+		dataType: int64
+		formatString: 0
+		lineageTag: 34406fc8-dcd9-5a90-a0d9-0891d546526b
+		summarizeBy: none
+		sourceColumn: clientes_acima_15pct
+
+	column wape_arima_total
+		dataType: double
+		lineageTag: fe46748e-5a46-58e2-b1a9-29c2ba0573d0
+		summarizeBy: none
+		sourceColumn: wape_arima_total
+
+	column wape_ingenuo_total
+		dataType: double
+		lineageTag: bd95a2d3-646b-5b0b-bab7-a1bbae4fb4c0
+		summarizeBy: none
+		sourceColumn: wape_ingenuo_total
+
+	column series
+		dataType: int64
+		formatString: 0
+		lineageTag: 234434d3-8909-521e-89b7-cf45feb20917
+		summarizeBy: none
+		sourceColumn: series
+
+	column arima_vence
+		dataType: int64
+		formatString: 0
+		lineageTag: ac61ec1a-2166-5acc-9b71-81dad2ca8bf6
+		summarizeBy: none
+		sourceColumn: arima_vence
+
+	/// Clientes com pelo menos um pedido na foto da base.
+	measure 'Clientes com pedido' = SUM ( resumo[clientes] )
+		formatString: #,0
+		lineageTag: 1038f968-c403-5521-bd8e-828cde08b17a
+
+	/// Pedidos na foto da base (01/12/2026).
+	measure 'Total de pedidos' = SUM ( resumo[pedidos] )
+		formatString: #,0
+		lineageTag: 766945a6-e273-5459-8122-10453e0187f5
+
+	/// Receita sem itens cancelados e devolvidos, todo o período.
+	measure 'Receita líquida' = SUM ( resumo[receita_liquida] )
+		formatString: "US$ "#,0
+		lineageTag: dc125ef9-2dad-5716-ae8c-4e5dd899a4a1
+
+	/// Receita líquida em milhões de US$, como texto para o cartão.
+	measure 'Receita líquida (mi)' = FORMAT ( SUM ( resumo[receita_liquida] ) / 1000000, "0.00" ) & " mi"
+		lineageTag: 8a16696e-4212-5a14-98da-805a08501526
+
+	/// Parte dos itens com status Returned.
+	measure 'Itens devolvidos %' = SUM ( resumo[pct_devolvidos] )
+		formatString: 0.0%
+		lineageTag: 6a45792b-e7ef-587f-9dd5-55d14378e89b
+
+	/// Parte dos itens com status Cancelled.
+	measure 'Itens cancelados %' = SUM ( resumo[pct_cancelados] )
+		formatString: 0.0%
+		lineageTag: 0f488895-b322-5dff-9c2d-0929678cca2b
+
+	/// AUC das árvores com boosting no teste.
+	measure 'AUC árvores' = SUM ( resumo[auc_arvores] )
+		formatString: 0.000
+		lineageTag: 4fcee106-839a-5bf4-a8b0-186a98592f49
+
+	/// AUC da regressão logística no teste.
+	measure 'AUC logística' = SUM ( resumo[auc_logistica] )
+		formatString: 0.000
+		lineageTag: 92cbf866-58ca-5952-9239-1912c8b57e29
+
+	/// Quantas vezes a recompra dos 10% de cima supera a média.
+	measure 'Lift 1º decil' = FORMAT ( SUM ( resumo[lift_decil1] ), "0.00" ) & "×"
+		lineageTag: 95544fd1-0927-5915-a209-945cbda1a698
+
+	/// Parte das recompras que cai nos 3 primeiros decis.
+	measure 'Captura 30% de cima' = SUM ( resumo[captura_top3] )
+		formatString: 0.0%
+		lineageTag: fef31f8e-eaf7-540c-849c-c8e68b70ab47
+
+	/// Clientes pontuados hoje com probabilidade de recompra acima de 15%.
+	measure 'Clientes acima de 15%' = SUM ( resumo[clientes_acima_15pct] )
+		formatString: #,0
+		lineageTag: 15242908-b183-5d6a-9622-bf63d20cf0a6
+
+	/// Erro do ARIMA_PLUS no total da loja (13 semanas de teste).
+	measure 'WAPE ARIMA total' = SUM ( resumo[wape_arima_total] )
+		formatString: 0.0%
+		lineageTag: fedd2f3a-7774-592e-96a5-018e1cad76f6
+
+	/// Erro do modelo ingênuo (média de 4 semanas) no total da loja.
+	measure 'WAPE ingênuo total' = SUM ( resumo[wape_ingenuo_total] )
+		formatString: 0.0%
+		lineageTag: 7c3dfaac-82d1-5fc1-8e31-03355fa65f35
+
+	/// Em quantas séries o ARIMA_PLUS erra menos que o ingênuo.
+	measure 'Séries que o ARIMA ganha' = FORMAT ( SUM ( resumo[arima_vence] ), "0" ) & " de " & FORMAT ( SUM ( resumo[series] ), "0" )
+		lineageTag: d31651a3-1bef-504e-9bd6-2f19c9c5f638
+
+	partition resumo = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "resumo.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"clientes", Int64.Type}, {"pedidos", Int64.Type}, {"receita_liquida", type number}, {"pct_devolvidos", type number}, {"pct_cancelados", type number}, {"clientes_rfm", Int64.Type}, {"auc_arvores", type number}, {"auc_logistica", type number}, {"taxa_recompra_teste", type number}, {"lift_decil1", type number}, {"captura_top3", type number}, {"clientes_acima_15pct", Int64.Type}, {"wape_arima_total", type number}, {"wape_ingenuo_total", type number}, {"series", Int64.Type}, {"arima_vence", Int64.Type}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

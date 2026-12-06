@@ -10,6 +10,8 @@ Tudo roda dentro do BigQuery (SQL e BigQuery ML), sem tirar os dados de lá. O P
 
 Outras páginas do painel: [Início](imagens/painel-inicio.png) · [Clientes](imagens/painel-clientes.png) · [Demanda](imagens/painel-demanda.png) · [Método e limites](imagens/painel-metodo.png)
 
+O mesmo painel também existe no **Power BI** (pasta `powerbi/`), com as mesmas cinco páginas e os mesmos números: [Início](imagens/powerbi-inicio.jpg) · [Clientes](imagens/powerbi-clientes.jpg) · [Recompra](imagens/powerbi-recompra.jpg) · [Demanda](imagens/powerbi-demanda.jpg) · [Método e limites](imagens/powerbi-metodo.jpg)
+
 ## Base
 
 `bigquery-public-data.thelook_ecommerce`, uma loja de roupas **sintética** do Google. Fiz uma foto da base no meu próprio dataset (`thelook_ml`) com corte em 2026-12-01, porque a base pública é regerada todo dia e os números mudariam. A foto tem **175.474** itens vendidos, **121.421** pedidos e **77.895** clientes, de 2019-01-11 a 2026-11-30. Dos itens, **15,0%** foram cancelados e **10,0%** devolvidos.
@@ -90,6 +92,11 @@ O Tableau Public não conecta no BigQuery, então o painel lê `resultados/table
 
 O `.twb` guarda caminhos desta máquina e por isso fica fora do git; os scripts o refazem em qualquer computador.
 
+### Painel no Power BI
+
+1. `python powerbi/gerar_pbip.py` prepara as tabelas em `powerbi/dados/` (a partir de `resultados/`) e gera o projeto `powerbi/vasco-moda.pbip` (modelo e cinco páginas).
+2. Abra o `.pbip` no Power BI Desktop, troque o parâmetro `PastaDados` (Transformar dados > Gerenciar parâmetros) para o caminho da pasta `powerbi/dados/` na sua máquina e clique em Atualizar.
+
 ## Estrutura
 
 ```
@@ -97,7 +104,8 @@ sql/          01 foto · 02 exploração · 03 RFM · 04 base de recompra · 05 
 scripts/      rodar.py (executa os SQL) · exportar.py (CSV) · rodar_tudo.py (tudo + json)
 resultados/   CSVs, tableau.xlsx e resultados.json
 tableau/      desenhar_paginas.py (fundos) · gerar_twb.py (pasta de trabalho) · assets/ (logo)
-imagens/      prints das cinco páginas do painel
+powerbi/      gerar_pbip.py (gera o painel) · dados/ (tabelas do painel) · vasco-moda.pbip
+imagens/      prints das cinco páginas do painel (Tableau e Power BI)
 tests/        test_readme.py
 ```
 

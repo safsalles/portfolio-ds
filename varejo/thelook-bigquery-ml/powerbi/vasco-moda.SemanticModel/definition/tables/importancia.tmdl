@@ -1,0 +1,32 @@
+table importancia
+	lineageTag: 3916233a-10f1-5b42-b6ba-18827074f9bd
+
+	column variavel
+		dataType: string
+		lineageTag: 35fce253-b1b2-56df-8474-a78f8750e16f
+		summarizeBy: none
+		sourceColumn: variavel
+
+	column ganho
+		dataType: double
+		lineageTag: 4e3e9e68-b587-5f62-ae22-a9a37bc2556a
+		summarizeBy: none
+		sourceColumn: ganho
+
+	/// Ganho de informação da variável nas árvores.
+	measure 'Ganho de informação' = SUM ( importancia[ganho] )
+		formatString: 0.0
+		lineageTag: c9273e98-2716-5966-a8dc-71ed130cf408
+
+	partition importancia = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "importancia.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"variavel", type text}, {"ganho", type number}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

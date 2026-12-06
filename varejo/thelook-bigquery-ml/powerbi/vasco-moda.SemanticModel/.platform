@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "vasco-moda"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "4b0c75ce-7de1-5e45-9cb8-2c54165513b5"
+  }
+}

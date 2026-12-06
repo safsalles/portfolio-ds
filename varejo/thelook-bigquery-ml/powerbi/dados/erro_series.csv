@@ -1,0 +1,10 @@
+ordem,serie,wape_arima,wape_ingenuo,melhor
+1,Total da loja,0.2212,0.231,ARIMA
+2,Outerwear & Coats,0.2832,0.2979,ARIMA
+3,Jeans,0.2596,0.181,Ingênuo
+4,Sweaters,0.3213,0.2786,Ingênuo
+5,Fashion Hoodies & Sweatshirts,0.236,0.2509,ARIMA
+6,Suits & Sport Coats,0.2755,0.302,ARIMA
+7,Swim,0.3022,0.3029,ARIMA
+8,Sleep & Lounge,0.3566,0.3028,Ingênuo
+9,Shorts,0.2685,0.1771,Ingênuo

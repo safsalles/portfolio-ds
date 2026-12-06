@@ -1,0 +1,33 @@
+table selecao_k
+	lineageTag: a3412987-5d16-5de1-a94e-7d05c110b00d
+
+	column k
+		dataType: int64
+		formatString: 0
+		lineageTag: 27304d09-b2c8-52d7-82d1-5c869dea3e32
+		summarizeBy: none
+		sourceColumn: k
+
+	column davies_bouldin
+		dataType: double
+		lineageTag: 35aaf303-23cf-5d14-8359-9aa15a0945ef
+		summarizeBy: none
+		sourceColumn: davies_bouldin
+
+	/// Índice Davies-Bouldin do k-means (menor é melhor).
+	measure 'Davies-Bouldin' = SUM ( selecao_k[davies_bouldin] )
+		formatString: 0.00
+		lineageTag: 620d517c-1575-5505-b5e6-eaacc0536783
+
+	partition selecao_k = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "selecao_k.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"k", Int64.Type}, {"davies_bouldin", type number}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

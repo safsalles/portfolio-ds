@@ -1,0 +1,55 @@
+table lift
+	lineageTag: e0f25aa9-c30e-54d1-ba18-9e9131552c8f
+
+	column decil
+		dataType: int64
+		formatString: 0
+		lineageTag: 0eaa93c3-0d14-56cb-b70a-e157ba1797a4
+		summarizeBy: none
+		sourceColumn: decil
+
+	column decil_txt
+		dataType: string
+		lineageTag: d4e3b2f9-1ee3-5707-be44-f193178464f5
+		summarizeBy: none
+		sourceColumn: decil_txt
+		sortByColumn: decil
+
+	column lift
+		dataType: double
+		lineageTag: 1a12db98-ef02-5492-8972-9fc3c5ce6f07
+		summarizeBy: none
+		sourceColumn: lift
+
+	column captura_acumulada
+		dataType: double
+		lineageTag: 514ed9fc-49c0-5c76-a8b5-4047ae52545d
+		summarizeBy: none
+		sourceColumn: captura_acumulada
+
+	/// Recompra do decil ÷ recompra média.
+	measure 'Lift do decil' = SUM ( lift[lift] )
+		formatString: 0.00
+		lineageTag: 6d26de70-da15-53a3-b73d-709ad4fbe1b1
+
+	/// Parte acumulada das recompras até o decil.
+	measure 'Recompras capturadas' = SUM ( lift[captura_acumulada] )
+		formatString: 0%
+		lineageTag: 06e00588-8a0d-518a-9c8a-e516a2f646e8
+
+	/// Vermelho nos 3 decis que recebem a campanha; cinza nos outros.
+	measure 'Cor do decil' = IF ( MAX ( lift[decil] ) <= 3, "#D62828", "#C9C5C1" )
+		lineageTag: 713cb1b0-201c-50a4-91b7-2a0f941a9f17
+
+	partition lift = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "lift.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"decil", Int64.Type}, {"decil_txt", type text}, {"lift", type number}, {"captura_acumulada", type number}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

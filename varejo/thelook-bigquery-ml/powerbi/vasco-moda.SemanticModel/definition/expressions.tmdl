@@ -1,0 +1,6 @@
+expression PastaDados = "C:\caminho\para\thelook-bigquery-ml\powerbi\dados\"
+	lineageTag: 7a4dc4a5-d371-548d-b7c2-b0305705366c
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Text

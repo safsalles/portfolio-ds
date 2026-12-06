@@ -1,0 +1,57 @@
+table erro_series
+	lineageTag: fb79d9fb-9d3d-578d-9dd1-196087b85203
+
+	column ordem
+		dataType: int64
+		formatString: 0
+		lineageTag: ad322931-eb73-5cf5-8670-47c69d61614c
+		summarizeBy: none
+		sourceColumn: ordem
+
+	column serie
+		dataType: string
+		lineageTag: 7805d41e-9106-5c80-b621-082039516852
+		summarizeBy: none
+		sourceColumn: serie
+		sortByColumn: ordem
+
+	column wape_arima
+		dataType: double
+		lineageTag: d3d9736e-8494-5066-be37-596010f2ba75
+		summarizeBy: none
+		sourceColumn: wape_arima
+
+	column wape_ingenuo
+		dataType: double
+		lineageTag: ae8a2199-47b1-5114-a33c-a76cf98217bb
+		summarizeBy: none
+		sourceColumn: wape_ingenuo
+
+	column melhor
+		dataType: string
+		lineageTag: cda2c5e2-8108-5cca-b268-8d95a490fec1
+		summarizeBy: none
+		sourceColumn: melhor
+
+	/// WAPE do ARIMA_PLUS na série.
+	measure ARIMA = SUM ( erro_series[wape_arima] )
+		formatString: 0.0%
+		lineageTag: 11a9f6e5-713d-59d9-8509-b97be740db69
+
+	/// WAPE do ingênuo na série.
+	measure 'Ingênuo' = SUM ( erro_series[wape_ingenuo] )
+		formatString: 0.0%
+		lineageTag: 618399b6-7f2b-5932-8e1b-a5c30812086f
+
+	partition erro_series = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "erro_series.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"ordem", Int64.Type}, {"serie", type text}, {"wape_arima", type number}, {"wape_ingenuo", type number}, {"melhor", type text}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

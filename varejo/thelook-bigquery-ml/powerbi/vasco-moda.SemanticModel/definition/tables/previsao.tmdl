@@ -1,0 +1,74 @@
+table previsao
+	lineageTag: 7fc6dd7f-8a37-5960-97e4-ef6c3ebc22b2
+
+	column semana
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 90e1dc76-35e9-5b80-aa75-7319271a3333
+		summarizeBy: none
+		sourceColumn: semana
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column categoria
+		dataType: string
+		lineageTag: 71460846-8fde-5827-bd12-2457fc03e42a
+		summarizeBy: none
+		sourceColumn: categoria
+
+	column receita_real
+		dataType: double
+		lineageTag: db7a3860-0f07-5686-affc-227adb4e7ca3
+		summarizeBy: none
+		sourceColumn: receita_real
+
+	column receita_prevista
+		dataType: double
+		lineageTag: 494604b0-0883-5cd1-87be-60126aaee012
+		summarizeBy: none
+		sourceColumn: receita_prevista
+
+	column limite_inf
+		dataType: double
+		lineageTag: 7e7445b2-879a-527c-b6ef-e44604731ac8
+		summarizeBy: none
+		sourceColumn: limite_inf
+
+	column limite_sup
+		dataType: double
+		lineageTag: 77a4e99a-6996-5aba-89ca-3e6c00010fec
+		summarizeBy: none
+		sourceColumn: limite_sup
+
+	/// Receita semanal real (US$).
+	measure Real = SUM ( previsao[receita_real] )
+		formatString: "US$ "#,0
+		lineageTag: fe29795d-331d-541b-8d9e-e6552bc0122b
+
+	/// Previsão do ARIMA_PLUS final (US$).
+	measure Prevista = SUM ( previsao[receita_prevista] )
+		formatString: "US$ "#,0
+		lineageTag: b1177835-329b-5406-96f0-cd012ac88ec4
+
+	/// Limite inferior da faixa de 90%.
+	measure 'Limite inferior' = SUM ( previsao[limite_inf] )
+		formatString: "US$ "#,0
+		lineageTag: abed5a37-7815-5ab6-a70b-9e79958c44c1
+
+	/// Limite superior da faixa de 90%.
+	measure 'Limite superior' = SUM ( previsao[limite_sup] )
+		formatString: "US$ "#,0
+		lineageTag: 53f88391-06f9-5289-82a5-244e44f97c1e
+
+	partition previsao = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "previsao.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"semana", type date}, {"categoria", type text}, {"receita_real", type number}, {"receita_prevista", type number}, {"limite_inf", type number}, {"limite_sup", type number}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

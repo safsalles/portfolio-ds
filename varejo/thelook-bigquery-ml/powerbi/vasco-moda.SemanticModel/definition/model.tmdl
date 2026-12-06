@@ -1,0 +1,21 @@
+model Model
+	culture: pt-BR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: pt-BR
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["PastaDados","resumo","receita_mensal","segmentos","selecao_k","lift","importancia","previsao","erro_series"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table resumo
+ref table receita_mensal
+ref table segmentos
+ref table selecao_k
+ref table lift
+ref table importancia
+ref table previsao
+ref table erro_series
