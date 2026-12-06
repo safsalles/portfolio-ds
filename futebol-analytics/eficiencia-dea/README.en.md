@@ -10,6 +10,8 @@ Who delivers more than their minutes on the pitch and the size of their club wou
 
 Also in **Power BI** (`powerbi/eficiencia-dea.pbip`, 7 pages, e.g. [home](docs/painel-1-inicio.jpg), [low-priced](docs/painel-3-baratos.jpg), [clubs](docs/painel-5-clubes.jpg), [club efficiency](docs/painel-6-clube-eficiente.jpg)). To refresh it, set the `PastaDados` parameter in Transform data to the `powerbi/dados/` folder on your machine.
 
+And in **Tableau**, with the same 7 pages and the same numbers (in Portuguese; e.g. [home](docs/tableau-1-inicio.jpg), [frontier](docs/tableau-2-fronteira.jpg), [low-priced](docs/tableau-3-baratos.jpg), [player](docs/tableau-4-jogador.jpg), [club efficiency](docs/tableau-6-clube-eficiente.jpg)). `python tableau/gerar_tableau.py` rebuilds the workbook `tableau/vasco-scout.twb` from `powerbi/dados/`; when opening it in Tableau Public, choose "Regenerate extract" for each data source.
+
 ## Objective and source paper
 
 The objective of this analysis comes from a paper I published in 2018 with three co-authors:
@@ -480,5 +482,6 @@ The scripts run from this folder and expect a dataset in `../../../dados-fotmob`
 | `09_powerbi_dados.py` | Writes the Power BI dashboard CSVs (`powerbi/dados/`) from the HTML dashboard |
 | `10_clubes_dea.py` | Club efficiency with the 2016 paper's design (revenue in `clubes/`) |
 | `powerbi/construir_pbip.py` | Builds the Power BI project (TMDL model and PBIR report) |
+| `tableau/gerar_tableau.py` | Builds the Tableau workbook (data, page backgrounds and dashboards) |
 
 The models are in [dea.py](dea.py) and the weights in [ahp.py](ahp.py) and [ahp_respostas.json](ahp_respostas.json).

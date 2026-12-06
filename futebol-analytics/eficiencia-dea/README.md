@@ -10,6 +10,8 @@ Quem entrega mais do que os minutos em campo e o tamanho do clube fariam esperar
 
 Também em **Power BI** (`powerbi/eficiencia-dea.pbip`, 7 páginas, ex.: [início](docs/painel-1-inicio.jpg), [baratos](docs/painel-3-baratos.jpg), [clubes](docs/painel-5-clubes.jpg), [clube eficiente](docs/painel-6-clube-eficiente.jpg)). Para atualizar, troque o parâmetro `PastaDados` em Transformar dados pelo caminho da pasta `powerbi/dados/` na sua máquina.
 
+E em **Tableau**, com as mesmas 7 páginas e os mesmos números (ex.: [início](docs/tableau-1-inicio.jpg), [fronteira](docs/tableau-2-fronteira.jpg), [baratos](docs/tableau-3-baratos.jpg), [jogador](docs/tableau-4-jogador.jpg), [clube eficiente](docs/tableau-6-clube-eficiente.jpg)). `python tableau/gerar_tableau.py` refaz a pasta de trabalho `tableau/vasco-scout.twb` a partir de `powerbi/dados/`; ao abrir no Tableau Public, escolha "Gerar novamente a extração" em cada fonte.
+
 ## Objetivo e artigo de origem
 
 O objetivo desta análise vem de um artigo que publiquei em 2018 com três coautores:
@@ -480,5 +482,6 @@ Os scripts rodam nesta pasta e esperam uma base em `../../../dados-fotmob`, que 
 | `09_powerbi_dados.py` | Gera os CSVs do painel Power BI (`powerbi/dados/`) a partir do painel HTML |
 | `10_clubes_dea.py` | Eficiência dos clubes no desenho do artigo de 2016 (receitas em `clubes/`) |
 | `powerbi/construir_pbip.py` | Monta o projeto Power BI (modelo TMDL e relatório PBIR) |
+| `tableau/gerar_tableau.py` | Monta a pasta de trabalho do Tableau (dados, fundos das páginas e painéis) |
 
 Os modelos estão em [dea.py](dea.py) e os pesos em [ahp.py](ahp.py) e [ahp_respostas.json](ahp_respostas.json).

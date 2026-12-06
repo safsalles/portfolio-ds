@@ -1,0 +1,526 @@
+"""Monta pastas de trabalho do Tableau (.twb) no padrão visual A, sem abrir o Tableau.
+
+Peças:
+  Fonte    uma aba de um .xlsx (colunas, campos calculados e paleta de cores por valor)
+  Campo    um campo usado numa planilha (dimensão, soma, média, mínimo, campo calculado)
+  planilha gráfico de barras, linha, dispersão, tabela de texto ou número (KPI)
+  painel   página 1400x800: imagem de fundo (vasco_fundo.py) + planilhas, filtros e botões por cima
+  gerar    junta tudo e grava o .twb
+
+O .twb guarda caminhos absolutos desta máquina; os projetos o deixam fora do git e o refazem por script.
+Ao abrir pela primeira vez, o Tableau pede para recriar a extração de cada fonte ("Gerar novamente a extração").
+"""
+import uuid
+from dataclasses import dataclass, field
+from pathlib import Path
+from xml.sax.saxutils import escape, quoteattr
+
+W, H = 1400, 800
+PRETO, VERMELHO, CINZA_TXT, CINZA_MED, CINZA_CLARO = "#111111", "#D62828", "#4A4745", "#8A8683", "#C9C5C1"
+EXTRACOES = Path.home() / "Documents" / "Meu Repositório do Tableau" / "Fontes de dados"
+
+
+def uid():
+    return "{" + str(uuid.uuid4()).upper() + "}"
+
+
+# ---------------------------------------------------------------- fontes e campos
+@dataclass
+class Col:
+    nome: str
+    tipo: str                 # string | integer | real | date
+    papel: str = "dimension"  # dimension | measure
+    legenda: str = ""
+    formato: str | None = None   # ex.: "n#,##0.00", "p0.0%"
+
+
+@dataclass
+class Calc:
+    nome: str                 # nome interno, sem espaços (ex.: "calc_corr")
+    legenda: str
+    formula: str              # fórmula do Tableau, com [coluna]
+    tipo: str = "real"
+    papel: str = "measure"
+    formato: str | None = None
+
+
+@dataclass
+class Fonte:
+    nome: str                 # nome da aba no xlsx (e da fonte)
+    xlsx: Path
+    cols: list
+    calcs: list = field(default_factory=list)
+    paletas: dict = field(default_factory=dict)   # {coluna: {valor: cor}}
+    prefixo: str = ""         # distingue extrações de projetos diferentes
+
+    def __post_init__(self):
+        # legenda repetida deixa o campo inválido no Tableau (pílula vermelha, tabela em branco)
+        vistas = {}
+        for c in self.cols + self.calcs:
+            leg = (c.legenda or c.nome).lower()
+            if leg in vistas:
+                raise ValueError(f"{self.nome}: legenda '{c.legenda or c.nome}' repetida em {vistas[leg]} e {c.nome}")
+            vistas[leg] = c.nome
+
+    @property
+    def ds(self):
+        return f"federated.{(self.prefixo + self.nome).replace('_', '')}"
+
+    def col(self, nome):
+        for c in self.cols + self.calcs:
+            if c.nome == nome:
+                return c
+        raise KeyError(nome)
+
+    # atalhos de campo
+    def d(self, nome, ordinal=False):
+        return Campo(self, nome, "None", "ordinal" if ordinal else "nominal")
+
+    def soma(self, nome):
+        return Campo(self, nome, "Sum", "quantitative")
+
+    def media(self, nome):
+        return Campo(self, nome, "Avg", "quantitative")
+
+    def minimo(self, nome):
+        return Campo(self, nome, "Min", "quantitative")
+
+    def conta(self, nome):
+        return Campo(self, nome, "Count", "quantitative")
+
+    def calc(self, nome):
+        c = self.col(nome)
+        return Campo(self, nome, "User" if c.papel == "measure" else "None",
+                     "quantitative" if c.papel == "measure" else "nominal")
+
+
+PREFIXO = {"None": "none", "Sum": "sum", "Avg": "avg", "Min": "min", "Max": "max", "Count": "cnt", "User": "usr"}
+SUFIXO = {"nominal": "nk", "ordinal": "ok", "quantitative": "qk"}
+
+
+@dataclass(frozen=True, eq=False)
+class Campo:
+    fonte: Fonte
+    coluna: str
+    derivacao: str
+    tipo: str
+
+    @property
+    def inst(self):
+        return f"{PREFIXO[self.derivacao]}:{self.coluna}:{SUFIXO[self.tipo]}"
+
+    @property
+    def ref(self):
+        return f"[{self.fonte.ds}].[{self.inst}]"
+
+    def instancia_xml(self):
+        return (f"<column-instance column='[{self.coluna}]' derivation='{self.derivacao}' name='[{self.inst}]' "
+                f"pivot='key' type='{self.tipo}' />")
+
+
+def col_xml(c):
+    t = "quantitative" if c.papel == "measure" else ("ordinal" if c.tipo in ("date", "integer") else "nominal")
+    fmt = f" default-format={quoteattr(c.formato)}" if c.formato else ""
+    cap = quoteattr(c.legenda or c.nome)
+    if isinstance(c, Calc):
+        return (f"<column caption={cap} datatype='{c.tipo}'{fmt} name='[{c.nome}]' role='{c.papel}' type='{t}'>"
+                f"<calculation class='tableau' formula={quoteattr(c.formula)} /></column>")
+    return f"<column caption={cap} datatype='{c.tipo}'{fmt} name='[{c.nome}]' role='{c.papel}' type='{t}' />"
+
+
+def fonte_xml(f: Fonte):
+    rel_cols = "\n".join(f"            <column datatype='{c.tipo}' name='{c.nome}' ordinal='{i}' />"
+                         for i, c in enumerate(f.cols))
+    insts, regras = [], []
+    for campo, mapa in f.paletas.items():
+        insts.append(f"<column-instance column='[{campo}]' derivation='None' name='[none:{campo}:nk]' pivot='key' "
+                     f"type='nominal' />")
+        maps = "".join(f"<map to='{cor.lower()}'><bucket>&quot;{escape(v)}&quot;</bucket></map>" for v, cor in mapa.items())
+        regras.append(f"<encoding attr='color' field='[none:{campo}:nk]' type='palette'>{maps}</encoding>")
+    estilo = (f"      <style><style-rule element='mark'>{''.join(regras)}</style-rule></style>\n" if regras else "")
+    nome_ext = f.prefixo + f.nome
+    hyper = EXTRACOES / f"{nome_ext}.hyper"
+    # reaproveita a extração gravada pelo Tableau se for mais nova que a planilha; senão ele pede para recriar
+    if hyper.exists() and hyper.stat().st_mtime > Path(f.xlsx).stat().st_mtime:
+        dbname = hyper.as_posix()
+    else:
+        # extração velha: apaga (com o Tableau fechado) para o Tableau gravar a nova sem perguntar se substitui
+        hyper.unlink(missing_ok=True)
+        dbname = f"C:/extracao-a-recriar/{nome_ext}.hyper"
+    con = f"excel-direct.{nome_ext.replace('_', '')}"
+    cols = "\n".join("      " + col_xml(c) for c in f.cols + f.calcs)
+    return f"""    <datasource caption='{nome_ext}' inline='true' name='{f.ds}' version='18.1'>
+      <connection class='federated'>
+        <named-connections>
+          <named-connection caption='planilha' name='{con}'>
+            <connection class='excel-direct' cleaning='no' compat='no' dataRefreshTime='' filename={quoteattr(Path(f.xlsx).as_posix())} interpretationMode='0' password='' server='' validate='no' />
+          </named-connection>
+        </named-connections>
+        <relation connection='{con}' name='{f.nome}' table='[{f.nome}$]' type='table'>
+          <columns header='yes' outcome='6'>
+{rel_cols}
+          </columns>
+        </relation>
+      </connection>
+      <aliases enabled='yes' />
+{cols}
+      {''.join(insts)}
+      <extract count='-1' enabled='true' object-id='' units='records' user-specific='false'>
+        <connection access_mode='readonly' author-locale='pt_BR' class='hyper' dbname={quoteattr(dbname)} default-settings='hyper' schema='Extract' sslmode='' tablename='Extract' update-time='12/05/2026 01:00:00 PM' username='tableau_internal_user'>
+          <relation name='Extract' table='[Extract].[Extract]' type='table' />
+        </connection>
+      </extract>
+      <layout dim-ordering='alphabetic' measure-ordering='alphabetic' show-structure='true' />
+{estilo}    </datasource>"""
+
+
+# ---------------------------------------------------------------- filtros
+@dataclass
+class Filtro:
+    campo: Campo
+    valores: list | None = None   # None = todos; lista = só esses valores
+    grupo: int | None = None      # mesmo número em várias planilhas = um filtro só (controlado no painel)
+
+    def xml(self):
+        lvl = f"[{self.campo.inst}]"
+        if self.valores is None:
+            gf = (f"<groupfilter function='level-members' level='{lvl}' user:ui-enumeration='all' "
+                  f"user:ui-marker='enumerate' />")
+        elif len(self.valores) == 1:
+            gf = (f"<groupfilter function='member' level='{lvl}' member={quoteattr(_membro(self.valores[0]))} "
+                  f"user:ui-domain='database' user:ui-enumeration='inclusive' user:ui-marker='enumerate' />")
+        else:
+            filhos = "".join(f"<groupfilter function='member' level='{lvl}' member={quoteattr(_membro(v))} />"
+                             for v in self.valores)
+            gf = (f"<groupfilter function='union' user:ui-domain='database' user:ui-enumeration='inclusive' "
+                  f"user:ui-marker='enumerate'>{filhos}</groupfilter>")
+        g = f" filter-group='{self.grupo}'" if self.grupo else ""
+        return f"          <filter class='categorical' column='{self.campo.ref}'{g}>{gf}</filter>\n"
+
+
+@dataclass
+class NaoNulo:
+    """Tira as linhas com o campo vazio (ex.: jogador sem valor de mercado)."""
+    campo: Campo
+    grupo: None = None
+
+    def xml(self):
+        return f"          <filter class='quantitative' column='{self.campo.ref}' included-values='non-null' />\n"
+
+
+def _membro(v):
+    return f'"{v}"' if isinstance(v, str) else str(v)
+
+
+# ---------------------------------------------------------------- planilhas
+@dataclass
+class Eixo:
+    campo: Campo
+    escopo: str = "cols"          # cols | rows
+    mostrar: bool = True
+    titulo: str = ""              # "" = sem título
+    minimo: float | None = None
+    maximo: float | None = None
+    log: bool = False
+
+    def xml(self):
+        out = []
+        if not self.mostrar:
+            out.append(f"<format attr='display' class='0' field='{self.campo.ref}' scope='{self.escopo}' value='false' />")
+        else:
+            out.append(f"<format attr='title' class='0' field='{self.campo.ref}' scope='{self.escopo}' "
+                       f"value={quoteattr(self.titulo)} />")
+        if self.minimo is not None or self.maximo is not None or self.log:
+            a = " range-type='fixed'" if self.minimo is not None or self.maximo is not None else ""
+            a += f" min='{self.minimo}'" if self.minimo is not None else ""
+            a += f" max='{self.maximo}'" if self.maximo is not None else ""
+            a += " scale='log'" if self.log else ""
+            out.append(f"<encoding attr='space' class='0' field='{self.campo.ref}' field-type='quantitative'{a} "
+                       f"scope='{self.escopo}' type='space' />")
+        return "".join(out)
+
+
+@dataclass
+class Planilha:
+    nome: str
+    fonte: Fonte
+    linhas: list = field(default_factory=list)    # campos nas linhas (aninhados)
+    colunas: list = field(default_factory=list)   # campos nas colunas
+    marca: str = "Bar"                            # Bar | Line | Circle | Text | Square | Automatic
+    cor: str | None = None                        # cor fixa
+    cor_campo: Campo | None = None                # cor por valor (usa a paleta da fonte)
+    texto: Campo | None = None                    # rótulo / texto da marca
+    rotulos: bool = False
+    detalhe: list = field(default_factory=list)
+    dica: list = field(default_factory=list)      # campos na dica de ferramenta
+    tamanho: str | None = None
+    filtros: list = field(default_factory=list)
+    ordem: tuple | None = None                    # (dimensão, medida, "ASC"|"DESC")
+    eixos: list = field(default_factory=list)
+    kpi: dict | None = None                       # {"tam": 28, "cor": "#ffffff", "fundo": "#111111"}
+    tabela: dict | None = None                    # {"tam": 11} tabela de texto: cabeçalhos com nome
+    linha_ref: tuple | None = None                # (campo do eixo, valor, rótulo)
+    fundo: str = "#ffffff"
+    fonte_rot: int = 10
+    ajuste: str = "entire-view"                   # entire-view | fit-width (listas longas rolam na vertical)
+
+    def campos(self):
+        cs = list(self.linhas) + list(self.colunas) + list(self.detalhe) + list(self.dica)
+        cs += [c for c in (self.cor_campo, self.texto) if c is not None]
+        cs += [f.campo for f in self.filtros]
+        if self.ordem:
+            cs += [self.ordem[0], self.ordem[1]]
+        if self.linha_ref:
+            cs.append(self.linha_ref[0])
+        vistos, out = set(), []
+        for c in cs:
+            if c.inst not in vistos:
+                vistos.add(c.inst)
+                out.append(c)
+        return out
+
+    def xml(self):
+        f = self.fonte
+        cs = self.campos()
+        usados = []
+        for c in cs:
+            if c.coluna not in usados:
+                usados.append(c.coluna)
+        dep = "\n".join("            " + col_xml(f.col(u)) for u in usados)
+        dep += "\n" + "\n".join("            " + c.instancia_xml() for c in cs)
+        vista = "".join(fl.xml() for fl in self.filtros)
+        if self.ordem:   # ordem exigida pelo Tableau: filter, shelf-sorts, slices, aggregation
+            dim, med, dire = self.ordem
+            vista += f"          <sort class='computed' column='{dim.ref}' direction='{dire}' using='{med.ref}' />\n"
+        fatias = [fl.campo for fl in self.filtros if fl.grupo]
+        if fatias:
+            vista += "          <slices>" + "".join(f"<column>{c.ref}</column>" for c in fatias) + "</slices>\n"
+        estilo = [f"<style-rule element='worksheet'><format attr='display-field-labels' scope='rows' "
+                  f"value='{'true' if self.tabela else 'false'}' /><format attr='display-field-labels' scope='cols' "
+                  f"value='false' /><format attr='background-color' value='{self.fundo}' /></style-rule>",
+                  "<style-rule element='gridline'><format attr='line-visibility' scope='cols' value='off' />"
+                  "<format attr='line-visibility' scope='rows' value='off' /></style-rule>",
+                  f"<style-rule element='table'><format attr='background-color' value='{self.fundo}' /></style-rule>",
+                  f"<style-rule element='pane'><format attr='background-color' value='{self.fundo}' /></style-rule>"]
+        if self.eixos:
+            estilo.append("<style-rule element='axis'>" + "".join(e.xml() for e in self.eixos) + "</style-rule>")
+        tam_tab = (self.tabela or {}).get("tam", 11)
+        if self.tabela:
+            larg = "".join(f"<format attr='width' field='{c.ref}' value='{w}' />"
+                           for c, w in zip(self.linhas, self.tabela.get("larg", [])))
+            estilo.append(f"<style-rule element='header'><format attr='font-size' value='{tam_tab}' />"
+                          f"<format attr='color' value='#111111' /><format attr='band-size' value='0' />{larg}"
+                          f"</style-rule>")
+            estilo.append(f"<style-rule element='field-labels'><format attr='font-size' value='{tam_tab}' />"
+                          f"<format attr='font-weight' value='bold' /><format attr='color' value='#4a4745' /></style-rule>")
+            estilo.append("<style-rule element='refline'><format attr='stroke-color' value='#e3dfdb' /></style-rule>")
+        if self.kpi:
+            k = self.kpi
+            estilo.append(f"<style-rule element='cell'><format attr='text-align' value='center' />"
+                          f"<format attr='font-size' value='{k.get('tam', 28)}' /><format attr='font-family' "
+                          f"value='Trebuchet MS' /><format attr='color' value='{k.get('cor', '#ffffff')}' /></style-rule>")
+        elif self.tabela and self.tabela.get("ocultar_medida"):
+            estilo.append(f"<style-rule element='cell'><format attr='color' value='{self.fundo}' /></style-rule>")
+        elif self.marca == "Text":
+            estilo.append("<style-rule element='cell'><format attr='text-align' value='center' /></style-rule>")
+        if self.kpi:
+            estilo.append("<style-rule element='header'><format attr='display' value='false' /></style-rule>")
+        pane = self._pane()
+        linhas = " / ".join(c.ref for c in self.linhas)
+        colunas = " / ".join(c.ref for c in self.colunas)
+        if len(self.linhas) > 1:
+            linhas = f"({linhas})"
+        if len(self.colunas) > 1:
+            colunas = f"({colunas})"
+        ref = ""   # linha_ref: o Tableau recusou <reference-line> dentro de <view>; fica sem linha por enquanto
+        return f"""    <worksheet name={quoteattr(self.nome)}>
+      <table>
+        <view>
+          <datasources>
+            <datasource caption='{f.prefixo + f.nome}' name='{f.ds}' />
+          </datasources>
+          <datasource-dependencies datasource='{f.ds}'>
+{dep}
+          </datasource-dependencies>
+{vista}{ref}          <aggregation value='true' />
+        </view>
+        <style>
+          {''.join(estilo)}
+        </style>
+        <panes>
+{pane}
+        </panes>
+        <rows>{linhas}</rows>
+        <cols>{colunas}</cols>
+      </table>
+      <simple-id uuid='{uid()}' />
+    </worksheet>"""
+
+    def _pane(self):
+        enc = []
+        if self.cor_campo:
+            enc.append(f"<color column='{self.cor_campo.ref}' />")
+        for d in self.detalhe:
+            enc.append(f"<lod column='{d.ref}' />")
+        for d in self.dica:
+            enc.append(f"<tooltip column='{d.ref}' />")
+        if self.texto:
+            enc.append(f"<text column='{self.texto.ref}' />")
+        fmt = []
+        if self.cor:
+            fmt.append(f"<format attr='mark-color' value='{self.cor.lower()}' />")
+        if self.tamanho:
+            fmt.append(f"<format attr='size' value='{self.tamanho}' />")
+        if self.rotulos and self.marca != "Text":
+            fmt.append("<format attr='mark-labels-show' value='true' />")
+            fmt.append("<format attr='mark-labels-cull' value='true' />")
+        lab = ""
+        if self.kpi and self.texto:
+            k = self.kpi
+            lab = (f"<customized-label><formatted-text><run fontalignment='1' fontcolor='{k.get('cor', '#ffffff')}' "
+                   f"fontname='Trebuchet MS' fontsize='{k.get('tam', 28)}'>&lt;{self.texto.ref}&gt;</run>"
+                   f"</formatted-text></customized-label>")
+        elif self.texto and (self.rotulos or self.marca == "Text"):
+            tam = (self.tabela or {}).get("tam", self.fonte_rot)
+            lab = (f"<customized-label><formatted-text><run fontcolor='#111111' fontname='Trebuchet MS' "
+                   f"fontsize='{tam}'>&lt;{self.texto.ref}&gt;</run></formatted-text></customized-label>")
+        enc_xml = f"<encodings>{''.join(enc)}</encodings>" if enc else ""
+        est = f"<style><style-rule element='mark'>{''.join(fmt)}</style-rule></style>" if fmt else ""
+        return (f"          <pane selection-relaxation-option='selection-relaxation-allow'><view>"
+                f"<breakdown value='auto' /></view><mark class='{self.marca}' />{enc_xml}{lab}{est}</pane>")
+
+
+def kpi(nome, fonte, campo, tam=28, cor="#ffffff", fundo="#111111", filtros=()):
+    """Número grande sozinho (o rótulo fica no fundo da página)."""
+    return Planilha(nome, fonte, marca="Text", texto=campo, kpi={"tam": tam, "cor": cor}, fundo=fundo,
+                    filtros=list(filtros))
+
+
+# ---------------------------------------------------------------- painéis
+SEM_BORDA = ("<zone-style><format attr='border-color' value='#000000' /><format attr='border-style' value='none' />"
+             "<format attr='border-width' value='0' /><format attr='margin' value='0' /></zone-style>")
+
+
+def _u(v, total):
+    return round(v * 100000 / total)
+
+
+def _ret(x0, y0, x1, y1):
+    return f"h='{_u(y1 - y0, H)}' w='{_u(x1 - x0, W)}' x='{_u(x0, W)}' y='{_u(y0, H)}'"
+
+
+@dataclass
+class Painel:
+    chave: str
+    titulo: str              # nome da aba no Tableau
+    fundo: Path              # PNG do fundo
+    zonas: list = field(default_factory=list)
+
+    def planilha(self, p: Planilha, ret):
+        self.zonas.append(("planilha", p, ret))
+
+    def filtro(self, p: Planilha, campo: Campo, ret, modo="dropdown"):
+        """Controle de filtro do campo (a planilha p tem que ter o filtro)."""
+        self.zonas.append(("filtro", (p, campo, modo), ret))
+
+    def botao(self, destino: str, ret):
+        self.zonas.append(("botao", destino, ret))
+
+
+def _painel_xml(pn: Painel, janelas):
+    ids = iter(range(3, 400))
+    soltas = []
+    for tipo, obj, ret in pn.zonas:
+        if tipo == "planilha":
+            soltas.append(f"<zone {_ret(*ret)} id='{next(ids)}' name={quoteattr(obj.nome)} show-title='false'>"
+                          f"{SEM_BORDA}</zone>")
+        elif tipo == "filtro":
+            p, campo, modo = obj
+            soltas.append(f"<zone {_ret(*ret)} id='{next(ids)}' mode='{modo}' name={quoteattr(p.nome)} "
+                          f"param='{campo.ref}' show-title='false' type-v2='filter' values='database'>{SEM_BORDA}</zone>")
+        elif tipo == "botao":
+            # o Tableau ignora a transparência da fonte: o texto (1 pt) leva a cor do fundo para não virar um ponto
+            cor_txt = "#111111" if ret[1] < 72 else "#e3dfdb"
+            soltas.append(f"<zone {_ret(*ret)} id='{next(ids)}' type-v2='dashboard-object'>"
+                          f"<button action='tabdoc:goto-sheet window-id=&quot;{janelas[obj]}&quot;' button-type='text'>"
+                          f"<button-visual-state><caption> </caption><button-caption-font-style fontcolor='{cor_txt}' fontname='Tableau Bold' "
+                          f"fontsize='1' /><format attr='background-color' value='#ffffff00' /></button-visual-state>"
+                          f"</button></zone>")
+    corpo = "\n        ".join(soltas)
+    return f"""    <dashboard name={quoteattr(pn.titulo)}>
+      <style />
+      <size maxheight='{H}' maxwidth='{W}' minheight='{H}' minwidth='{W}' sizing-mode='fixed' />
+      <zones>
+        <zone h='100000' id='1' type-v2='layout-basic' w='100000' x='0' y='0'>
+          <zone h='100000' id='2' is-scaled='1' param={quoteattr(Path(pn.fundo).as_posix())} type-v2='bitmap' w='100000' x='0' y='0'>{SEM_BORDA}</zone>
+        </zone>
+        {corpo}
+      </zones>
+      <simple-id uuid='{uid()}' />
+    </dashboard>"""
+
+
+MANIFESTO = "".join(f"<{t} />" for t in [
+    "AccessibleZoneTabOrder", "AnimationOnByDefault", "AutoCreateAndUpdateDSDPhoneLayouts", "BasicButtonObject",
+    "BasicButtonObjectTextSupport", "IntuitiveSorting", "IntuitiveSorting_SP2", "MarkAnimation",
+    "ObjectModelEncapsulateLegacy", "ObjectModelExtractV2", "ObjectModelTableType", "SchemaViewerObjectModel",
+    "SetMembershipControl", "SheetIdentifierTracking", "VConnDownstreamExtractsWithWarnings",
+    "WindowsPersistSimpleIdentifiers"])
+
+CARTOES = ("<cards><edge name='left'><strip size='160'><card type='pages' /><card type='filters' />"
+           "<card type='marks' /></strip></edge><edge name='top'><strip size='2147483647'><card type='columns' />"
+           "</strip><strip size='2147483647'><card type='rows' /></strip><strip size='31'><card type='title' />"
+           "</strip></edge></cards>")
+
+
+def gerar(saida: Path, fontes, paineis):
+    """Grava o .twb com as fontes, todas as planilhas usadas nos painéis e os painéis (o primeiro abre)."""
+    janelas = {pn.chave: uid() for pn in paineis}
+    planilhas, vistas = [], set()
+    for pn in paineis:
+        for tipo, obj, _ in pn.zonas:
+            if tipo == "planilha" and obj.nome not in vistas:
+                vistas.add(obj.nome)
+                planilhas.append(obj)
+    jan = [f"    <window class='worksheet' hidden='true' name={quoteattr(p.nome)}>{CARTOES}"
+           f"<simple-id uuid='{uid()}' /></window>" for p in planilhas]
+    for i, pn in enumerate(paineis):
+        vps = "".join(f"<viewpoint name={quoteattr(obj.nome)}><zoom type='{obj.ajuste}' /></viewpoint>"
+                      for tipo, obj, _ in pn.zonas if tipo == "planilha")
+        maxi = " maximized='true'" if i == 0 else ""
+        jan.append(f"    <window class='dashboard'{maxi} name={quoteattr(pn.titulo)}>"
+                   f"<viewpoints>{vps}</viewpoints><active id='-1' /><simple-id uuid='{janelas[pn.chave]}' /></window>")
+    xml = f"""<?xml version='1.0' encoding='utf-8' ?>
+<workbook original-version='18.1' source-build='2026.3.2 (20263.26.1120.1648)' source-platform='win' version='18.1' xmlns:user='http://www.tableausoftware.com/xml/user'>
+  <document-format-change-manifest>{MANIFESTO}</document-format-change-manifest>
+  <preferences />
+  <style>
+    <style-rule element='all'>
+      <format attr='font-family' value='Trebuchet MS' />
+    </style-rule>
+  </style>
+  <datasources>
+{chr(10).join(fonte_xml(f) for f in fontes)}
+  </datasources>
+  <worksheets>
+{chr(10).join(p.xml() for p in planilhas)}
+  </worksheets>
+  <dashboards>
+{chr(10).join(_painel_xml(pn, janelas) for pn in paineis)}
+  </dashboards>
+  <windows>
+{chr(10).join(jan)}
+  </windows>
+</workbook>
+"""
+    saida.write_text(xml, encoding="utf-8")
+    try:   # confere contra o esquema do Tableau (precisa de lxml e do Tableau Public instalado)
+        from validar_twb import validar
+        erros = validar(saida)
+    except (ImportError, FileNotFoundError, StopIteration, ValueError) as ex:
+        print("esquema do Tableau não conferido:", ex)
+    else:
+        for er in erros[:10]:
+            print(f"  ERRO linha {er.line}: {er.message[:200]}")
+        print(f"esquema do Tableau: {len(erros)} erro(s)")
+    return saida
