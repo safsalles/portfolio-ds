@@ -7,3 +7,7 @@ ledger.md
 powerbi/**/.pbi/
 powerbi-en/**/.pbi/
 *.pbix
+tableau/*.twb
+tableau/*.twbr
+tableau/dados-*.xlsx
+tableau/dados-*.sha256

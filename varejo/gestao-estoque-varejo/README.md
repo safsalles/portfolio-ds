@@ -141,6 +141,22 @@ O gerador roda 150 dias até 22/05/2016, usando a venda real de cada dia. As loj
 | ![Lojas e regiões](docs/telas/painel-6-lojas.jpg) | ![Fornecedores e compradores](docs/telas/painel-7-fornecedores.jpg) |
 | ![Detalhe produto × loja](docs/telas/painel-8-detalhe.jpg) | |
 
+## Também em Tableau
+
+O mesmo painel foi refeito no Tableau, com as mesmas nove páginas, os mesmos filtros e os mesmos números (14 deles são conferidos contra o Power BI pelo próprio gerador). Versão em inglês: [abrir no Tableau Public](https://public.tableau.com/app/profile/sergio.salles/viz/VascoMarkets-Inventorymanagementandstockouts/Home).
+
+Telas: [início](docs/tableau/tableau-0-inicio.jpg), [visão geral](docs/tableau/tableau-1-visao-geral.jpg), [por área](docs/tableau/tableau-2-por-area.jpg), [perda de venda](docs/tableau/tableau-3-perda-de-venda.jpg), [transferências](docs/tableau/tableau-4-transferencias.jpg), [estoque](docs/tableau/tableau-5-estoque.jpg), [lojas](docs/tableau/tableau-6-lojas.jpg), [fornecedores](docs/tableau/tableau-7-fornecedores.jpg), [detalhe](docs/tableau/tableau-8-detalhe.jpg).
+
+Onde o Tableau não tem o mesmo gráfico, usei o mais próximo:
+
+| Power BI | Tableau |
+|---|---|
+| Cascata (como a ruptura se forma por área e por departamento) | Barras de Gantt flutuantes com o total em preto |
+| Rosca (parte da venda e do estoque por curva, vende antes de pagar) | Barra 100% empilhada |
+| Mapa das lojas por estado | Barras por estado com as cores do mapa |
+| Gráfico agrupado da curva ABC na página Detalhe | Dois gráficos lado a lado |
+| Matriz comprador × curva do fornecedor | Tabela larga, uma coluna por curva e medida |
+
 ## Limites que você precisa saber
 
 - Tudo que não é venda e preço é **simulado**. As taxas de falha são premissas minhas, ajustadas para que cada causa apareça; não medem nenhum varejista real.
@@ -165,6 +181,8 @@ python -m venv .venv
 ```
 
 Abra `powerbi/gestao-estoque-varejo.pbip` no Power BI Desktop e clique em **Atualizar** para carregar os CSV. O caminho da pasta de dados é o parâmetro `PastaDados` (Transformar dados → Parâmetros); `gerar_pbip.py` já o grava com o caminho desta máquina.
+
+Tableau: `.venv\Scripts\python tableau\gerar_tableau.py` (depois do `refazer.py`) grava `tableau/vasco-mercados-estoque.twb` (PT) e `tableau/vasco-markets-inventory.twb` (EN), com a planilha de dados e os fundos das páginas. Ao abrir no Tableau Public, escolha "Gerar novamente a extração" em cada fonte.
 
 ## Fonte e licença
 

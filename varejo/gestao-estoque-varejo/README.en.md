@@ -140,6 +140,22 @@ The generator runs 150 days up to 2016-05-22 using each day's real sales. Stores
 | ![Transfers](docs/telas-en/painel-4-transferencias.jpg) | ![Inventory](docs/telas-en/painel-5-estoque.jpg) |
 | ![Suppliers and buyers](docs/telas-en/painel-7-fornecedores.jpg) | ![Product × store detail](docs/telas-en/painel-8-detalhe.jpg) |
 
+## Also in Tableau
+
+The same dashboard was rebuilt in Tableau, with the same nine pages, the same filters and the same numbers (the generator checks 14 of them against Power BI). [Open on Tableau Public](https://public.tableau.com/app/profile/sergio.salles/viz/VascoMarkets-Inventorymanagementandstockouts/Home).
+
+Screens: [home](docs/tableau-en/tableau-0-home.jpg), [overview](docs/tableau-en/tableau-1-overview.jpg), [by area](docs/tableau-en/tableau-2-by-area.jpg), [lost sales](docs/tableau-en/tableau-3-lost-sales.jpg), [transfers](docs/tableau-en/tableau-4-transfers.jpg), [inventory](docs/tableau-en/tableau-5-inventory.jpg), [stores](docs/tableau-en/tableau-6-stores.jpg), [suppliers](docs/tableau-en/tableau-7-suppliers.jpg), [detail](docs/tableau-en/tableau-8-detail.jpg).
+
+Where Tableau has no matching chart, I used the closest one:
+
+| Power BI | Tableau |
+|---|---|
+| Waterfall (how stockout builds up by area and by department) | Floating Gantt bars with the total in black |
+| Donut (share of sales and stock by curve, sells before paying) | 100% stacked bar |
+| Store map by state | Bars by state in the map colors |
+| Grouped ABC chart on the Detail page | Two charts side by side |
+| Buyer × supplier curve matrix | Wide table, one column per curve and measure |
+
 ## Limits you should know
 
 - Everything other than sales and prices is **simulated**. Failure rates are my assumptions, tuned so every cause shows up; they do not measure any real retailer.
@@ -164,6 +180,8 @@ python -m venv .venv
 ```
 
 Open `powerbi/gestao-estoque-varejo.pbip` in Power BI Desktop and click **Refresh** to load the CSVs. The data folder is the `PastaDados` parameter (Transform data → Parameters); `gerar_pbip.py` already writes it with this machine's path.
+
+Tableau: `.venv\Scripts\python tableau\gerar_tableau.py` (after `refazer.py`) writes `tableau/vasco-markets-inventory.twb` (EN) and `tableau/vasco-mercados-estoque.twb` (PT), with the data workbook and the page backgrounds. When opening in Tableau Public, choose "Regenerate extract" for each source.
 
 **English version of the dashboard.** `powerbi-en/` holds the same dashboard in English (titles, measures, categories, flowchart and brand banner "Vasco Markets"); it is generated from the Portuguese one by `traduzir_en.py`, which translates the texts without touching the logic, and the screenshots above come from it. Open `powerbi-en/gestao-estoque-varejo.pbip`, set `PastaDados` to the `powerbi-en/dados/` folder and click **Refresh**. Two details depend on Power BI's own language, which here is Portuguese: the base-map labels and the "All" text of the dropdown filters.
 

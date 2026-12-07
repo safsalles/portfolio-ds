@@ -98,8 +98,13 @@ class Fonte:
         return Campo(self, nome, "User" if c.papel == "measure" else "None",
                      "quantitative" if c.papel == "measure" else "nominal")
 
+    def dia(self, nome):
+        """Data contínua por dia (eixo de datas numa linha do tempo)."""
+        return Campo(self, nome, "Day-Trunc", "quantitative")
 
-PREFIXO = {"None": "none", "Sum": "sum", "Avg": "avg", "Min": "min", "Max": "max", "Count": "cnt", "User": "usr"}
+
+PREFIXO = {"None": "none", "Sum": "sum", "Avg": "avg", "Min": "min", "Max": "max", "Count": "cnt", "User": "usr",
+           "Day-Trunc": "tdy"}
 SUFIXO = {"nominal": "nk", "ordinal": "ok", "quantitative": "qk"}
 
 
@@ -294,13 +299,22 @@ class Planilha:
     ajuste: str = "entire-view"                   # entire-view | fit-width (listas longas rolam na vertical)
     camada2: dict | None = None                   # eixo duplo: {"campo", "marca", "tamanho" (campo), "cor_campo",
                                                   #  "cor", "espessura"}; o eixo do campo fica sincronizado e oculto
+    tamanho_campo: Campo | None = None            # tamanho pela medida (ex.: altura da barra de Gantt na cascata)
+    cor_rot: str = "#111111"                      # cor dos rótulos (branco dentro de barras empilhadas escuras)
+
+    @property
+    def ordens(self):
+        """ordem aceita uma tupla ou uma lista de tuplas (ex.: ordem das barras e ordem das cores empilhadas)."""
+        if not self.ordem:
+            return []
+        return list(self.ordem) if isinstance(self.ordem, list) else [self.ordem]
 
     def campos(self):
         cs = list(self.linhas) + list(self.colunas) + list(self.detalhe) + list(self.dica)
-        cs += [c for c in (self.cor_campo, self.texto) if c is not None]
+        cs += [c for c in (self.cor_campo, self.texto, self.tamanho_campo) if c is not None]
         cs += [f.campo for f in self.filtros]
-        if self.ordem:
-            cs += [self.ordem[0], self.ordem[1]]
+        for o in self.ordens:
+            cs += [o[0], o[1]]
         if self.linha_ref:
             cs.append(self.linha_ref[0])
         if self.camada2:
@@ -326,8 +340,7 @@ class Planilha:
         dep = "\n".join("            " + col_xml(f.col(u)) for u in usados)
         dep += "\n" + "\n".join("            " + c.instancia_xml() for c in cs)
         vista = "".join(fl.xml() for fl in self.filtros if not getattr(fl, "todas", False))
-        if self.ordem:   # ordem exigida pelo Tableau: filter, shelf-sorts, slices, aggregation
-            dim, med, dire = self.ordem
+        for dim, med, dire in self.ordens:   # ordem exigida pelo Tableau: filter, shelf-sorts, slices, aggregation
             vista += f"          <sort class='computed' column='{dim.ref}' direction='{dire}' using='{med.ref}' />\n"
         fatias = [fl.campo for fl in self.filtros if fl.grupo and not getattr(fl, "todas", False)]
         if fatias:
@@ -414,6 +427,8 @@ class Planilha:
             enc.append(f"<lod column='{d.ref}' />")
         for d in self.dica:
             enc.append(f"<tooltip column='{d.ref}' />")
+        if self.tamanho_campo:
+            enc.append(f"<size column='{self.tamanho_campo.ref}' />")
         if self.texto:
             enc.append(f"<text column='{self.texto.ref}' />")
         fmt = []
@@ -432,7 +447,7 @@ class Planilha:
                    f"</formatted-text></customized-label>")
         elif self.texto and (self.rotulos or self.marca == "Text"):
             tam = (self.tabela or {}).get("tam", self.fonte_rot)
-            lab = (f"<customized-label><formatted-text><run fontcolor='#111111' fontname='Trebuchet MS' "
+            lab = (f"<customized-label><formatted-text><run fontcolor='{self.cor_rot}' fontname='Trebuchet MS' "
                    f"fontsize='{tam}'>&lt;{self.texto.ref}&gt;</run></formatted-text></customized-label>")
         enc_xml = f"<encodings>{''.join(enc)}</encodings>" if enc else ""
         est = f"<style><style-rule element='mark'>{''.join(fmt)}</style-rule></style>" if fmt else ""
@@ -574,8 +589,9 @@ def _compartilhados(planilhas):
     return "  <shared-views>\n" + "\n".join(vs) + "\n  </shared-views>\n"
 
 
-def gerar(saida: Path, fontes, paineis):
-    """Grava o .twb com as fontes, todas as planilhas usadas nos painéis e os painéis (o primeiro abre)."""
+def gerar(saida: Path, fontes, paineis, locale=None):
+    """Grava o .twb com as fontes, todas as planilhas usadas nos painéis e os painéis (o primeiro abre).
+    locale: formato dos números e datas da pasta (ex.: "en_US"); None = o do Windows."""
     janelas = {pn.chave: uid() for pn in paineis}
     planilhas, vistas = [], set()
     for pn in paineis:
@@ -592,7 +608,7 @@ def gerar(saida: Path, fontes, paineis):
         jan.append(f"    <window class='dashboard'{maxi} name={quoteattr(pn.titulo)}>"
                    f"<viewpoints>{vps}</viewpoints><active id='-1' /><simple-id uuid='{janelas[pn.chave]}' /></window>")
     xml = f"""<?xml version='1.0' encoding='utf-8' ?>
-<workbook original-version='18.1' source-build='2026.3.2 (20263.26.1120.1648)' source-platform='win' version='18.1' xmlns:user='http://www.tableausoftware.com/xml/user'>
+<workbook{f" locale='{locale}'" if locale else ""} original-version='18.1' source-build='2026.3.2 (20263.26.1120.1648)' source-platform='win' version='18.1' xmlns:user='http://www.tableausoftware.com/xml/user'>
   <document-format-change-manifest>{MANIFESTO}</document-format-change-manifest>
   <preferences />
   <style>
