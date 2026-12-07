@@ -4,7 +4,7 @@
 
 **Question:** using only SQL in BigQuery, can we (1) split an online store's customers into useful groups, (2) flag who is most likely to buy again within 90 days, and (3) forecast next weeks' revenue by category?
 
-Everything runs inside BigQuery (SQL and BigQuery ML) without moving the data out. Python only triggers the SQL files and exports the results. The dashboard is built in Tableau Public under the fictional brand Vasco Moda (in Portuguese): **[open the interactive dashboard](https://public.tableau.com/app/profile/sergio.salles/viz/vasco-moda/Incio)**.
+Everything runs inside BigQuery (SQL and BigQuery ML) without moving the data out. Python only triggers the SQL files and exports the results. The dashboard is built in Tableau Public under the fictional brand Vasco Fashion: **[open the interactive dashboard](https://public.tableau.com/app/profile/sergio.salles/viz/VascoFashion-Customersrepurchaseanddemand/Home)** (Portuguese version: [open](https://public.tableau.com/app/profile/sergio.salles/viz/VascoModa-Clientesrecompraedemanda/Incio)).
 
 ![Repurchase page of the Tableau dashboard](imagens/painel-recompra.png)
 

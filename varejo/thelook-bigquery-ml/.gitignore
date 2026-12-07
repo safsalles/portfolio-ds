@@ -5,3 +5,5 @@ __pycache__/
 tableau/*.twb
 tableau/*.twbr
 tableau/previas/
+tableau/previas-en/
+resultados/tableau-en.xlsx

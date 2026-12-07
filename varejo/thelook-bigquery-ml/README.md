@@ -4,7 +4,7 @@
 
 **Pergunta:** dá para, só com SQL no BigQuery, (1) separar os clientes de uma loja online em grupos úteis, (2) apontar quem tem mais chance de comprar de novo nos próximos 90 dias e (3) prever a receita das próximas semanas por categoria?
 
-Tudo roda dentro do BigQuery (SQL e BigQuery ML), sem tirar os dados de lá. O Python só dispara os arquivos SQL e exporta os resultados. O painel é do Tableau Public, com a marca fictícia Vasco Moda: **[abrir o painel interativo](https://public.tableau.com/app/profile/sergio.salles/viz/vasco-moda/Incio)**.
+Tudo roda dentro do BigQuery (SQL e BigQuery ML), sem tirar os dados de lá. O Python só dispara os arquivos SQL e exporta os resultados. O painel é do Tableau Public, com a marca fictícia Vasco Moda: **[abrir o painel interativo](https://public.tableau.com/app/profile/sergio.salles/viz/VascoModa-Clientesrecompraedemanda/Incio)** (versão em inglês: [abrir](https://public.tableau.com/app/profile/sergio.salles/viz/VascoFashion-Customersrepurchaseanddemand/Home)).
 
 ![Página de recompra do painel no Tableau](imagens/painel-recompra.png)
 

@@ -5,14 +5,20 @@ Uso:  python tableau/desenhar_paginas.py   (fundos)
 Ao abrir no Tableau Public, ele pede para recriar a extração de cada fonte: escolha "Gerar novamente a extração".
 O .twb tem caminhos absolutos desta máquina, por isso fica fora do git.
 """
+import sys
 import uuid
 from pathlib import Path
+
+import pandas as pd
 from xml.sax.saxutils import quoteattr, escape
 
-from desenhar_paginas import LAYOUT, COR_SEG, PRETO, VERMELHO, W, H
+from desenhar_paginas import LAYOUT, COR_SEG, PRETO, VERMELHO, W, H, DADOS_EN
 
 AQUI = Path(__file__).resolve().parent
-XLSX = (AQUI.parent / "resultados" / "tableau.xlsx").as_posix()
+XLSX_PT = AQUI.parent / "resultados" / "tableau.xlsx"
+XLSX = XLSX_PT.as_posix()
+EN = False      # trocado por configurar()
+PREFIXO = ""    # prefixo do nome das fontes, para a extração EN não sobrescrever a PT
 EXTRACOES = Path.home() / "Documents" / "Meu Repositório do Tableau" / "Fontes de dados"
 CINZA = "#C9C5C1"
 CINZA_TXT = "#4A4745"
@@ -47,6 +53,19 @@ FONTES = {
                        ("linha", "string", "dimension", "Linha", None),
                        ("valor", "real", "measure", "Receita (US$)", "n#,##0")],
 }
+CAP_EN = {"Mês": "Month", "Receita líquida": "Net revenue", "Segmento": "Segment", "Ordem": "Order",
+          "Medida": "Measure", "Participação": "Share", "Cor": "Color", "Número de grupos (k)": "Number of groups (k)",
+          "Escolhido": "Chosen", "Decil de probabilidade (1 = mais provável)": "Probability decile (1 = most likely)",
+          "Recompras capturadas (acum.)": "Repurchases captured (cum.)", "Grupo": "Group", "Variável": "Feature",
+          "Ganho": "Gain", "Semana": "Week", "Categoria": "Category", "Série": "Series", "Linha": "Line",
+          "Receita (US$)": "Revenue (US$)"}
+DADOS_EN_TWB = {**DADOS_EN, "outros": "others", "escolhido": "chosen", "clientes": "customers"}
+
+
+def dado(v):
+    return DADOS_EN_TWB.get(v, v) if EN else v
+
+
 # cores por valor de uma dimensão
 PALETAS = {
     "rfm_comparacao": ("cor", {"clientes": "#C9C5C1", **COR_SEG}),
@@ -62,6 +81,7 @@ def ds(nome):
 
 def col_xml(c, dep=False):
     nome, tipo, papel, cap, fmt = c
+    cap = CAP_EN.get(cap, cap) if EN else cap
     t = "quantitative" if papel == "measure" else ("ordinal" if tipo in ("date", "integer") else "nominal")
     f = f" default-format={quoteattr(fmt)}" if fmt else ""
     return (f"<column caption={quoteattr(cap)} datatype='{tipo}'{f} name='[{nome}]' role='{papel}' "
@@ -75,17 +95,18 @@ def fonte_xml(nome):
     estilo, inst_cor = "", ""
     if nome in PALETAS:
         campo, mapa = PALETAS[nome]
-        maps = "".join(f"<map to='{cor.lower()}'><bucket>&quot;{escape(v)}&quot;</bucket></map>" for v, cor in mapa.items())
+        maps = "".join(f"<map to='{cor.lower()}'><bucket>&quot;{escape(dado(v))}&quot;</bucket></map>"
+                       for v, cor in mapa.items())
         inst_cor = (f"\n      <column-instance column='[{campo}]' derivation='None' name='[none:{campo}:nk]' "
                     f"pivot='key' type='nominal' />")
         estilo = (f"      <style>\n        <style-rule element='mark'>\n          <encoding attr='color' "
                   f"field='[none:{campo}:nk]' type='palette'>{maps}</encoding>\n        </style-rule>\n"
                   f"      </style>\n")
     # reaproveita a extração já gravada pelo Tableau se ela for mais nova que a planilha; senão ele pede para recriar
-    hyper = EXTRACOES / f"{nome}.hyper"
+    hyper = EXTRACOES / f"{PREFIXO}{nome}.hyper"
     dbname = hyper.as_posix() if hyper.exists() and hyper.stat().st_mtime > Path(XLSX).stat().st_mtime \
-        else f"C:/extracao-a-recriar/{nome}.hyper"
-    return f"""    <datasource caption='{nome}' inline='true' name='{ds(nome)}' version='18.1'>
+        else f"C:/extracao-a-recriar/{PREFIXO}{nome}.hyper"
+    return f"""    <datasource caption='{PREFIXO}{nome}' inline='true' name='{ds(nome)}' version='18.1'>
       <connection class='federated'>
         <named-connections>
           <named-connection caption='tableau' name='excel-direct.{nome.replace('_', '')}'>
@@ -101,7 +122,7 @@ def fonte_xml(nome):
       <aliases enabled='yes' />
 {chr(10).join('      ' + col_xml(c) for c in cols)}{inst_cor}
       <extract count='-1' enabled='true' object-id='' units='records' user-specific='false'>
-        <connection access_mode='readonly' author-locale='pt_BR' class='hyper' dbname={quoteattr(dbname)} default-settings='hyper' schema='Extract' sslmode='' tablename='Extract' update-time='12/05/2026 01:00:00 PM' username='tableau_internal_user'>
+        <connection access_mode='readonly' author-locale='{"en_US" if EN else "pt_BR"}' class='hyper' dbname={quoteattr(dbname)} default-settings='hyper' schema='Extract' sslmode='' tablename='Extract' update-time='12/05/2026 01:00:00 PM' username='tableau_internal_user'>
           <relation name='Extract' table='[Extract].[Extract]' type='table' />
         </connection>
       </extract>
@@ -120,7 +141,7 @@ def planilha(nome, fonte, deps, linhas, colunas, panes, extra_view="", estilo=""
       <table>
         <view>
           <datasources>
-            <datasource caption='{fonte}' name='{ds(fonte)}' />
+            <datasource caption='{PREFIXO}{fonte}' name='{ds(fonte)}' />
           </datasources>
           <datasource-dependencies datasource='{ds(fonte)}'>
 {dep}
@@ -189,7 +210,7 @@ def planilhas():
     out = []
     # 1. receita mensal
     F = "exp_receita_mensal"
-    out.append(planilha("Receita mensal", F,
+    out.append(planilha(GRAFICO["receita_mensal"], F,
                         [("tmn:mes:qk", "mes", "Month-Trunc", "quantitative"),
                          ("sum:receita_liquida:qk", "receita_liquida", "Sum", "quantitative")],
                         f(F, "sum:receita_liquida:qk"), f(F, "tmn:mes:qk"),
@@ -200,7 +221,7 @@ def planilhas():
     sort = (f"          <shelf-sorts><shelf-sort-v2 dimension-to-sort='{f(F, 'none:segmento:nk')}' direction='ASC' "
             f"is-on-innermost-dimension='false' measure-to-sort-by='{f(F, 'sum:ordem:qk')}' shelf='rows' />"
             f"</shelf-sorts>\n")
-    out.append(planilha("Clientes x receita", F,
+    out.append(planilha(GRAFICO["clientes_vs_receita"], F,
                         [("none:segmento:nk", "segmento", "None", "nominal"),
                          ("none:medida:nk", "medida", "None", "nominal"),
                          ("none:cor:nk", "cor", "None", "nominal"),
@@ -211,7 +232,7 @@ def planilhas():
                         extra_view=sort, estilo=esconder_eixo(F, "sum:valor:qk", "cols")))
     # 3. escolha de k
     F = "rfm_selecao_k"
-    out.append(planilha("Escolha de k", F,
+    out.append(planilha(GRAFICO["escolha_k"], F,
                         [("none:k:ok", "k", "None", "ordinal"),
                          ("none:escolhido:nk", "escolhido", "None", "nominal"),
                          ("sum:davies_bouldin_index:qk", "davies_bouldin_index", "Sum", "quantitative")],
@@ -222,7 +243,7 @@ def planilhas():
     # 4. lift por decil (eixo duplo: barras de lift e linha de captura)
     F = "recompra_lift"
     a, b = f(F, "sum:lift:qk"), f(F, "sum:captura_acumulada:qk")
-    out.append(planilha("Lift por decil", F,
+    out.append(planilha(GRAFICO["lift"], F,
                         [("none:decil:ok", "decil", "None", "ordinal"),
                          ("none:grupo:nk", "grupo", "None", "nominal"),
                          ("sum:lift:qk", "lift", "Sum", "quantitative"),
@@ -239,7 +260,7 @@ def planilhas():
     sort = (f"          <shelf-sorts><shelf-sort-v2 dimension-to-sort='{f(F, 'none:variavel:nk')}' direction='DESC' "
             f"is-on-innermost-dimension='true' measure-to-sort-by='{f(F, 'sum:ganho:qk')}' shelf='rows' />"
             f"</shelf-sorts>\n")
-    out.append(planilha("Importância", F,
+    out.append(planilha(GRAFICO["importancia"], F,
                         [("none:variavel:nk", "variavel", "None", "nominal"),
                          ("sum:ganho:qk", "ganho", "Sum", "quantitative")],
                         f(F, "none:variavel:nk"), f(F, "sum:ganho:qk"),
@@ -248,10 +269,10 @@ def planilhas():
     # 6. previsão semanal com filtro de categoria
     F = "previsao_longa"
     filtro = (f"          <filter class='categorical' column='{f(F, 'none:categoria:nk')}'>\n"
-              f"            <groupfilter function='member' level='[none:categoria:nk]' member='&quot;Total da loja&quot;' "
+              f"            <groupfilter function='member' level='[none:categoria:nk]' member='&quot;{dado("Total da loja")}&quot;' "
               f"user:ui-domain='database' user:ui-enumeration='inclusive' user:ui-marker='enumerate' />\n"
               f"          </filter>\n          <slices><column>{f(F, 'none:categoria:nk')}</column></slices>\n")
-    out.append(planilha("Previsão semanal", F,
+    out.append(planilha(GRAFICO["previsao"], F,
                         [("twk:semana:qk", "semana", "Week-Trunc", "quantitative"),
                          ("none:categoria:nk", "categoria", "None", "nominal"),
                          ("none:serie:nk", "serie", "None", "nominal"),
@@ -298,12 +319,12 @@ def botao(ids, ret, destino):
 
 def painel(chave, titulo):
     ids = iter(range(3, 200))
-    img = (AQUI / "fundos" / f"{chave}.png").as_posix()
+    img = (AQUI / ("fundos-en" if EN else "fundos") / f"{chave}.png").as_posix()
     soltas = []  # zonas flutuantes: a ordem é a ordem de empilhamento
     for k, (x0, y0, x1, y1) in LAYOUT[chave].items():
         if k == "filtro_categoria":
             soltas.append(f"<zone {zona_ret(x0 + 14, y0 + 34, x1 - 14, y1 - 14)} id='{next(ids)}' "
-                          f"mode='dropdown' name='Previsão semanal' "
+                          f"mode='dropdown' name={quoteattr(GRAFICO['previsao'])} "
                           f"param='{f('previsao_longa', 'none:categoria:nk')}' show-title='false' type-v2='filter' "
                           f"values='database'>{SEM_BORDA}</zone>")
         elif k in GRAFICO:
@@ -357,11 +378,41 @@ MANIFESTO = "".join(f"<{t} />" for t in [
     "VConnDownstreamExtractsWithWarnings", "WindowsPersistSimpleIdentifiers"])
 
 
+PAGINAS_PT, GRAFICO_PT = list(PAGINAS), dict(GRAFICO)
+PAGINAS_EN = [("inicio", "Home"), ("clientes", "Customers"), ("recompra", "Repurchase"), ("demanda", "Demand"),
+              ("metodo", "Method and limits")]
+GRAFICO_EN = {"receita_mensal": "Monthly revenue", "clientes_vs_receita": "Customers x revenue",
+              "escolha_k": "Choice of k", "lift": "Lift by decile", "importancia": "Feature importance",
+              "previsao": "Weekly forecast"}
+
+
+def planilha_en():
+    """Copia resultados/tableau.xlsx trocando os textos dos dados pelo inglês."""
+    destino = AQUI.parent / "resultados" / "tableau-en.xlsx"
+    abas = pd.read_excel(XLSX_PT, sheet_name=None)
+    with pd.ExcelWriter(destino) as w:
+        for nome, df in abas.items():
+            for c in df.columns:
+                if not pd.api.types.is_numeric_dtype(df[c]) and not pd.api.types.is_datetime64_any_dtype(df[c]):
+                    df[c] = df[c].map(lambda v: DADOS_EN_TWB.get(v, v) if isinstance(v, str) else v)
+            df.to_excel(w, sheet_name=nome, index=False)
+    return destino
+
+
+def configurar(cod):
+    global EN, PREFIXO, XLSX, PAGINAS, GRAFICO, JANELA
+    EN = cod == "en"
+    PREFIXO = "modaen_" if EN else ""
+    XLSX = (planilha_en() if EN else XLSX_PT).as_posix()
+    PAGINAS, GRAFICO = (PAGINAS_EN, GRAFICO_EN) if EN else (PAGINAS_PT, GRAFICO_PT)
+    JANELA = {chave: uid() for chave, _ in PAGINAS}
+
+
 def gerar():
     fontes = "\n".join(fonte_xml(n) for n in FONTES)
     paineis = "\n".join(painel(c, t) for c, t in PAGINAS)
     xml = f"""<?xml version='1.0' encoding='utf-8' ?>
-<workbook original-version='18.1' source-build='2026.3.2 (20263.26.1120.1648)' source-platform='win' version='18.1' xmlns:user='http://www.tableausoftware.com/xml/user'>
+<workbook locale='{"en_US" if EN else "pt_BR"}' original-version='18.1' source-build='2026.3.2 (20263.26.1120.1648)' source-platform='win' version='18.1' xmlns:user='http://www.tableausoftware.com/xml/user'>
   <document-format-change-manifest>{MANIFESTO}</document-format-change-manifest>
   <preferences />
   <style>
@@ -383,10 +434,12 @@ def gerar():
   </windows>
 </workbook>
 """
-    saida = AQUI / "vasco-moda.twb"
+    saida = AQUI / ("vasco-fashion-en.twb" if EN else "vasco-moda.twb")
     saida.write_text(xml, encoding="utf-8")
     print(f"gravado: {saida}")
 
 
 if __name__ == "__main__":
-    gerar()
+    for cod in (sys.argv[1:] or ["pt", "en"]):
+        configurar(cod)
+        gerar()
