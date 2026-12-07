@@ -142,7 +142,7 @@ The generator runs 150 days up to 2016-05-22 using each day's real sales. Stores
 
 ## Also in Tableau
 
-The same dashboard was rebuilt in Tableau, with the same nine pages, the same filters and the same numbers (the generator checks 14 of them against Power BI). [Open on Tableau Public](https://public.tableau.com/app/profile/sergio.salles/viz/VascoMarkets-Inventorymanagementandstockouts/Home).
+The same dashboard was rebuilt in Tableau, with the same nine pages, the same filters and the same numbers (the generator checks 14 of them against Power BI). [Open on Tableau Public](https://public.tableau.com/app/profile/sergio.salles/viz/VascoMarkets-Inventorymanagementandstockouts/Home) (Portuguese version: [open](https://public.tableau.com/app/profile/sergio.salles/viz/VascoMercados-Gestodeestoqueeruptura/Incio)).
 
 Screens: [home](docs/tableau-en/tableau-0-home.jpg), [overview](docs/tableau-en/tableau-1-overview.jpg), [by area](docs/tableau-en/tableau-2-by-area.jpg), [lost sales](docs/tableau-en/tableau-3-lost-sales.jpg), [transfers](docs/tableau-en/tableau-4-transfers.jpg), [inventory](docs/tableau-en/tableau-5-inventory.jpg), [stores](docs/tableau-en/tableau-6-stores.jpg), [suppliers](docs/tableau-en/tableau-7-suppliers.jpg), [detail](docs/tableau-en/tableau-8-detail.jpg).
 

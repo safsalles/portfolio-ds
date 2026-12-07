@@ -143,7 +143,7 @@ O gerador roda 150 dias até 22/05/2016, usando a venda real de cada dia. As loj
 
 ## Também em Tableau
 
-O mesmo painel foi refeito no Tableau, com as mesmas nove páginas, os mesmos filtros e os mesmos números (14 deles são conferidos contra o Power BI pelo próprio gerador). Versão em inglês: [abrir no Tableau Public](https://public.tableau.com/app/profile/sergio.salles/viz/VascoMarkets-Inventorymanagementandstockouts/Home).
+O mesmo painel foi refeito no Tableau, com as mesmas nove páginas, os mesmos filtros e os mesmos números (14 deles são conferidos contra o Power BI pelo próprio gerador). [Abrir no Tableau Public](https://public.tableau.com/app/profile/sergio.salles/viz/VascoMercados-Gestodeestoqueeruptura/Incio); versão em inglês: [abrir no Tableau Public](https://public.tableau.com/app/profile/sergio.salles/viz/VascoMarkets-Inventorymanagementandstockouts/Home).
 
 Telas: [início](docs/tableau/tableau-0-inicio.jpg), [visão geral](docs/tableau/tableau-1-visao-geral.jpg), [por área](docs/tableau/tableau-2-por-area.jpg), [perda de venda](docs/tableau/tableau-3-perda-de-venda.jpg), [transferências](docs/tableau/tableau-4-transferencias.jpg), [estoque](docs/tableau/tableau-5-estoque.jpg), [lojas](docs/tableau/tableau-6-lojas.jpg), [fornecedores](docs/tableau/tableau-7-fornecedores.jpg), [detalhe](docs/tableau/tableau-8-detalhe.jpg).
 
