@@ -1,0 +1,103 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "p5metodov41rep2",
+  "position": {
+    "x": 1490,
+    "y": 708,
+    "z": 1038,
+    "height": 300,
+    "width": 380,
+    "tabOrder": 1038
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Código no GitHub: pasta setor-publico/votacao-camara-kmeans do portfolio-ds. No Power BI, aponte o parâmetro PastaDados para a pasta powerbi/dados. Há uma versão igual deste painel no Tableau.",
+                    "textStyle": {
+                      "fontSize": "12pt",
+                      "color": "#4A4745",
+                      "fontFamily": "Trebuchet MS"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": " ",
+                    "textStyle": {
+                      "fontSize": "12pt",
+                      "color": "#4A4745",
+                      "fontFamily": "Trebuchet MS"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Artigo: Salles, Almeida, Gualhano, Erthal Junior e da Hora, XXII ENMC (2019).",
+                    "textStyle": {
+                      "fontSize": "12pt",
+                      "color": "#4A4745",
+                      "fontFamily": "Trebuchet MS"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

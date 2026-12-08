@@ -1,0 +1,50 @@
+table arvore
+	lineageTag: 0d8b958a-4263-532b-9f9d-7b38efb70ca9
+
+	column ordem
+		dataType: int64
+		formatString: 0
+		lineageTag: faecb717-1873-518f-96f6-28324d314159
+		summarizeBy: none
+		sourceColumn: ordem
+
+	column votacao
+		dataType: string
+		lineageTag: 9a9b6065-79b1-54ac-9483-0fe750e707d4
+		summarizeBy: none
+		sourceColumn: votacao
+
+	column rotulo
+		dataType: string
+		lineageTag: 3f0e4004-9492-547c-92ae-94b62be04f16
+		summarizeBy: none
+		sourceColumn: rotulo
+		sortByColumn: ordem
+
+	column importancia_arvore
+		dataType: double
+		lineageTag: 85603755-08cd-5925-810b-fe6c9a81d425
+		summarizeBy: none
+		sourceColumn: importancia_arvore
+
+	/// Parte da separação feita pela votação na árvore.
+	measure 'Importância' = SUM ( arvore[importancia_arvore] )
+		formatString: 0.0%
+		lineageTag: 19d1a2dc-877b-599e-be7e-27fdf1755b43
+
+	/// Vermelho na votação principal.
+	measure 'Cor da votação' = IF ( MAX ( arvore[ordem] ) = 1, "#D62828", "#8A8683" )
+		lineageTag: 4c6a7bb9-7c3d-5b90-b306-7b4bcf3586eb
+
+	partition arvore = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "arvore.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"ordem", Int64.Type}, {"votacao", type text}, {"rotulo", type text}, {"importancia_arvore", type number}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

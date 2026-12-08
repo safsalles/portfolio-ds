@@ -57,6 +57,15 @@ The tree uses only 9 votes and gets 99.6% of deputies right on the data it was t
 
 With 25 groups instead of 2, the same tree gets only 89.2% right (54 errors): splitting into more groups is not supported by the votes. Text rules are in `data/arvore_regras.txt` and the main votes, with descriptions, in `data/arvore_votacoes_principais.csv`.
 
+## Dashboards in Power BI and Tableau
+
+The analysis also became a dashboard, under the fictional brand Vasco Politics: the same six pages (home, blocs, parties, votes, tree, method and limits) and the same numbers in Power BI and Tableau, in English and Portuguese.
+
+- Tableau Public: [English](https://public.tableau.com/app/profile/sergio.salles/viz/VascoPolitics-VotingblocsinBrazilsChamber/Home) · [Portuguese](https://public.tableau.com/app/profile/sergio.salles/viz/VascoPoltica-BlocosdevotonaCmara/Incio)
+- Power BI: `powerbi-en/vasco-politica.pbip` (English) and `powerbi/vasco-politica.pbip` (Portuguese)
+
+![Tree page of the Power BI dashboard](docs/powerbi-en-tree.jpg)
+
 ## Limitations
 
 - Absence counts as "no" (0): the matrix does not tell voting against from not showing up.
@@ -70,9 +79,14 @@ With 25 groups instead of 2, the same tree gets only 89.2% right (54 errors): sp
 pip install -r requirements.txt
 py src/rodar_tudo.py      # rebuilds tables, figures and data/resultados.json
 py -m pytest -q           # checks every number in this README comes from the json
+py powerbi/gerar_pbip.py     # Power BI dashboard in Portuguese (powerbi/)
+py powerbi/traduzir_en.py    # English version (powerbi-en/)
+py tableau/gerar_tableau.py  # Tableau dashboards in Portuguese and English (tableau/)
 ```
 
 `src/preparar_dados.py` built `data/votacoes_2016.csv` from the original spreadsheet. The notebook `notebooks/analise.ipynb` shows the step by step with charts.
+
+In Power BI, open the `.pbip` and click **Refresh** to load the CSV files; the data folder is the `PastaDados` parameter (Transform data → Parameters), which the scripts write with your machine's path. In Tableau Public, choose "Regenerate extract" for each source.
 
 ## Layout
 
@@ -81,6 +95,10 @@ data/        votes, vote descriptions, tables, figures and resultados.json
 notebooks/   analise.ipynb
 src/         analise.py (functions), rodar_tudo.py, preparar_dados.py
 tests/       test_readme.py
+powerbi/     gerar_pbip.py, traduzir_en.py, PT dashboard (.pbip) and dados/
+powerbi-en/  EN dashboard (built by traduzir_en.py)
+tableau/     gerar_tableau.py and page backgrounds (the .twb is rebuilt by the script)
+docs/        dashboard screenshots
 ```
 
 Vote source: Câmara dos Deputados (public data).

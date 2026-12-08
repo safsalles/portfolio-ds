@@ -1,0 +1,47 @@
+table partidos_bloco
+	lineageTag: 34744074-3c9f-535a-8847-e913ee18c338
+
+	column partido
+		dataType: string
+		lineageTag: 1e7275c1-1244-5784-9e34-9e0cc1ae3e91
+		summarizeBy: none
+		sourceColumn: partido
+		sortByColumn: ordem
+
+	column ordem
+		dataType: int64
+		formatString: 0
+		lineageTag: 5a3367b0-97e7-5d43-9fd1-4aff69d9600a
+		summarizeBy: none
+		sourceColumn: ordem
+
+	column bloco
+		dataType: string
+		lineageTag: 9d5824ca-fcf0-5bf5-8559-40d357c296c9
+		summarizeBy: none
+		sourceColumn: bloco
+
+	column deputados
+		dataType: int64
+		formatString: 0
+		lineageTag: 612df834-106f-5dff-a244-54977bcd7029
+		summarizeBy: none
+		sourceColumn: deputados
+
+	/// Party deputies in the bloc.
+	measure 'Deputies in bloc' = SUM ( partidos_bloco[deputados] )
+		formatString: #,0
+		lineageTag: ea015bed-0382-5786-8a52-b1b033872e91
+
+	partition partidos_bloco = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "partidos_bloco.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"partido", type text}, {"ordem", Int64.Type}, {"bloco", type text}, {"deputados", Int64.Type}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

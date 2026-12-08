@@ -1,0 +1,175 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "p5metodov37lim",
+  "position": {
+    "x": 1000,
+    "y": 266,
+    "z": 1035,
+    "height": 350,
+    "width": 864,
+    "tabOrder": 1035
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "•  Absence counts as \"no\": the matrix does not tell voting against from being absent.",
+                    "textStyle": {
+                      "fontSize": "14pt",
+                      "color": "#111111",
+                      "fontFamily": "Trebuchet MS"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": " ",
+                    "textStyle": {
+                      "fontSize": "14pt",
+                      "color": "#111111",
+                      "fontFamily": "Trebuchet MS"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "•  Votes measure similar behaviour, not ideology. Reading G2 as the opposition to the government is an interpretation, backed by the parties that form it.",
+                    "textStyle": {
+                      "fontSize": "14pt",
+                      "color": "#111111",
+                      "fontFamily": "Trebuchet MS"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": " ",
+                    "textStyle": {
+                      "fontSize": "14pt",
+                      "color": "#111111",
+                      "fontFamily": "Trebuchet MS"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "•  Only 2016, within a single legislature.",
+                    "textStyle": {
+                      "fontSize": "14pt",
+                      "color": "#111111",
+                      "fontFamily": "Trebuchet MS"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": " ",
+                    "textStyle": {
+                      "fontSize": "14pt",
+                      "color": "#111111",
+                      "fontFamily": "Trebuchet MS"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "•  The tree scores higher on training data than in cross-validation; the second number is the one that counts.",
+                    "textStyle": {
+                      "fontSize": "14pt",
+                      "color": "#111111",
+                      "fontFamily": "Trebuchet MS"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": " ",
+                    "textStyle": {
+                      "fontSize": "14pt",
+                      "color": "#111111",
+                      "fontFamily": "Trebuchet MS"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "•  Repeated votes summed in the original spreadsheet were counted as 1 (yes).",
+                    "textStyle": {
+                      "fontSize": "14pt",
+                      "color": "#111111",
+                      "fontFamily": "Trebuchet MS"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

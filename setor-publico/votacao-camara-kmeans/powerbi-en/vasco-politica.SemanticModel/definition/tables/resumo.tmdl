@@ -1,0 +1,280 @@
+table resumo
+	lineageTag: 38dd032d-3a5d-581b-9bdb-a41d2c54e635
+
+	column n_deputados
+		dataType: double
+		lineageTag: 343cf5d0-cf0a-56eb-8ef5-9581dd547409
+		summarizeBy: none
+		sourceColumn: n_deputados
+
+	column n_votacoes
+		dataType: double
+		lineageTag: 39229377-e698-50c5-95a0-d3b2f649fa5a
+		summarizeBy: none
+		sourceColumn: n_votacoes
+
+	column n_partidos
+		dataType: double
+		lineageTag: 15a72d0e-6e3f-5bb9-9918-da2755c23502
+		summarizeBy: none
+		sourceColumn: n_partidos
+
+	column blocos
+		dataType: double
+		lineageTag: 31c18aad-0a2c-56f5-beb6-ba586dade269
+		summarizeBy: none
+		sourceColumn: blocos
+
+	column silhueta_k2
+		dataType: double
+		lineageTag: 31dbcfc5-85dc-53a8-8ecd-c0d8c9e23764
+		summarizeBy: none
+		sourceColumn: silhueta_k2
+
+	column silhueta_k3
+		dataType: double
+		lineageTag: 6de9b35b-027e-5098-abbe-888bcc1b64cd
+		summarizeBy: none
+		sourceColumn: silhueta_k3
+
+	column g1
+		dataType: double
+		lineageTag: 764ba587-e0ab-5175-9ce9-26089775d969
+		summarizeBy: none
+		sourceColumn: g1
+
+	column g2
+		dataType: double
+		lineageTag: 2d9259ee-551f-5fa0-8f98-34b15a4b69f8
+		summarizeBy: none
+		sourceColumn: g2
+
+	column pct_g1
+		dataType: double
+		lineageTag: eb6938d4-ca13-5fb2-a015-43c24b0d618e
+		summarizeBy: none
+		sourceColumn: pct_g1
+
+	column pct_g2
+		dataType: double
+		lineageTag: c1a0d2e8-df68-5f10-8458-a9c50542e8c7
+		summarizeBy: none
+		sourceColumn: pct_g2
+
+	column pct_sim_g1
+		dataType: double
+		lineageTag: 46b941cf-c56e-514d-a769-5493344d03ae
+		summarizeBy: none
+		sourceColumn: pct_sim_g1
+
+	column pct_sim_g2
+		dataType: double
+		lineageTag: 4364a8b2-fbed-51dd-b00a-6d60b7465b95
+		summarizeBy: none
+		sourceColumn: pct_sim_g2
+
+	column partidos_em_um_so_grupo
+		dataType: double
+		lineageTag: 07023c21-3721-54d0-a6de-097bb653d548
+		summarizeBy: none
+		sourceColumn: partidos_em_um_so_grupo
+
+	column pct_deputados_no_grupo_majoritario_do_partido
+		dataType: double
+		lineageTag: b7bc2f55-b05d-520f-b8ef-87ac0ec20a51
+		summarizeBy: none
+		sourceColumn: pct_deputados_no_grupo_majoritario_do_partido
+
+	column pt_g2
+		dataType: double
+		lineageTag: 9afe013b-4f42-52c5-8cec-f3ec071c959c
+		summarizeBy: none
+		sourceColumn: pt_g2
+
+	column pt_total
+		dataType: double
+		lineageTag: 216e409e-5e77-588a-8063-099adc5b5193
+		summarizeBy: none
+		sourceColumn: pt_total
+
+	column partido_mais_dividido_pct
+		dataType: double
+		lineageTag: 12d47125-cddf-508e-b993-ed66ee6c4f98
+		summarizeBy: none
+		sourceColumn: partido_mais_dividido_pct
+
+	column votacoes_diferenca_maior_50pp
+		dataType: double
+		lineageTag: 10a0c0a3-2473-5c2d-9d93-9e3a5497bb21
+		summarizeBy: none
+		sourceColumn: votacoes_diferenca_maior_50pp
+
+	column votacoes_diferenca_menor_10pp
+		dataType: double
+		lineageTag: c21b2fcb-7916-5c06-8e13-01e84a832df9
+		summarizeBy: none
+		sourceColumn: votacoes_diferenca_menor_10pp
+
+	column votacoes_sim_menor_10pct
+		dataType: double
+		lineageTag: 75ba0e9e-3479-5477-975d-a0e1d26ac2d6
+		summarizeBy: none
+		sourceColumn: votacoes_sim_menor_10pct
+
+	column top12_pec241
+		dataType: double
+		lineageTag: 4e6fee4b-5d0f-578f-9d26-910771228a65
+		summarizeBy: none
+		sourceColumn: top12_pec241
+
+	column arvore_acuracia
+		dataType: double
+		lineageTag: 5097a0f4-67e5-50b9-98e5-89bc5643ac70
+		summarizeBy: none
+		sourceColumn: arvore_acuracia
+
+	column arvore_acuracia_cv10
+		dataType: double
+		lineageTag: f7457bad-7cd0-5738-a3f0-0faa6f38d139
+		summarizeBy: none
+		sourceColumn: arvore_acuracia_cv10
+
+	column pct_segue_regra_principal
+		dataType: double
+		lineageTag: 7406e817-345c-5069-8ac7-bed2a990d9d4
+		summarizeBy: none
+		sourceColumn: pct_segue_regra_principal
+
+	column arvore25_acuracia
+		dataType: double
+		lineageTag: cb4ad16a-032d-5005-833d-c5cdbd0d1cfd
+		summarizeBy: none
+		sourceColumn: arvore25_acuracia
+
+	column v_principal_sim_g1
+		dataType: double
+		lineageTag: cd022561-a5c6-53ad-8f8b-0f9435a2e58e
+		summarizeBy: none
+		sourceColumn: v_principal_sim_g1
+
+	column v_principal_sim_g2
+		dataType: double
+		lineageTag: 5125f84b-c806-5511-8359-6ea10bf0cc20
+		summarizeBy: none
+		sourceColumn: v_principal_sim_g2
+
+	/// Deputies with votes in 2016.
+	measure 'Deputies' = SUM ( resumo[n_deputados] )
+		formatString: #,0
+		lineageTag: 2f21e391-9f3b-5752-ad5e-18f547f420f0
+
+	/// Roll-call floor votes in 2016.
+	measure 'Votes' = SUM ( resumo[n_votacoes] )
+		formatString: #,0
+		lineageTag: fa8efcc1-c048-5fab-a05c-76e451118eb6
+
+	/// Parties with deputies in the data.
+	measure 'Parties' = SUM ( resumo[n_partidos] )
+		formatString: #,0
+		lineageTag: 8f93090c-3621-5abe-861e-2dbf9a4ffa8b
+
+	/// Number of groups with the highest average silhouette.
+	measure 'Voting blocs' = SUM ( resumo[blocos] )
+		formatString: #,0
+		lineageTag: 27f55834-ede6-5d2a-b31c-5ccdfd3b48f8
+
+	/// K-means average silhouette with k = 2.
+	measure 'Silhouette with 2 blocs' = SUM ( resumo[silhueta_k2] )
+		formatString: 0.00
+		lineageTag: 6b4a52fa-4406-544b-8e0f-4e06ee4b2f3a
+
+	/// Deputies in the larger bloc.
+	measure 'Deputies in G1' = SUM ( resumo[g1] )
+		formatString: #,0
+		lineageTag: c5fcd594-4f5c-52fe-8c0e-acb56f96be48
+
+	/// Deputies in the smaller bloc.
+	measure 'Deputies in G2' = SUM ( resumo[g2] )
+		formatString: #,0
+		lineageTag: 0b1ba545-a36d-56a6-a67d-5e8547091288
+
+	/// Average share of yes votes in G1.
+	measure 'Yes in G1' = SUM ( resumo[pct_sim_g1] )
+		formatString: 0.0%
+		lineageTag: 42546e80-246c-5c5e-bd4d-635eed5e9ffa
+
+	/// Parties with all deputies in the same bloc.
+	measure 'Parties entirely in one bloc' = SUM ( resumo[partidos_em_um_so_grupo] )
+		formatString: #,0
+		lineageTag: 6d4440cd-2c50-5ccd-b03a-0a5298c32aed
+
+	/// Deputies in the bloc where most of their party is.
+	measure 'In party majority bloc' = SUM ( resumo[pct_deputados_no_grupo_majoritario_do_partido] )
+		formatString: 0.0%
+		lineageTag: 53ea683f-e5b4-5f53-b399-c72f255f88e8
+
+	/// PT deputies in G2, out of the party total.
+	measure 'PT in G2' = FORMAT ( SUM ( resumo[pt_g2] ), "0" ) & " of " & FORMAT ( SUM ( resumo[pt_total] ), "0" )
+		lineageTag: dcbc9636-a337-564f-9f1e-f9395634c2df
+
+	/// AVANTE's share in its majority bloc (the lowest value among parties with 5+ deputies).
+	measure 'Most split party' = SUM ( resumo[partido_mais_dividido_pct] )
+		formatString: 0.0%
+		lineageTag: 0afd9b7f-58c6-58f1-ba50-d85f93110695
+
+	/// Votes where the share of yes differs by more than 50 points between the blocs.
+	measure 'Gap above 50 points' = SUM ( resumo[votacoes_diferenca_maior_50pp] )
+		formatString: #,0
+		lineageTag: f6006254-4dc8-514a-8c68-bf6b144f334f
+
+	/// Votes where the blocs vote alike (less than 10 points).
+	measure 'Gap below 10 points' = SUM ( resumo[votacoes_diferenca_menor_10pp] )
+		formatString: #,0
+		lineageTag: 543c54b9-1d95-5b07-8b56-abac164e0fc1
+
+	/// Votes with less than 10% yes overall.
+	measure 'Less than 10% yes' = SUM ( resumo[votacoes_sim_menor_10pct] )
+		formatString: #,0
+		lineageTag: c7268404-e0ab-50ae-a534-4db9d642696c
+
+	/// How many of the 12 votes that most separate the blocs are on PEC 241/2016.
+	measure 'Top 12 from PEC 241' = FORMAT ( SUM ( resumo[top12_pec241] ), "0" ) & " of 12"
+		lineageTag: 8edf3c17-3a31-54ef-b5c6-3ea40edb244b
+
+	/// Tree accuracy on the data it was trained on.
+	measure 'Training accuracy' = SUM ( resumo[arvore_acuracia] )
+		formatString: 0.0%
+		lineageTag: fe446586-b077-5f26-8c34-e763f06838e1
+
+	/// Average accuracy in 10-fold cross-validation.
+	measure 'Validation accuracy' = SUM ( resumo[arvore_acuracia_cv10] )
+		formatString: 0.0%
+		lineageTag: 72cfdde2-f14c-55ca-b73d-fe82737494cd
+
+	/// Accuracy of the rule: voted yes on PEC 241 = G1, otherwise G2.
+	measure 'Accuracy with PEC 241 alone' = SUM ( resumo[pct_segue_regra_principal] )
+		formatString: 0.0%
+		lineageTag: 06c2c361-8ee4-5622-87c5-3e23792f3cf4
+
+	/// Tree accuracy when k-means uses 25 groups.
+	measure 'Accuracy with 25 groups' = SUM ( resumo[arvore25_acuracia] )
+		formatString: 0.0%
+		lineageTag: 2e389676-2842-5c48-afdf-8bfbd11f4076
+
+	/// G1 yes votes in the 2nd round of PEC 241.
+	measure 'PEC 241 yes in G1' = SUM ( resumo[v_principal_sim_g1] )
+		formatString: 0.0%
+		lineageTag: 54abd538-3c70-561e-b972-36264b21f9fe
+
+	partition resumo = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "resumo.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"n_deputados", type number}, {"n_votacoes", type number}, {"n_partidos", type number}, {"blocos", type number}, {"silhueta_k2", type number}, {"silhueta_k3", type number}, {"g1", type number}, {"g2", type number}, {"pct_g1", type number}, {"pct_g2", type number}, {"pct_sim_g1", type number}, {"pct_sim_g2", type number}, {"partidos_em_um_so_grupo", type number}, {"pct_deputados_no_grupo_majoritario_do_partido", type number}, {"pt_g2", type number}, {"pt_total", type number}, {"partido_mais_dividido_pct", type number}, {"votacoes_diferenca_maior_50pp", type number}, {"votacoes_diferenca_menor_10pp", type number}, {"votacoes_sim_menor_10pct", type number}, {"top12_pec241", type number}, {"arvore_acuracia", type number}, {"arvore_acuracia_cv10", type number}, {"pct_segue_regra_principal", type number}, {"arvore25_acuracia", type number}, {"v_principal_sim_g1", type number}, {"v_principal_sim_g2", type number}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

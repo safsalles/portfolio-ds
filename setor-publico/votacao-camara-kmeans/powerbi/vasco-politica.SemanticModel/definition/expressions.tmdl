@@ -1,0 +1,6 @@
+expression PastaDados = "C:\caminho\para\votacao-camara-kmeans\powerbi\dados\"
+	lineageTag: a57c6ef4-dae1-55cc-a17a-8e48df8c0185
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Text

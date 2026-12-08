@@ -1,0 +1,127 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "p5metodov40rep",
+  "position": {
+    "x": 1000,
+    "y": 708,
+    "z": 1037,
+    "height": 200,
+    "width": 470,
+    "tabOrder": 1037
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "pip install -r requirements.txt",
+                    "textStyle": {
+                      "fontSize": "13.5pt",
+                      "color": "#111111",
+                      "fontFamily": "Trebuchet MS"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "py src/rodar_tudo.py",
+                    "textStyle": {
+                      "fontSize": "13.5pt",
+                      "color": "#111111",
+                      "fontFamily": "Trebuchet MS"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "py -m pytest -q",
+                    "textStyle": {
+                      "fontSize": "13.5pt",
+                      "color": "#111111",
+                      "fontFamily": "Trebuchet MS"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "py powerbi/gerar_pbip.py",
+                    "textStyle": {
+                      "fontSize": "13.5pt",
+                      "color": "#111111",
+                      "fontFamily": "Trebuchet MS"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "py tableau/gerar_tableau.py",
+                    "textStyle": {
+                      "fontSize": "13.5pt",
+                      "color": "#111111",
+                      "fontFamily": "Trebuchet MS"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

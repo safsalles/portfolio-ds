@@ -1,0 +1,57 @@
+table proposicoes
+	lineageTag: 62fde356-8f8c-5a15-a853-4a2719992aa3
+
+	column proposicao
+		dataType: string
+		lineageTag: bf8d1b48-e0b2-595d-9ab7-30ab25f7be32
+		summarizeBy: none
+		sourceColumn: proposicao
+
+	column votacoes
+		dataType: int64
+		formatString: 0
+		lineageTag: 8e804a74-a1e9-5ef3-b1ab-37c6acf73148
+		summarizeBy: none
+		sourceColumn: votacoes
+
+	column diferenca
+		dataType: double
+		lineageTag: 1f36b898-9fc0-55cd-9ae1-519dc3cd1027
+		summarizeBy: none
+		sourceColumn: diferenca
+
+	column ordem
+		dataType: int64
+		formatString: 0
+		lineageTag: fdcad1ea-b8a9-5bf3-94d1-97f24424ec21
+		summarizeBy: none
+		sourceColumn: ordem
+
+	column rotulo
+		dataType: string
+		lineageTag: b211c394-7e32-54bf-b688-743ce13cbba2
+		summarizeBy: none
+		sourceColumn: rotulo
+		sortByColumn: ordem
+
+	/// Diferença média entre G1 e G2 no percentual de sim, nas votações da proposição.
+	measure 'Diferença média' = SUM ( proposicoes[diferenca] )
+		formatString: 0.0%
+		lineageTag: 38a059eb-c830-570b-a365-604b78c3799b
+
+	/// Vermelho na proposição que mais separa.
+	measure 'Cor da proposição' = IF ( MAX ( proposicoes[ordem] ) = 1, "#D62828", "#8A8683" )
+		lineageTag: 8bd6c8f6-3863-5de2-b01b-f9cf7441eb14
+
+	partition proposicoes = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "proposicoes.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"proposicao", type text}, {"votacoes", Int64.Type}, {"diferenca", type number}, {"ordem", Int64.Type}, {"rotulo", type text}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

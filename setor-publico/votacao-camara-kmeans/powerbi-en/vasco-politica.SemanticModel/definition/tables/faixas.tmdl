@@ -1,0 +1,41 @@
+table faixas
+	lineageTag: 040abd48-8aa6-5be4-af74-42db4f876074
+
+	column ordem
+		dataType: int64
+		formatString: 0
+		lineageTag: 102b1e9d-8f44-530b-8c96-d72efc917020
+		summarizeBy: none
+		sourceColumn: ordem
+
+	column faixa
+		dataType: string
+		lineageTag: bb435c3e-4bb1-5ca0-979e-a48e20855638
+		summarizeBy: none
+		sourceColumn: faixa
+		sortByColumn: ordem
+
+	column votacoes
+		dataType: int64
+		formatString: 0
+		lineageTag: 2f567f5e-e4db-54e5-94c7-6441bd3bf22d
+		summarizeBy: none
+		sourceColumn: votacoes
+
+	/// Votes by band of gap between the blocs (percentage points).
+	measure 'Votes in band' = SUM ( faixas[votacoes] )
+		formatString: #,0
+		lineageTag: d92bbb07-0357-5b09-ae33-eb3ad7d15627
+
+	partition faixas = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "faixas.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"ordem", Int64.Type}, {"faixa", type text}, {"votacoes", Int64.Type}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

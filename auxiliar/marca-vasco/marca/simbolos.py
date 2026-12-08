@@ -38,4 +38,14 @@ SIMBOLOS = {
         *[_linha([(50 + 11 * cos(-tau / 4 + k * tau / 5), 50 + 11 * sin(-tau / 4 + k * tau / 5)),
                   (50 + 29 * cos(-tau / 4 + k * tau / 5), 50 + 29 * sin(-tau / 4 + k * tau / 5))], 4) for k in range(5)],
     ],
+    # Vasco Política (votações da Câmara): Congresso Nacional, com as duas torres, a cuia e a cúpula
+    "congresso": [
+        _linha([(46, 14), (46, 64)], 5),
+        _linha([(54, 14), (54, 64)], 5),
+        _linha([(46, 34), (54, 34)], 4),
+        _linha([(28 + 14 * cos(k / 16 * tau / 2), 50 + 12 * sin(k / 16 * tau / 2)) for k in range(17)], 5),
+        _linha([(71 + 12 * cos(k / 16 * tau / 2), 66 - 11 * sin(k / 16 * tau / 2)) for k in range(17)], 5),
+        _linha([(12, 66), (88, 66)], 5),
+        _linha([(20, 76), (80, 76)], 4),
+    ],
 }

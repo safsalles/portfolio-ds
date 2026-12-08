@@ -57,6 +57,15 @@ A árvore usa só 9 votações e acerta 99,6% dos deputados nos dados em que foi
 
 Com 25 grupos em vez de 2, a mesma árvore acerta só 89,2% (54 erros): separar mais grupos não é sustentado pelos votos. As regras em texto estão em `data/arvore_regras.txt` e as votações principais, com descrição, em `data/arvore_votacoes_principais.csv`.
 
+## Painéis no Power BI e no Tableau
+
+A análise também virou painel, com a marca fictícia Vasco Política: as mesmas seis páginas (início, blocos, partidos, votações, árvore, método e limites) e os mesmos números no Power BI e no Tableau, em português e em inglês.
+
+- Tableau Public: [português](https://public.tableau.com/app/profile/sergio.salles/viz/VascoPoltica-BlocosdevotonaCmara/Incio) · [inglês](https://public.tableau.com/app/profile/sergio.salles/viz/VascoPolitics-VotingblocsinBrazilsChamber/Home)
+- Power BI: `powerbi/vasco-politica.pbip` (português) e `powerbi-en/vasco-politica.pbip` (inglês)
+
+![Página Partidos do painel no Power BI](docs/powerbi-partidos.jpg)
+
 ## Limitações
 
 - Ausência vale "não" (0): a matriz não diferencia votar contra de faltar.
@@ -70,9 +79,14 @@ Com 25 grupos em vez de 2, a mesma árvore acerta só 89,2% (54 erros): separar 
 pip install -r requirements.txt
 py src/rodar_tudo.py      # refaz tabelas, figuras e data/resultados.json
 py -m pytest -q           # confere que todo número deste README vem do json
+py powerbi/gerar_pbip.py     # painel Power BI em português (powerbi/)
+py powerbi/traduzir_en.py    # versão em inglês (powerbi-en/)
+py tableau/gerar_tableau.py  # painéis Tableau em português e em inglês (tableau/)
 ```
 
 `src/preparar_dados.py` gerou `data/votacoes_2016.csv` a partir da planilha original. O notebook `notebooks/analise.ipynb` mostra o passo a passo com gráficos.
+
+No Power BI, abra o `.pbip` e clique em **Atualizar** para carregar os CSV; a pasta dos dados é o parâmetro `PastaDados` (Transformar dados → Parâmetros), que os scripts gravam com o caminho da sua máquina. No Tableau Public, escolha "Gerar novamente a extração" em cada fonte.
 
 ## Estrutura
 
@@ -81,6 +95,10 @@ data/        votos, descrições das votações, tabelas, figuras e resultados.j
 notebooks/   analise.ipynb
 src/         analise.py (funções), rodar_tudo.py, preparar_dados.py
 tests/       test_readme.py
+powerbi/     gerar_pbip.py, traduzir_en.py, painel PT (.pbip) e dados/
+powerbi-en/  painel EN (gerado por traduzir_en.py)
+tableau/     gerar_tableau.py e fundos das páginas (o .twb é refeito pelo script)
+docs/        telas dos painéis
 ```
 
 Fonte dos votos: Câmara dos Deputados (dados públicos).

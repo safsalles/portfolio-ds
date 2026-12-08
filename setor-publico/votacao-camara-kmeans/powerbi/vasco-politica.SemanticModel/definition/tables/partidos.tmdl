@@ -1,0 +1,63 @@
+table partidos
+	lineageTag: 89e892bf-fd93-5ea3-a585-1bcb99315e4d
+
+	column partido
+		dataType: string
+		lineageTag: 635abd4b-b863-5f25-86ab-cd4d3f474b0a
+		summarizeBy: none
+		sourceColumn: partido
+		sortByColumn: ordem
+
+	column G1
+		dataType: int64
+		formatString: 0
+		lineageTag: bdaa2997-cfa9-5041-b4c3-89c573100a98
+		summarizeBy: none
+		sourceColumn: G1
+
+	column G2
+		dataType: int64
+		formatString: 0
+		lineageTag: da478ff8-de43-5249-bb87-538c3bf67b9a
+		summarizeBy: none
+		sourceColumn: G2
+
+	column total
+		dataType: int64
+		formatString: 0
+		lineageTag: 571d6d27-0808-5aa3-84d8-3f491ff12fb8
+		summarizeBy: none
+		sourceColumn: total
+
+	column ordem
+		dataType: int64
+		formatString: 0
+		lineageTag: 3311c564-e488-5bd0-8a67-6f1ee87841e9
+		summarizeBy: none
+		sourceColumn: ordem
+
+	column pct_maioria
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 92ae3e5d-5596-5bc5-9ce7-3a21185559cb
+		summarizeBy: none
+		sourceColumn: pct_maioria
+
+	column dividido
+		dataType: string
+		lineageTag: da86613f-b75a-5cc3-88b8-3636db4fe8ff
+		summarizeBy: none
+		sourceColumn: dividido
+
+	partition partidos = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "partidos.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"partido", type text}, {"G1", Int64.Type}, {"G2", Int64.Type}, {"total", Int64.Type}, {"ordem", Int64.Type}, {"pct_maioria", type number}, {"dividido", type text}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

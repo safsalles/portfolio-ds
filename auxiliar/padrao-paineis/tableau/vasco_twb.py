@@ -301,6 +301,7 @@ class Planilha:
                                                   #  "cor", "espessura"}; o eixo do campo fica sincronizado e oculto
     tamanho_campo: Campo | None = None            # tamanho pela medida (ex.: altura da barra de Gantt na cascata)
     cor_rot: str = "#111111"                      # cor dos rótulos (branco dentro de barras empilhadas escuras)
+    larg_cab: list | None = None                  # largura (px) do cabeçalho de cada campo das linhas, fora de tabelas
 
     @property
     def ordens(self):
@@ -375,6 +376,10 @@ class Planilha:
                           f"</style-rule>")
             estilo.append(f"<style-rule element='field-labels'><format attr='font-size' value='{tam_tab}' />"
                           f"<format attr='font-weight' value='bold' /><format attr='color' value='#4a4745' /></style-rule>")
+        elif self.larg_cab:
+            estilo.append("<style-rule element='header'>" + "".join(
+                f"<format attr='width' field='{c.ref}' value='{w}' />" for c, w in zip(self.linhas, self.larg_cab))
+                + "</style-rule>")
         if self.kpi:
             k = self.kpi
             estilo.append(f"<style-rule element='cell'><format attr='text-align' value='center' />"

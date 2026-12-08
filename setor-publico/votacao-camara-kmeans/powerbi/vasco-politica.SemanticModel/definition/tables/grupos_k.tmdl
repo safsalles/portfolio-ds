@@ -1,0 +1,48 @@
+table grupos_k
+	lineageTag: ea7862e4-2dec-56d5-b283-0720bbef381b
+
+	column k
+		dataType: int64
+		formatString: 0
+		lineageTag: 74d72648-58b2-52ba-a459-edcef349537b
+		summarizeBy: none
+		sourceColumn: k
+
+	column soma_variancia
+		dataType: double
+		lineageTag: ea86126b-505c-520d-afb6-20cb8b2f28a3
+		summarizeBy: none
+		sourceColumn: soma_variancia
+
+	column silhueta
+		dataType: double
+		lineageTag: 28db6e30-a516-5d93-9e17-040aa211ef60
+		summarizeBy: none
+		sourceColumn: silhueta
+
+	/// Soma da variância dentro dos grupos.
+	measure 'Soma da variância' = SUM ( grupos_k[soma_variancia] )
+		formatString: #,0
+		lineageTag: 4e3ba7ee-de5f-585f-9fe8-4c34d19e764a
+
+	/// Silhueta média (de -1 a 1; maior é melhor).
+	measure 'Silhueta média' = SUM ( grupos_k[silhueta] )
+		formatString: 0.00
+		lineageTag: ce86d24e-27d5-5784-bc29-1b4a4074a8de
+
+	/// Vermelho em k = 2.
+	measure 'Cor do k' = IF ( MAX ( grupos_k[k] ) = 2, "#D62828", "#C9C5C1" )
+		lineageTag: 2db3873a-adaa-554a-bde0-aaaa405e8389
+
+	partition grupos_k = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "grupos_k.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"k", Int64.Type}, {"soma_variancia", type number}, {"silhueta", type number}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

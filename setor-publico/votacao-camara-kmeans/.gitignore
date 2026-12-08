@@ -1,0 +1,12 @@
+__pycache__/
+.pytest_cache/
+powerbi/**/.pbi/
+*.pbix
+tableau/*.twb
+tableau/*.twbr
+tableau/*.hyper
+tableau/dados.xlsx
+tableau/dados.sha256
+tableau/dados-en.xlsx
+tableau/dados-en.sha256
+powerbi-en/**/.pbi/

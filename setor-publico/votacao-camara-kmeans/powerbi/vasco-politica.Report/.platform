@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "vasco-politica"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "8b2d4a15-4b7c-5671-89ff-fbb73c58bb0c"
+  }
+}

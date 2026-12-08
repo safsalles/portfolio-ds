@@ -1,0 +1,49 @@
+table votacoes
+	lineageTag: dcd4e6d2-a835-5995-aa4a-c4a0405eecfd
+
+	column ordem
+		dataType: int64
+		formatString: 0
+		lineageTag: 8a763de3-4bcd-5633-a7a9-b730809a6518
+		summarizeBy: none
+		sourceColumn: ordem
+
+	column votacao
+		dataType: string
+		lineageTag: c6390e59-cbf8-5a3f-845d-a5636afc1599
+		summarizeBy: none
+		sourceColumn: votacao
+		sortByColumn: ordem
+
+	column descricao
+		dataType: string
+		lineageTag: 64e481c0-d145-58f5-9e9d-117aae3773ae
+		summarizeBy: none
+		sourceColumn: descricao
+
+	column pct_sim_G1
+		dataType: double
+		formatString: 0%
+		lineageTag: 6f091ac4-967b-53da-b80d-c1afb4d4039a
+		summarizeBy: none
+		sourceColumn: pct_sim_G1
+
+	column pct_sim_G2
+		dataType: double
+		formatString: 0%
+		lineageTag: 88972a96-2870-5ad7-8478-236229a5e53a
+		summarizeBy: none
+		sourceColumn: pct_sim_G2
+
+	partition votacoes = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "votacoes.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"ordem", Int64.Type}, {"votacao", type text}, {"descricao", type text}, {"pct_sim_G1", type number}, {"pct_sim_G2", type number}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
