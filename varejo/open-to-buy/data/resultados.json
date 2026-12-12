@@ -1,0 +1,345 @@
+{
+  "base": {
+    "departamentos": 7,
+    "menor_departamento": "HOBBIES_2",
+    "menor_departamento_participacao": 0.008059090795599565,
+    "meses": 63,
+    "primeiro_mes": "2011-02",
+    "receita_total": 188207501.85702318,
+    "ultimo_mes": "2016-04",
+    "unidades_total": 65844028.0
+  },
+  "ciclo": {
+    "alertas": 5,
+    "alertas_por_departamento": {
+      "FOODS_1": 1,
+      "FOODS_2": 1,
+      "FOODS_3": 2,
+      "HOBBIES_1": 0,
+      "HOBBIES_2": 0,
+      "HOUSEHOLD_1": 1,
+      "HOUSEHOLD_2": 0
+    },
+    "fator_alerta": 2.0,
+    "meses": 12,
+    "meses_com_alerta": 4,
+    "modelo_proximo_ciclo": "nivel_x_sazonal",
+    "modelos_usados": [
+      "nivel_x_sazonal"
+    ],
+    "previsoes": 84,
+    "proximo_mes": "2016-05",
+    "trocas_de_modelo": 0,
+    "wape_1_mes": 0.04939166601758611
+  },
+  "elasticidade": {
+    "grupos": {
+      "FOODS": {
+        "classe": "inelástica",
+        "classe_robustez": "inelástica",
+        "ic95_inf": -0.5860519397926258,
+        "ic95_sup": -0.3714125428130111,
+        "principal": -0.4787322413028185,
+        "robustez": -0.7804576736816234
+      },
+      "FOODS_1": {
+        "classe": "sem evidência",
+        "classe_robustez": "sem evidência",
+        "ic95_inf": -1.1552857408785473,
+        "ic95_sup": -0.5473848418894811,
+        "principal": -0.8513352913840142,
+        "robustez": -1.1396163117101572
+      },
+      "FOODS_2": {
+        "classe": "inelástica",
+        "classe_robustez": "inelástica",
+        "ic95_inf": -0.4597460498869405,
+        "ic95_sup": -0.22835260841831345,
+        "principal": -0.344049329152627,
+        "robustez": -0.6784581024689342
+      },
+      "FOODS_3": {
+        "classe": "inelástica",
+        "classe_robustez": "inelástica",
+        "ic95_inf": -0.6225627977689095,
+        "ic95_sup": -0.30547135462404873,
+        "principal": -0.46401707619647914,
+        "robustez": -0.7810937663648045
+      },
+      "HOBBIES": {
+        "classe": "inelástica",
+        "classe_robustez": "inelástica",
+        "ic95_inf": -0.5839119869139682,
+        "ic95_sup": -0.3160588755886038,
+        "principal": -0.449985431251286,
+        "robustez": -0.5387282380742483
+      },
+      "HOBBIES_1": {
+        "classe": "inelástica",
+        "classe_robustez": "inelástica",
+        "ic95_inf": -0.7310408564197424,
+        "ic95_sup": -0.3306700540886325,
+        "principal": -0.5308554552541874,
+        "robustez": -0.6229721103197803
+      },
+      "HOBBIES_2": {
+        "classe": "inelástica",
+        "classe_robustez": "inelástica",
+        "ic95_inf": -0.4925142312556212,
+        "ic95_sup": -0.19006356975473504,
+        "principal": -0.3412889005051781,
+        "robustez": -0.27284570040046624
+      },
+      "HOUSEHOLD": {
+        "classe": "inelástica",
+        "classe_robustez": "inelástica",
+        "ic95_inf": -0.4732532075889963,
+        "ic95_sup": -0.24161823730490622,
+        "principal": -0.35743572244695127,
+        "robustez": -0.4048958947161697
+      },
+      "HOUSEHOLD_1": {
+        "classe": "inelástica",
+        "classe_robustez": "inelástica",
+        "ic95_inf": -0.4829057893768795,
+        "ic95_sup": -0.12904905558772656,
+        "principal": -0.30597742248230303,
+        "robustez": -0.4166441780183593
+      },
+      "HOUSEHOLD_2": {
+        "classe": "inelástica",
+        "classe_robustez": "inelástica",
+        "ic95_inf": -0.5589446156020402,
+        "ic95_sup": -0.2937910127578256,
+        "principal": -0.4263678141799329,
+        "robustez": -0.4127899132924203
+      }
+    },
+    "grupos_robustos": 10,
+    "grupos_total": 10,
+    "itens": 3049,
+    "observacoes": 5089796,
+    "q_min_principal": 1,
+    "q_min_robustez": 5
+  },
+  "ml": {
+    "ganho_pp_sobre_ingenuo": {
+      "floresta_global": 3.313173580433175,
+      "gbm_global": 3.3725231266703086
+    },
+    "modelos": {
+      "floresta_global": {
+        "departamentos_em_que_vence": 2,
+        "diferenca_pp": 0.9579496355946328,
+        "diferenca_pp_por_metade": {
+          "primeira": 1.2165070563377227,
+          "segunda": 0.7369861561608487
+        },
+        "vale_a_troca": false,
+        "vies": 0.006317606829094915,
+        "wape": 0.06401924381477091,
+        "wape_por_horizonte": {
+          "1": 0.05796801290521092,
+          "2": 0.0634129627784238,
+          "3": 0.0705835733675693
+        }
+      },
+      "gbm_global": {
+        "departamentos_em_que_vence": 2,
+        "diferenca_pp": 0.8986000893574992,
+        "diferenca_pp_por_metade": {
+          "primeira": 1.206075931703321,
+          "segunda": 0.6358308686122374
+        },
+        "vale_a_troca": false,
+        "vies": 0.005591027528614597,
+        "wape": 0.06342574835239957,
+        "wape_por_horizonte": {
+          "1": 0.05775312802882076,
+          "2": 0.06497089642471886,
+          "3": 0.06747763868839897
+        }
+      }
+    },
+    "origens_por_metade": {
+      "primeira": 12,
+      "segunda": 13
+    },
+    "referencia": "nivel_x_sazonal",
+    "wape_referencia": 0.05443974745882458
+  },
+  "otb": {
+    "backtest": {
+      "media_3m": {
+        "capital_medio": 259114.30107584852,
+        "cobertura_necessaria": 0.10753631531152764,
+        "departamentos_sem_atingir": 1,
+        "taxa_ruptura": 0.0190993030160713
+      },
+      "nivel_x_sazonal": {
+        "capital_medio": 172775.574083859,
+        "cobertura_necessaria": 0.06683128028145484,
+        "departamentos_sem_atingir": 0,
+        "taxa_ruptura": 0.019146054378118428
+      },
+      "oraculo": {
+        "capital_medio": 0.0,
+        "cobertura_necessaria": 0.0,
+        "departamentos_sem_atingir": 0,
+        "taxa_ruptura": 0.0
+      },
+      "regressao_log": {
+        "capital_medio": 602958.5239591835,
+        "cobertura_necessaria": 0.04157383012077984,
+        "departamentos_sem_atingir": 0,
+        "taxa_ruptura": 0.005921083539958878
+      },
+      "sazonal_com_crescimento": {
+        "capital_medio": 435128.61387758603,
+        "cobertura_necessaria": 0.15664032426785207,
+        "departamentos_sem_atingir": 0,
+        "taxa_ruptura": 0.01935968313806699
+      },
+      "sazonal_ingenuo": {
+        "capital_medio": 338547.0627819062,
+        "cobertura_necessaria": 0.18773410431532442,
+        "departamentos_sem_atingir": 1,
+        "taxa_ruptura": 0.01950232639952911
+      }
+    },
+    "cenarios_em_que_o_escolhido_vence": 9,
+    "cenarios_sensibilidade": 9,
+    "cobertura_por_departamento": {
+      "FOODS_1": 0.07,
+      "FOODS_2": 0.19,
+      "FOODS_3": 0.04,
+      "HOBBIES_1": 0.05,
+      "HOBBIES_2": 0.43,
+      "HOUSEHOLD_1": 0.05,
+      "HOUSEHOLD_2": 0.04
+    },
+    "margem": {
+      "FOODS": 0.25,
+      "HOBBIES": 0.35,
+      "HOUSEHOLD": 0.3
+    },
+    "modelo_do_plano": "nivel_x_sazonal",
+    "nivel_servico": 0.98,
+    "plano_base_por_departamento": {
+      "FOODS_1": {
+        "2016-06": 201042.93734793452,
+        "2016-07": 204782.55174969346,
+        "2016-08": 198500.74143148374
+      },
+      "FOODS_2": {
+        "2016-06": 437604.72564010293,
+        "2016-07": 469366.2881274352,
+        "2016-08": 480068.74578949396
+      },
+      "FOODS_3": {
+        "2016-06": 1187367.6595202233,
+        "2016-07": 1168219.466029859,
+        "2016-08": 1159346.8366914494
+      },
+      "HOBBIES_1": {
+        "2016-06": 344290.8946639112,
+        "2016-07": 327611.92987972475,
+        "2016-08": 314674.1058783864
+      },
+      "HOBBIES_2": {
+        "2016-06": 12812.832669443349,
+        "2016-07": 13764.878315510363,
+        "2016-08": 14939.114766186593
+      },
+      "HOUSEHOLD_1": {
+        "2016-06": 638675.9580525096,
+        "2016-07": 680914.8728785561,
+        "2016-08": 715800.5677236451
+      },
+      "HOUSEHOLD_2": {
+        "2016-06": 215950.13462562137,
+        "2016-07": 207633.9657290391,
+        "2016-08": 210311.73178149058
+      }
+    },
+    "plano_cenarios": {
+      "principal|+0.00": {
+        "margem": 3523226.073965099,
+        "otb_custo": 9203680.9392917,
+        "receita": 12697982.736253044,
+        "vendas_previstas": 4072284.244856116
+      },
+      "principal|+0.10": {
+        "margem": 4597507.903514431,
+        "otb_custo": 8718255.05353237,
+        "receita": 13396216.963363942,
+        "vendas_previstas": 3902131.9012028314
+      },
+      "principal|-0.10": {
+        "margem": 2359617.076175218,
+        "otb_custo": 9711616.346166467,
+        "receita": 11970606.49642646,
+        "vendas_previstas": 4269811.987539998
+      },
+      "robustez|+0.00": {
+        "margem": 3523226.073965099,
+        "otb_custo": 9203680.9392917,
+        "receita": 12697982.736253044,
+        "vendas_previstas": 4072284.244856116
+      },
+      "robustez|+0.10": {
+        "margem": 4507545.080530567,
+        "otb_custo": 8471184.862240976,
+        "receita": 13121813.670562528,
+        "vendas_previstas": 3813425.1028955285
+      },
+      "robustez|-0.10": {
+        "margem": 2409468.471066116,
+        "otb_custo": 9971309.315031713,
+        "receita": 12250402.639113251,
+        "vendas_previstas": 4380673.00068982
+      }
+    },
+    "plano_meses": [
+      "2016-06",
+      "2016-07",
+      "2016-08"
+    ],
+    "prazo_meses": 1
+  },
+  "previsao": {
+    "ganho_pp_sobre_ingenuo": 4.271123216027807,
+    "horizonte_max": 3,
+    "modelo_escolhido": "nivel_x_sazonal",
+    "origem_min": 36,
+    "previsoes_por_modelo": 525,
+    "vies": {
+      "media_3m": -0.018278837255826415,
+      "nivel_x_sazonal": -0.017290436420353453,
+      "regressao_log": 0.10699254313904454,
+      "sazonal_com_crescimento": -0.00785884228474655,
+      "sazonal_ingenuo": -0.03845736460408694
+    },
+    "wape": {
+      "media_3m": 0.07193233431332291,
+      "nivel_x_sazonal": 0.05443974745882458,
+      "regressao_log": 0.1413010817640331,
+      "sazonal_com_crescimento": 0.09825286825955382,
+      "sazonal_ingenuo": 0.09715097961910266
+    },
+    "wape_escolhido_por_departamento": {
+      "FOODS_1": 0.05522832644313727,
+      "FOODS_2": 0.07928212684820857,
+      "FOODS_3": 0.046877226872606745,
+      "HOBBIES_1": 0.06623514718819878,
+      "HOBBIES_2": 0.1288827278608854,
+      "HOUSEHOLD_1": 0.05145820467133956,
+      "HOUSEHOLD_2": 0.04055857563412052
+    },
+    "wape_escolhido_por_horizonte": {
+      "1": 0.04893345010692506,
+      "2": 0.05429642767951731,
+      "3": 0.060006847803864775
+    }
+  }
+}
