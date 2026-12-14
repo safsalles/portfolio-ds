@@ -1,0 +1,76 @@
+table estados
+	lineageTag: e0f0d8d9-2d46-55c7-bf17-2a2723866232
+
+	column pais
+		dataType: string
+		lineageTag: be54b1c8-0bd3-5739-8195-d2cecba7116d
+		summarizeBy: none
+		sourceColumn: pais
+
+	column uf
+		dataType: string
+		lineageTag: 2b997f2f-f77f-5064-ab5d-258b5081b8b0
+		summarizeBy: none
+		sourceColumn: uf
+
+	column sigla
+		dataType: string
+		lineageTag: 05ff93f5-b3e9-5ae7-ac6d-d82b2bc3c2f4
+		summarizeBy: none
+		sourceColumn: sigla
+
+	column aumento
+		dataType: double
+		lineageTag: ec38c8af-7e79-5da2-b240-b24215aa0dae
+		summarizeBy: none
+		sourceColumn: aumento
+
+	column fatia
+		dataType: double
+		lineageTag: c754bde0-a930-5605-88f3-bb8b3b5656b6
+		summarizeBy: none
+		sourceColumn: fatia
+
+	column extra_mi
+		dataType: double
+		lineageTag: 1a635314-3d34-5d86-8426-cde51b49d132
+		summarizeBy: none
+		sourceColumn: extra_mi
+
+	column destaque
+		dataType: string
+		lineageTag: a971fd4f-1a53-5b85-893e-cb883c0c8a07
+		summarizeBy: none
+		sourceColumn: destaque
+
+	column top6
+		dataType: string
+		lineageTag: 2a3eedcc-7fce-5620-ab5b-f5b1cd23f6b9
+		summarizeBy: none
+		sourceColumn: top6
+
+	/// Aumento da folha em 40h, contratando.
+	measure 'Aumento no estado' = SUM ( estados[aumento] )
+		formatString: 0.0%
+		lineageTag: 679fac62-47b3-5ecd-b34b-73bcf968eacc
+
+	/// Fatia dos reais a mais.
+	measure 'Fatia do estado' = SUM ( estados[fatia] )
+		formatString: 0%
+		lineageTag: fa4478af-b93c-5ccf-b95d-4c0981a8272a
+
+	measure 'Cor do estado' = IF ( MAX ( estados[destaque] ) = "sim", "#D62828", "#C9C5C1" )
+		lineageTag: d8655d2f-75b1-5f2a-940f-3a5f99dc8ae6
+
+	partition estados = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "estados.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"pais", type text}, {"uf", type text}, {"sigla", type text}, {"aumento", type number}, {"fatia", type number}, {"extra_mi", type number}, {"destaque", type text}, {"top6", type text}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

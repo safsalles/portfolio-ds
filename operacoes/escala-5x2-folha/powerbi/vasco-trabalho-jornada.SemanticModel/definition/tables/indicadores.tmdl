@@ -1,0 +1,70 @@
+table indicadores
+	lineageTag: 3f45192e-3d4e-53d7-b261-6ccb03301637
+
+	column setor
+		dataType: string
+		lineageTag: 2405aa1d-f4b4-5183-9e58-b3f7cac2c01c
+		summarizeBy: none
+		sourceColumn: setor
+
+	column pct40
+		dataType: double
+		lineageTag: e892693f-bc30-56f6-9ff4-cc6456caff27
+		summarizeBy: none
+		sourceColumn: pct40
+
+	column pessoas44
+		dataType: double
+		lineageTag: be9bed02-d962-519e-922a-fde80d94c50e
+		summarizeBy: none
+		sourceColumn: pessoas44
+
+	column extra40
+		dataType: double
+		lineageTag: 9d18df3b-ce84-5338-a703-bcdb168a0bc3
+		summarizeBy: none
+		sourceColumn: extra40
+
+	column no_ranking
+		dataType: string
+		lineageTag: 249dd86c-fb91-5e1f-bd30-4812cda5cbc1
+		summarizeBy: none
+		sourceColumn: no_ranking
+
+	column conta
+		dataType: string
+		lineageTag: 40eaf902-b7f7-5ddc-b59f-c2b354f8e162
+		summarizeBy: none
+		sourceColumn: conta
+
+	/// Aumento da folha do setor em 40h, contratando.
+	measure 'Aumento em 40h no setor' = SUM ( indicadores[pct40] )
+		formatString: 0.0%
+		lineageTag: b4c833b7-9eb9-5235-840d-662f3bc9554b
+
+	/// Parcela com contrato de 44h.
+	measure 'Pessoas com 44h no setor' = SUM ( indicadores[pessoas44] )
+		formatString: 0%
+		lineageTag: 6efb7697-e55c-5805-a3aa-924e4e84738c
+
+	/// R$ bilhões a mais por mês em 40h.
+	measure 'R$ bi a mais no setor' = SUM ( indicadores[extra40] )
+		formatString: #,0.00
+		lineageTag: fac94f83-142f-5088-8bcb-60b8fdea3a79
+
+	/// Fatia da folha vezes 10%.
+	measure 'A conta do setor' = SELECTEDVALUE ( indicadores[conta] )
+		lineageTag: 4053417f-a5c1-5176-afbc-a980e2ea414e
+
+	partition indicadores = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "indicadores.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"setor", type text}, {"pct40", type number}, {"pessoas44", type number}, {"extra40", type number}, {"no_ranking", type text}, {"conta", type text}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

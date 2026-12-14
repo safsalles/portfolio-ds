@@ -32,6 +32,7 @@ class Col:
     papel: str = "dimension"  # dimension | measure
     legenda: str = ""
     formato: str | None = None   # ex.: "n#,##0.00", "p0.0%"
+    geo: str = ""                # papel geográfico: "[State].[Name]" ou "[Country].[ISO3166_2]"
 
 
 @dataclass
@@ -98,6 +99,10 @@ class Fonte:
         return Campo(self, nome, "User" if c.papel == "measure" else "None",
                      "quantitative" if c.papel == "measure" else "nominal")
 
+    def continua(self, nome):
+        """Dimensão contínua (ex.: ano num eixo de linha do tempo)."""
+        return Campo(self, nome, "None", "quantitative")
+
     def dia(self, nome):
         """Data contínua por dia (eixo de datas numa linha do tempo)."""
         return Campo(self, nome, "Day-Trunc", "quantitative")
@@ -132,6 +137,8 @@ def col_xml(c):
     t = "quantitative" if c.papel == "measure" else ("ordinal" if c.tipo in ("date", "integer") else "nominal")
     fmt = f" default-format={quoteattr(c.formato)}" if c.formato else ""
     cap = quoteattr(c.legenda or c.nome)
+    if getattr(c, "geo", ""):
+        fmt += f" semantic-role='{c.geo}'"
     if isinstance(c, Calc):
         return (f"<column caption={cap} datatype='{c.tipo}'{fmt} name='[{c.nome}]' role='{c.papel}' type='{t}'>"
                 f"<calculation class='tableau' formula={quoteattr(c.formula)} /></column>")
@@ -182,6 +189,44 @@ def fonte_xml(f: Fonte):
       </extract>
       <layout dim-ordering='alphabetic' measure-ordering='alphabetic' show-structure='true' />
 {estilo}    </datasource>"""
+
+
+@dataclass
+class Parametro:
+    """Parâmetro do painel: texto com lista de valores, ou número inteiro numa faixa (opcoes=None e
+    faixa=(mín, máx, passo)). Um Calc usa `ref` na fórmula; o painel mostra o controle (Painel.parametro) e um
+    clique numa planilha pode trocar o valor (Painel.acao). Vários parâmetros: dê um `numero` a cada um."""
+    legenda: str
+    opcoes: list | None
+    valor: str
+    numero: int = 1
+    faixa: tuple | None = None
+
+    @property
+    def nome(self):
+        return f"Parameter {self.numero}"
+
+    @property
+    def ref(self):
+        return f"[Parameters].[{self.nome}]"
+
+    def coluna(self):
+        if self.opcoes is None:
+            mn, mx, passo = self.faixa
+            return (f"<column caption={quoteattr(self.legenda)} datatype='integer' name='[{self.nome}]' "
+                    f"param-domain-type='range' role='measure' type='quantitative' value='{self.valor}'>"
+                    f"<calculation class='tableau' formula='{self.valor}' />"
+                    f"<range granularity='{passo}' max='{mx}' min='{mn}' /></column>")
+        v = quoteattr(f'"{self.valor}"')
+        membros = "".join(f"<member value={quoteattr(chr(34) + o + chr(34))} />" for o in self.opcoes)
+        return (f"<column caption={quoteattr(self.legenda)} datatype='string' name='[{self.nome}]' "
+                f"param-domain-type='list' role='measure' type='nominal' value={v}>"
+                f"<calculation class='tableau' formula={v} /><members>{membros}</members></column>")
+
+
+def _parametros_xml(params):
+    return ("    <datasource hasconnection='false' inline='true' name='Parameters' version='18.1'>"
+            "<aliases enabled='yes' />" + "".join(p.coluna() for p in params) + "</datasource>")
 
 
 # ---------------------------------------------------------------- filtros
@@ -302,6 +347,10 @@ class Planilha:
     tamanho_campo: Campo | None = None            # tamanho pela medida (ex.: altura da barra de Gantt na cascata)
     cor_rot: str = "#111111"                      # cor dos rótulos (branco dentro de barras empilhadas escuras)
     larg_cab: list | None = None                  # largura (px) do cabeçalho de cada campo das linhas, fora de tabelas
+    mapa: list | None = None                      # mapa preenchido: campos geográficos, do país ao estado
+    cor_medida: Campo | None = None               # cor por medida, no degradê (cor clara, cor escura)
+    gradiente: tuple = ("#f2a5a2", "#9e1c1c")
+    cabecalho: bool = True                        # False: esconde os rótulos das linhas (planilha ao lado de outra)
 
     @property
     def ordens(self):
@@ -312,7 +361,8 @@ class Planilha:
 
     def campos(self):
         cs = list(self.linhas) + list(self.colunas) + list(self.detalhe) + list(self.dica)
-        cs += [c for c in (self.cor_campo, self.texto, self.tamanho_campo) if c is not None]
+        cs += [c for c in (self.cor_campo, self.cor_medida, self.texto, self.tamanho_campo) if c is not None]
+        cs += self.mapa or []
         cs += [f.campo for f in self.filtros]
         for o in self.ordens:
             cs += [o[0], o[1]]
@@ -328,12 +378,17 @@ class Planilha:
                 out.append(c)
         return out
 
-    def xml(self):
+    def xml(self, parametros=()):
         f = self.fonte
         cs = self.campos()
         outras = {c.fonte.ds for c in cs} - {f.ds}
         if outras:   # campo de outra fonte (ex.: de uma cópia) fica indefinido no Tableau
             raise ValueError(f"{self.nome}: campos de {outras}, mas a planilha é da fonte {f.ds}")
+        formulas = " ".join(getattr(f.col(c.coluna), "formula", "") for c in cs if not c.coluna.endswith("(generated)"))
+        usa = [p for p in parametros if p.ref in formulas]
+        fonte_param = "\n            <datasource name='Parameters' />" if usa else ""
+        dep_param = ("          <datasource-dependencies datasource='Parameters'>" + "".join(p.coluna() for p in usa)
+                     + "</datasource-dependencies>\n") if usa else ""
         usados = []
         for c in cs:
             if c.coluna not in usados:
@@ -354,6 +409,11 @@ class Planilha:
                   f"<style-rule element='table'><format attr='background-color' value='{self.fundo}' /></style-rule>",
                   f"<style-rule element='pane'><format attr='background-color' value='{self.fundo}' />"
                   + ("<format attr='band-size' scope='rows' value='0' />" if self.tabela else "") + "</style-rule>"]
+        if self.cor_medida:
+            estilo.append(f"<style-rule element='mark'><encoding attr='color' field='{self.cor_medida.ref}' "
+                          f"type='custom-interpolated'><color-palette custom='true' name='' type='ordered-sequential'>"
+                          + "".join(f"<color>{c}</color>" for c in self.gradiente)
+                          + "</color-palette></encoding></style-rule>")
         eixos = "".join(e.xml() for e in self.eixos)
         if self.camada2:
             c2 = self.camada2["campo"].ref
@@ -376,9 +436,9 @@ class Planilha:
                           f"</style-rule>")
             estilo.append(f"<style-rule element='field-labels'><format attr='font-size' value='{tam_tab}' />"
                           f"<format attr='font-weight' value='bold' /><format attr='color' value='#4a4745' /></style-rule>")
-        elif self.larg_cab:
-            estilo.append("<style-rule element='header'>" + "".join(
-                f"<format attr='width' field='{c.ref}' value='{w}' />" for c, w in zip(self.linhas, self.larg_cab))
+        elif not self.kpi:   # rótulos em cinza-texto do padrão (sem isso o Tableau colore alguns)
+            estilo.append("<style-rule element='header'><format attr='color' value='#4a4745' />" + "".join(
+                f"<format attr='width' field='{c.ref}' value='{w}' />" for c, w in zip(self.linhas, self.larg_cab or []))
                 + "</style-rule>")
         if self.kpi:
             k = self.kpi
@@ -389,7 +449,7 @@ class Planilha:
             estilo.append(f"<style-rule element='cell'><format attr='color' value='{self.fundo}' /></style-rule>")
         elif self.marca == "Text":
             estilo.append("<style-rule element='cell'><format attr='text-align' value='center' /></style-rule>")
-        if self.kpi:
+        if self.kpi or not self.cabecalho:
             estilo.append("<style-rule element='header'><format attr='display' value='false' /></style-rule>")
         pane = self._pane()
         linhas = " / ".join(c.ref for c in self.linhas)
@@ -401,13 +461,17 @@ class Planilha:
         if self.camada2:
             colunas = f"({self.colunas[0].ref} + {self.camada2['campo'].ref})"
         ref = ""
+        fontes_mapa = ""
+        if self.mapa:
+            linhas, colunas = f"[{f.ds}].[Latitude (generated)]", f"[{f.ds}].[Longitude (generated)]"
+            fontes_mapa = "\n          <mapsources><mapsource name='Tableau' /></mapsources>"
         return f"""    <worksheet name={quoteattr(self.nome)}>
       <table>
         <view>
           <datasources>
-            <datasource caption='{f.prefixo + f.nome}' name='{f.ds}' />
-          </datasources>
-          <datasource-dependencies datasource='{f.ds}'>
+            <datasource caption='{f.prefixo + f.nome}' name='{f.ds}' />{fonte_param}
+          </datasources>{fontes_mapa}
+{dep_param}          <datasource-dependencies datasource='{f.ds}'>
 {dep}
           </datasource-dependencies>
 {vista}{ref}          <aggregation value='true' />
@@ -428,6 +492,11 @@ class Planilha:
         enc = []
         if self.cor_campo:
             enc.append(f"<color column='{self.cor_campo.ref}' />")
+        if self.cor_medida:
+            enc.append(f"<color column='{self.cor_medida.ref}' />")
+        if self.mapa:
+            enc += [f"<lod column='{c.ref}' />" for c in self.mapa]
+            enc.append(f"<geometry column='[{self.fonte.ds}].[Geometry (generated)]' />")
         for d in self.detalhe:
             enc.append(f"<lod column='{d.ref}' />")
         for d in self.dica:
@@ -512,16 +581,28 @@ class Painel:
     titulo: str              # nome da aba no Tableau
     fundo: Path              # PNG do fundo
     zonas: list = field(default_factory=list)
+    acoes: list = field(default_factory=list)
 
     def planilha(self, p: Planilha, ret):
         self.zonas.append(("planilha", p, ret))
 
-    def filtro(self, p: Planilha, campo: Campo, ret, modo="dropdown"):
+    def filtro(self, p: Planilha, campo: Campo, ret, modo="dropdown", tudo=True):
         """Controle de filtro do campo (a planilha p tem que ter o filtro)."""
-        self.zonas.append(("filtro", (p, campo, modo), ret))
+        self.zonas.append(("filtro", (p, campo, modo, tudo), ret))
 
     def botao(self, destino: str, ret):
         self.zonas.append(("botao", destino, ret))
+
+    def parametro(self, p: Parametro, ret):
+        self.zonas.append(("parametro", p, ret))
+
+    def acao(self, origem: Planilha, campo: Campo, p: Parametro):
+        """Clicar numa marca da planilha grava o valor do campo no parâmetro."""
+        self.acoes.append((origem, campo, p))
+
+    def link(self, origem: Planilha, campo: Campo, rotulo: str):
+        """Clicar numa marca da planilha abre o endereço do campo (texto com a URL) no navegador."""
+        self.acoes.append((origem, campo, rotulo))
 
 
 def _painel_xml(pn: Painel, janelas):
@@ -532,9 +613,14 @@ def _painel_xml(pn: Painel, janelas):
             soltas.append(f"<zone {_ret(*ret)} id='{next(ids)}' name={quoteattr(obj.nome)} show-title='false'>"
                           f"{SEM_BORDA}</zone>")
         elif tipo == "filtro":
-            p, campo, modo = obj
+            p, campo, modo, tudo = obj
+            sem_tudo = "" if tudo else " show-all='false'"
             soltas.append(f"<zone {_ret(*ret)} id='{next(ids)}' mode='{modo}' name={quoteattr(p.nome)} "
-                          f"param='{campo.ref}' show-title='false' type-v2='filter' values='database'>{SEM_BORDA}</zone>")
+                          f"param='{campo.ref}'{sem_tudo} show-title='false' type-v2='filter' values='database'>{SEM_BORDA}</zone>")
+        elif tipo == "parametro":
+            modo = "compact" if obj.opcoes is not None else "type_in"
+            soltas.append(f"<zone {_ret(*ret)} id='{next(ids)}' mode='{modo}' param='{obj.ref}' "
+                          f"type-v2='paramctrl'>{SEM_BORDA}</zone>")
         elif tipo == "botao":
             # o Tableau ignora a transparência da fonte: o texto (1 pt) leva a cor do fundo para não virar um ponto
             cor_txt = "#111111" if ret[1] < 72 else "#e3dfdb"
@@ -594,7 +680,7 @@ def _compartilhados(planilhas):
     return "  <shared-views>\n" + "\n".join(vs) + "\n  </shared-views>\n"
 
 
-def gerar(saida: Path, fontes, paineis, locale=None):
+def gerar(saida: Path, fontes, paineis, locale=None, parametro=None):
     """Grava o .twb com as fontes, todas as planilhas usadas nos painéis e os painéis (o primeiro abre).
     locale: formato dos números e datas da pasta (ex.: "en_US"); None = o do Windows."""
     janelas = {pn.chave: uid() for pn in paineis}
@@ -612,9 +698,29 @@ def gerar(saida: Path, fontes, paineis, locale=None):
         maxi = " maximized='true'" if i == 0 else ""
         jan.append(f"    <window class='dashboard'{maxi} name={quoteattr(pn.titulo)}>"
                    f"<viewpoints>{vps}</viewpoints><active id='-1' /><simple-id uuid='{janelas[pn.chave]}' /></window>")
+    params = [] if parametro is None else (parametro if isinstance(parametro, list) else [parametro])
+    acoes = []
+    for pn in paineis:
+        for origem, campo, p in pn.acoes:
+            if isinstance(p, str):
+                acoes.append(f"    <action caption={quoteattr(p)} name='[Action{len(acoes) + 1}]'>"
+                             f"<activation auto-clear='true' type='on-select' /><source dashboard={quoteattr(pn.titulo)} "
+                             f"type='sheet' worksheet={quoteattr(origem.nome)} /><link caption={quoteattr(p)} "
+                             f"delimiter=',' escape='\\' expression={quoteattr('<' + campo.ref + '>')} include-null='true' "
+                             f"multi-select='false' url-escape='false' /></action>")
+                continue
+            acoes.append(f"    <edit-parameter-action caption='{escape(p.legenda)}' name='[Action{len(acoes) + 1}]'>"
+                         f"<activation type='on-select' /><source dashboard={quoteattr(pn.titulo)} type='sheet' "
+                         f"worksheet={quoteattr(origem.nome)} /><agg-type type='attr' /><clear-option type='do-nothing' value='s:LROOT:' />"
+                         f"<params><param name='source-field' value='{campo.ref}' /><param name='target-parameter' "
+                         f"value='{p.ref}' /></params></edit-parameter-action>")
+    acoes.sort(key=lambda x: "<edit-parameter-action" in x)   # o esquema pede os links antes
+    acoes_xml = "  <actions>\n" + "\n".join(acoes) + "\n  </actions>\n" if acoes else ""
+    tem_param = any(not isinstance(a[2], str) for pn in paineis for a in pn.acoes)
+    manifesto = MANIFESTO + ("<ParameterAction /><ParameterActionClearSelection />" if tem_param else "")
     xml = f"""<?xml version='1.0' encoding='utf-8' ?>
 <workbook{f" locale='{locale}'" if locale else ""} original-version='18.1' source-build='2026.3.2 (20263.26.1120.1648)' source-platform='win' version='18.1' xmlns:user='http://www.tableausoftware.com/xml/user'>
-  <document-format-change-manifest>{MANIFESTO}</document-format-change-manifest>
+  <document-format-change-manifest>{manifesto}</document-format-change-manifest>
   <preferences />
   <style>
     <style-rule element='all'>
@@ -622,10 +728,10 @@ def gerar(saida: Path, fontes, paineis, locale=None):
     </style-rule>
   </style>
   <datasources>
-{chr(10).join(fonte_xml(f) for f in fontes)}
+{_parametros_xml(params) + chr(10) if params else ""}{chr(10).join(fonte_xml(f) for f in fontes)}
   </datasources>
-{_compartilhados(planilhas)}  <worksheets>
-{chr(10).join(p.xml() for p in planilhas)}
+{_compartilhados(planilhas)}{acoes_xml}  <worksheets>
+{chr(10).join(p.xml(params) for p in planilhas)}
   </worksheets>
   <dashboards>
 {chr(10).join(_painel_xml(pn, janelas) for pn in paineis)}

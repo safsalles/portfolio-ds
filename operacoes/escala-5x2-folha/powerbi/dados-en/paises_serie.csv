@@ -1,0 +1,223 @@
+pais,ano,horas,a_cada_5
+Brazil,1950,2363.55,sim
+Brazil,1951,2373.99,nao
+Brazil,1952,2384.48,nao
+Brazil,1953,2395.01,nao
+Brazil,1954,2405.59,nao
+Brazil,1955,2416.21,sim
+Brazil,1956,2426.88,nao
+Brazil,1957,2437.6,nao
+Brazil,1958,2448.37,nao
+Brazil,1959,2459.18,nao
+Brazil,1960,2470.04,sim
+Brazil,1961,2471.31,nao
+Brazil,1962,2472.58,nao
+Brazil,1963,2473.85,nao
+Brazil,1964,2475.13,nao
+Brazil,1965,2476.4,sim
+Brazil,1966,2477.67,nao
+Brazil,1967,2478.95,nao
+Brazil,1968,2480.22,nao
+Brazil,1969,2481.5,nao
+Brazil,1970,2482.77,sim
+Brazil,1971,2463.72,nao
+Brazil,1972,2444.82,nao
+Brazil,1973,2426.06,nao
+Brazil,1974,2407.27,nao
+Brazil,1975,2388.63,sim
+Brazil,1976,2370.14,nao
+Brazil,1977,2351.79,nao
+Brazil,1978,2333.58,nao
+Brazil,1979,2315.51,nao
+Brazil,1980,2297.58,sim
+Brazil,1981,2275.46,nao
+Brazil,1982,2277.27,nao
+Brazil,1983,2260.01,nao
+Brazil,1984,2264.53,nao
+Brazil,1985,2262.24,sim
+Brazil,1986,2242.6,nao
+Brazil,1987,2236.48,nao
+Brazil,1988,2226.39,nao
+Brazil,1989,2177.73,nao
+Brazil,1990,2175.06,sim
+Brazil,1991,2180.89,nao
+Brazil,1992,2185.33,nao
+Brazil,1993,2157.14,nao
+Brazil,1994,2152.89,nao
+Brazil,1995,2148.95,sim
+Brazil,1996,2179.05,nao
+Brazil,1997,2159.82,nao
+Brazil,1998,2158.13,nao
+Brazil,1999,2129.56,nao
+Brazil,2000,2135.61,sim
+Brazil,2001,2141.22,nao
+Brazil,2002,2119.19,nao
+Brazil,2003,2111.86,nao
+Brazil,2004,2091.87,nao
+Brazil,2005,2077.93,sim
+Brazil,2006,2070.85,nao
+Brazil,2007,2066.73,nao
+Brazil,2008,2066.66,nao
+Brazil,2009,2054.3,nao
+Brazil,2010,2051.33,sim
+Brazil,2011,2047.9,nao
+Brazil,2012,2032.5,nao
+Brazil,2013,2034.74,nao
+Brazil,2014,2025.18,nao
+Brazil,2015,2005.42,sim
+Brazil,2016,1998.86,nao
+Brazil,2017,1976.01,nao
+Brazil,2018,1967.04,nao
+Brazil,2019,1972.91,nao
+Brazil,2020,1836.49,sim
+Brazil,2021,1990.65,nao
+Brazil,2022,1999.69,nao
+Brazil,2023,1993.72,sim
+Germany,1950,2427.4,sim
+Germany,1951,2401.56,nao
+Germany,1952,2376.01,nao
+Germany,1953,2350.72,nao
+Germany,1954,2325.7,nao
+Germany,1955,2300.95,sim
+Germany,1956,2276.47,nao
+Germany,1957,2252.24,nao
+Germany,1958,2228.27,nao
+Germany,1959,2204.56,nao
+Germany,1960,2181.09,sim
+Germany,1961,2154.48,nao
+Germany,1962,2117.37,nao
+Germany,1963,2086.93,nao
+Germany,1964,2098.42,nao
+Germany,1965,2084.2,sim
+Germany,1966,2057.89,nao
+Germany,1967,2020.18,nao
+Germany,1968,2007.68,nao
+Germany,1969,1987.92,nao
+Germany,1970,1972.49,sim
+Germany,1971,1940.53,nao
+Germany,1972,1915.43,nao
+Germany,1973,1884.88,nao
+Germany,1974,1851.61,nao
+Germany,1975,1811.88,sim
+Germany,1976,1824.28,nao
+Germany,1977,1806.23,nao
+Germany,1978,1787.18,nao
+Germany,1979,1775.14,nao
+Germany,1980,1756.09,sim
+Germany,1981,1734.02,nao
+Germany,1982,1722.99,nao
+Germany,1983,1709.95,nao
+Germany,1984,1698.92,nao
+Germany,1985,1675.85,sim
+Germany,1986,1656.8,nao
+Germany,1987,1633.73,nao
+Germany,1988,1628.72,nao
+Germany,1989,1605.65,nao
+Germany,1990,1582.58,sim
+Germany,1991,1553.5,nao
+Germany,1992,1564.87,nao
+Germany,1993,1538.69,nao
+Germany,1994,1534.25,nao
+Germany,1995,1528.9,sim
+Germany,1996,1515.5,nao
+Germany,1997,1506.16,nao
+Germany,1998,1503.01,nao
+Germany,1999,1490.27,nao
+Germany,2000,1464.53,sim
+Germany,2001,1457.35,nao
+Germany,2002,1448.34,nao
+Germany,2003,1443.07,nao
+Germany,2004,1442.65,nao
+Germany,2005,1431.89,sim
+Germany,2006,1452.42,nao
+Germany,2007,1453.86,nao
+Germany,2008,1446.89,nao
+Germany,2009,1406.77,nao
+Germany,2010,1425.37,sim
+Germany,2011,1427.18,nao
+Germany,2012,1406.0,nao
+Germany,2013,1395.73,nao
+Germany,2014,1400.01,nao
+Germany,2015,1401.59,sim
+Germany,2016,1395.83,nao
+Germany,2017,1388.21,nao
+Germany,2018,1380.72,nao
+Germany,2019,1372.04,nao
+Germany,2020,1313.57,sim
+Germany,2021,1341.88,nao
+Germany,2022,1340.14,nao
+Germany,2023,1335.27,sim
+United States,1950,2021.98,sim
+United States,1951,2063.8,nao
+United States,1952,2060.12,nao
+United States,1953,2053.91,nao
+United States,1954,2030.68,nao
+United States,1955,2038.46,sim
+United States,1956,2023.37,nao
+United States,1957,1995.38,nao
+United States,1958,1960.95,nao
+United States,1959,1986.87,nao
+United States,1960,1968.41,sim
+United States,1961,1953.61,nao
+United States,1962,1973.51,nao
+United States,1963,1961.96,nao
+United States,1964,1971.53,nao
+United States,1965,1991.91,sim
+United States,1966,2000.82,nao
+United States,1967,1977.72,nao
+United States,1968,1974.18,nao
+United States,1969,1975.34,nao
+United States,1970,1930.72,sim
+United States,1971,1914.99,nao
+United States,1972,1911.75,nao
+United States,1973,1910.32,nao
+United States,1974,1882.34,nao
+United States,1975,1850.8,sim
+United States,1976,1846.91,nao
+United States,1977,1847.02,nao
+United States,1978,1853.67,nao
+United States,1979,1856.07,nao
+United States,1980,1840.47,sim
+United States,1981,1828.64,nao
+United States,1982,1809.88,nao
+United States,1983,1819.48,nao
+United States,1984,1835.54,nao
+United States,1985,1840.8,sim
+United States,1986,1821.1,nao
+United States,1987,1828.61,nao
+United States,1988,1839.12,nao
+United States,1989,1852.08,nao
+United States,1990,1836.18,sim
+United States,1991,1827.74,nao
+United States,1992,1815.51,nao
+United States,1993,1831.55,nao
+United States,1994,1850.24,nao
+United States,1995,1860.37,sim
+United States,1996,1865.89,nao
+United States,1997,1872.51,nao
+United States,1998,1883.08,nao
+United States,1999,1886.01,nao
+United States,2000,1887.58,sim
+United States,2001,1866.69,nao
+United States,2002,1847.99,nao
+United States,2003,1832.54,nao
+United States,2004,1831.55,nao
+United States,2005,1829.11,sim
+United States,2006,1831.26,nao
+United States,2007,1828.84,nao
+United States,2008,1808.99,nao
+United States,2009,1764.89,nao
+United States,2010,1773.37,sim
+United States,2011,1782.51,nao
+United States,2012,1784.7,nao
+United States,2013,1791.31,nao
+United States,2014,1797.12,nao
+United States,2015,1808.72,sim
+United States,2016,1802.6,nao
+United States,2017,1795.58,nao
+United States,2018,1804.19,nao
+United States,2019,1796.65,nao
+United States,2020,1777.88,sim
+United States,2021,1788.7,nao
+United States,2022,1789.59,nao
+United States,2023,1788.88,sim

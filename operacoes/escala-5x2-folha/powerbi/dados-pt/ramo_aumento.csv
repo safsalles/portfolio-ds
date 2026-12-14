@@ -1,0 +1,66 @@
+setor,ramo,ordem,pct,tipo,vinculos_mil
+Agricultura,Todo o setor,0,0.09275970221962374,setor,1763.287
+Agricultura,Agricultura e pecuária,1,0.09433730674562867,ramo,1608.847
+Agricultura,Pesca e aquicultura,2,0.08855505776688176,ramo,19.863
+Agricultura,Produção florestal,3,0.07625657913184739,ramo,134.577
+Construção,Todo o setor,0,0.09166557303032942,setor,2826.88
+Construção,Edifícios,1,0.09245793639895372,ramo,1104.776
+Construção,Serviços de obra (acabamento etc.),2,0.09174171605392499,ramo,951.661
+Construção,Infraestrutura,3,0.0907410347545257,ramo,770.443
+Comércio,Todo o setor,0,0.08656319199047825,setor,10101.372
+Comércio,Veículos e peças,1,0.0921837439538957,ramo,1120.643
+Comércio,Varejo,2,0.09009171410730625,ramo,6963.29
+Comércio,Atacado,3,0.07665272879115662,ramo,2017.439
+Alojamento e alimentação,Todo o setor,0,0.08598645911610996,setor,2161.648
+Alojamento e alimentação,Hotéis,1,0.08816718234152668,ramo,369.333
+Alojamento e alimentação,Restaurantes e bares,2,0.08544230153155649,ramo,1792.315
+Indústria,Todo o setor,0,0.06946347021012096,setor,8550.041
+Indústria,Móveis,1,0.09555843543443883,ramo,266.733
+Indústria,Couro e calçados,2,0.09376881597950984,ramo,307.015
+Indústria,Vestuário,3,0.09191917984574159,ramo,510.63
+Indústria,Alimentos,4,0.08966536792957518,ramo,1822.448
+Indústria,Resíduos e reciclagem,5,0.08938771719328344,ramo,263.053
+Indústria,Produtos de metal,6,0.08937392596387042,ramo,512.279
+Indústria,Têxteis,7,0.08781067513040768,ramo,260.594
+Indústria,"Cimento, vidro e cerâmica",8,0.08575012668296128,ramo,407.88
+Indústria,Borracha e plástico,9,0.08422537816325308,ramo,474.474
+Indústria,Máquinas,10,0.08061192782138946,ramo,395.546
+Indústria,Manutenção de máquinas,11,0.07817563740844397,ramo,301.053
+Indústria,Metalurgia,12,0.06428160290132509,ramo,219.581
+Indústria,Veículos,13,0.058085225893613625,ramo,467.912
+Indústria,Químicos,14,0.057018034729976755,ramo,313.551
+Transporte,Todo o setor,0,0.06957459534583331,setor,2669.816
+Transporte,Correio e entregas,1,0.08299411919741839,ramo,145.027
+Transporte,Transporte terrestre,2,0.07824760312740475,ramo,1894.496
+Transporte,Armazéns e apoio,3,0.06012320951889983,ramo,530.928
+Transporte,Transporte aquaviário,4,0.03853071630651247,ramo,47.026
+Transporte,Transporte aéreo,5,0.005755719526674749,ramo,52.339
+Outros serviços,Todo o setor,0,0.05014273771694366,setor,1348.436
+Outros serviços,"Salões, lavanderias e outros",1,0.08497881614179177,ramo,229.316
+Outros serviços,"Reparos (computadores, objetos)",2,0.07444701963690771,ramo,76.06
+Outros serviços,Artes e espetáculos,3,0.06532597180920195,ramo,17.404
+Outros serviços,Esportes e academias,4,0.06501623174174853,ramo,312.695
+Outros serviços,Museus e bibliotecas,5,0.061307512297339876,ramo,9.12
+Outros serviços,Associações,6,0.03767129431461416,ramo,695.525
+Outros serviços,Loterias e apostas,7,0.030854969849979545,ramo,4.841
+Outros serviços,Organismos internacionais,8,0.02619736557319898,ramo,3.475
+"Finanças, TI e serviços às empresas",Todo o setor,0,0.0458557533886259,setor,9705.127
+"Finanças, TI e serviços às empresas",Vigilância,1,0.0858667678747446,ramo,713.924
+"Finanças, TI e serviços às empresas",Limpeza e conservação,2,0.07928706011436074,ramo,1691.208
+"Finanças, TI e serviços às empresas",Aluguel de bens,3,0.07629964719446312,ramo,349.583
+"Finanças, TI e serviços às empresas",Imobiliárias,4,0.07288532781445159,ramo,197.757
+"Finanças, TI e serviços às empresas",Agências de emprego,5,0.07057613727861925,ramo,756.344
+"Finanças, TI e serviços às empresas",Arquitetura e engenharia,6,0.06481462530761253,ramo,423.609
+"Finanças, TI e serviços às empresas",Jurídico e contabilidade,7,0.061916051989139215,ramo,537.807
+"Finanças, TI e serviços às empresas",Escritório e call center,8,0.059132072530734665,ramo,2177.16
+"Finanças, TI e serviços às empresas",Telecomunicações,9,0.04935535016761971,ramo,270.837
+"Finanças, TI e serviços às empresas",Publicidade,10,0.04524393202616718,ramo,178.341
+"Finanças, TI e serviços às empresas",Sedes e consultoria,11,0.04050963980875995,ramo,190.015
+"Finanças, TI e serviços às empresas",Seguros e previdência,12,0.025144064361109338,ramo,179.149
+"Finanças, TI e serviços às empresas",TI,13,0.0174980105918611,ramo,610.802
+"Finanças, TI e serviços às empresas",Bancos,14,0.016799640897868357,ramo,667.152
+Educação e saúde,Todo o setor,0,0.032260661413248654,setor,4912.712
+Educação e saúde,Casas de repouso,1,0.049477368149841536,ramo,156.333
+Educação e saúde,Educação,2,0.03226490136452733,ramo,1898.965
+Educação e saúde,Saúde,3,0.03221099824809281,ramo,2721.045
+Educação e saúde,Assistência social,4,0.0211082423190158,ramo,136.369

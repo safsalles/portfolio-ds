@@ -1,0 +1,41 @@
+setor,medida,ordem_medida,grupo,ordem,valor
+All sectors,On 44h contracts,1,Simples (small-firm regime),1,0.8670154598894578
+Agriculture,On 44h contracts,1,Simples (small-firm regime),1,0.9439904364356125
+Construction,On 44h contracts,1,Simples (small-firm regime),1,0.9443395913543435
+Retail and wholesale,On 44h contracts,1,Simples (small-firm regime),1,0.9157170204267878
+Lodging and food,On 44h contracts,1,Simples (small-firm regime),1,0.8489513593324087
+Industry,On 44h contracts,1,Simples (small-firm regime),1,0.9346639655609015
+Transport,On 44h contracts,1,Simples (small-firm regime),1,0.9209949172985548
+Other services,On 44h contracts,1,Simples (small-firm regime),1,0.7504768492039212
+"Finance, IT and business services",On 44h contracts,1,Simples (small-firm regime),1,0.8388865746420684
+Education and health,On 44h contracts,1,Simples (small-firm regime),1,0.6151891827674058
+All sectors,On 44h contracts,1,Other firms,2,0.7384900454030296
+Agriculture,On 44h contracts,1,Other firms,2,0.947817675184637
+Construction,On 44h contracts,1,Other firms,2,0.9378133207119146
+Retail and wholesale,On 44h contracts,1,Other firms,2,0.9201959096004426
+Lodging and food,On 44h contracts,1,Other firms,2,0.8561391107483628
+Industry,On 44h contracts,1,Other firms,2,0.8279061753245854
+Transport,On 44h contracts,1,Other firms,2,0.7748870997976925
+Other services,On 44h contracts,1,Other firms,2,0.529527593464887
+"Finance, IT and business services",On 44h contracts,1,Other firms,2,0.5993477403115586
+Education and health,On 44h contracts,1,Other firms,2,0.36411671821960573
+All sectors,Payroll increase,2,Simples (small-firm regime),1,0.08739436578924133
+Agriculture,Payroll increase,2,Simples (small-firm regime),1,0.09469594242284762
+Construction,Payroll increase,2,Simples (small-firm regime),1,0.0947370260799972
+Retail and wholesale,Payroll increase,2,Simples (small-firm regime),1,0.09211623244934605
+Lodging and food,Payroll increase,2,Simples (small-firm regime),1,0.08597551069278936
+Industry,Payroll increase,2,Simples (small-firm regime),1,0.09397996057972262
+Transport,Payroll increase,2,Simples (small-firm regime),1,0.09321700130094251
+Other services,Payroll increase,2,Simples (small-firm regime),1,0.07692591856012515
+"Finance, IT and business services",Payroll increase,2,Simples (small-firm regime),1,0.08403129399807192
+Education and health,Payroll increase,2,Simples (small-firm regime),1,0.06116632696921105
+All sectors,Payroll increase,2,Other firms,2,0.0590570705330454
+Agriculture,Payroll increase,2,Other firms,2,0.09267078740450493
+Construction,Payroll increase,2,Other firms,2,0.09104363552629612
+Retail and wholesale,Payroll increase,2,Other firms,2,0.08436225104751675
+Lodging and food,Payroll increase,2,Other firms,2,0.08599804955183847
+Industry,Payroll increase,2,Other firms,2,0.06637514115300702
+Transport,Payroll increase,2,Other firms,2,0.0661639121919383
+Other services,Payroll increase,2,Other firms,2,0.04536795090568522
+"Finance, IT and business services",Payroll increase,2,Other firms,2,0.03965011791502414
+Education and health,Payroll increase,2,Other firms,2,0.028522797354073502

@@ -1,0 +1,54 @@
+table links
+	lineageTag: e5078fe8-773c-5cfb-8364-d4f47715f386
+
+	column estudo
+		dataType: string
+		lineageTag: 13729951-9365-58c5-a318-377dfd15e04d
+		summarizeBy: none
+		sourceColumn: estudo
+		sortByColumn: ordem
+
+	column ano
+		dataType: string
+		lineageTag: affeee76-e366-5ac9-a2e2-98a681e48e7c
+		summarizeBy: none
+		sourceColumn: ano
+
+	column url
+		dataType: string
+		lineageTag: ccc83055-b3fc-53e8-aa8c-4b900eb0842f
+		summarizeBy: none
+		sourceColumn: url
+		dataCategory: WebUrl
+
+	column ordem
+		dataType: int64
+		formatString: 0
+		lineageTag: 5c24c716-3c48-5a6e-aea6-d477fbf9ab3f
+		summarizeBy: none
+		sourceColumn: ordem
+
+	column abrir
+		dataType: string
+		lineageTag: 1a823f8f-5811-5e8f-a0b8-a66db0177880
+		summarizeBy: none
+		sourceColumn: abrir
+
+	column quem
+		dataType: string
+		lineageTag: 26848f6e-d26f-5f94-b95b-5ca579d82793
+		summarizeBy: none
+		sourceColumn: quem
+
+	partition links = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "links.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"estudo", type text}, {"ano", type text}, {"url", type text}, {"ordem", Int64.Type}, {"abrir", type text}, {"quem", type text}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

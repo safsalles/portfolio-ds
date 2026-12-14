@@ -1,0 +1,61 @@
+table ramo_kpi
+	lineageTag: 638008f5-6770-57ae-96cb-4f718f64be34
+
+	column setor
+		dataType: string
+		lineageTag: 546e6aa8-da29-522f-bde8-a36c8c38fd57
+		summarizeBy: none
+		sourceColumn: setor
+
+	column adm_mes_mil
+		dataType: double
+		lineageTag: dc56e1cb-d01f-50fd-9c73-b0a096982240
+		summarizeBy: none
+		sourceColumn: adm_mes_mil
+
+	column rotatividade
+		dataType: double
+		lineageTag: 3e880041-b2f4-59ea-8ad6-d40faef51e9b
+		summarizeBy: none
+		sourceColumn: rotatividade
+
+	column vagas_mil
+		dataType: double
+		lineageTag: 759ae7e7-b658-50a9-8a38-c104b85f8480
+		summarizeBy: none
+		sourceColumn: vagas_mil
+
+	column semanas
+		dataType: double
+		lineageTag: 8b32b7ce-37ff-56c6-9c0d-b240bbd1f0c1
+		summarizeBy: none
+		sourceColumn: semanas
+
+	measure 'Hires per month' = SUM ( ramo_kpi[adm_mes_mil] )
+		formatString: #,0
+		lineageTag: 541ac5ba-56ed-57ab-b33d-57f493cdd20a
+
+	measure 'Separations per job' = SUM ( ramo_kpi[rotatividade] )
+		formatString: 0%
+		lineageTag: 97f082f7-c107-517d-bde3-3dfa6b61ad91
+
+	measure 'Jobs for 40h' = SUM ( ramo_kpi[vagas_mil] )
+		formatString: #,0
+		lineageTag: c73f1513-f5a9-5726-95c3-2fa070c535b9
+
+	measure 'Weeks of hiring' = SUM ( ramo_kpi[semanas] )
+		formatString: #,0
+		lineageTag: 4827cc3b-c1d1-5b3e-9ad4-5cd2fc9ccf3f
+
+	partition ramo_kpi = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "ramo_kpi.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"setor", type text}, {"adm_mes_mil", type number}, {"rotatividade", type number}, {"vagas_mil", type number}, {"semanas", type number}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

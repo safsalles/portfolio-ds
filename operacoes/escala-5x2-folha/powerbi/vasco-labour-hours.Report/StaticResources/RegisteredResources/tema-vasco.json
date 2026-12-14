@@ -1,0 +1,161 @@
+{
+  "name": "Vasco",
+  "dataColors": [
+    "#111111",
+    "#8A8683",
+    "#C9C5C1",
+    "#4A4745",
+    "#E5605F",
+    "#9E1C1C",
+    "#F2A5A2",
+    "#D62828"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#111111",
+  "tableAccent": "#D62828",
+  "good": "#4A4745",
+  "neutral": "#8A8683",
+  "bad": "#D62828",
+  "maximum": "#9E1C1C",
+  "center": "#F2A5A2",
+  "minimum": "#F5F2EF",
+  "textClasses": {
+    "title": {
+      "fontFace": "Georgia",
+      "fontSize": 14,
+      "color": "#111111"
+    },
+    "header": {
+      "fontFace": "Georgia",
+      "fontSize": 12,
+      "color": "#111111"
+    },
+    "callout": {
+      "fontFace": "Trebuchet MS",
+      "fontSize": 28,
+      "color": "#111111"
+    },
+    "largeTitle": {
+      "fontFace": "Trebuchet MS",
+      "fontSize": 24,
+      "color": "#111111"
+    },
+    "label": {
+      "fontFace": "Trebuchet MS",
+      "fontSize": 10,
+      "color": "#4A4745"
+    },
+    "smallLabel": {
+      "fontFace": "Trebuchet MS",
+      "fontSize": 9,
+      "color": "#4A4745"
+    },
+    "largeLabel": {
+      "fontFace": "Trebuchet MS",
+      "fontSize": 12,
+      "color": "#4A4745"
+    },
+    "boldLabel": {
+      "fontFace": "Trebuchet MS",
+      "fontSize": 10,
+      "color": "#111111"
+    },
+    "semiboldLabel": {
+      "fontFace": "Trebuchet MS",
+      "fontSize": 10,
+      "color": "#111111"
+    },
+    "lightLabel": {
+      "fontFace": "Trebuchet MS",
+      "fontSize": 10,
+      "color": "#8A8683"
+    },
+    "smallLightLabel": {
+      "fontFace": "Trebuchet MS",
+      "fontSize": 9,
+      "color": "#8A8683"
+    },
+    "dataTitle": {
+      "fontFace": "Trebuchet MS",
+      "fontSize": 10,
+      "color": "#111111"
+    }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "border": [
+          {
+            "show": false,
+            "radius": 0
+          }
+        ],
+        "dropShadow": [
+          {
+            "show": false
+          }
+        ],
+        "visualHeader": [
+          {
+            "show": false
+          }
+        ],
+        "background": [
+          {
+            "show": false
+          }
+        ],
+        "categoryAxis": [
+          {
+            "gridlineShow": false,
+            "axisLineColor": {
+              "solid": {
+                "color": "#E3DFDB"
+              }
+            }
+          }
+        ],
+        "valueAxis": [
+          {
+            "gridlineShow": true,
+            "gridlineColor": {
+              "solid": {
+                "color": "#E3DFDB"
+              }
+            },
+            "gridlineThickness": 1
+          }
+        ],
+        "title": [
+          {
+            "fontFamily": "Georgia",
+            "fontColor": {
+              "solid": {
+                "color": "#111111"
+              }
+            }
+          }
+        ],
+        "subTitle": [
+          {
+            "show": false
+          }
+        ]
+      }
+    },
+    "page": {
+      "*": {
+        "background": [
+          {
+            "color": {
+              "solid": {
+                "color": "#E3DFDB"
+              }
+            },
+            "transparency": 0
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,46 @@
+table sexo_setor
+	lineageTag: f9343fff-529a-5b58-ac0f-0deb7d92e4cf
+
+	column setor
+		dataType: string
+		lineageTag: 5a261809-4c33-5ec6-9b0c-76ce16fda9cb
+		summarizeBy: none
+		sourceColumn: setor
+		sortByColumn: ordem
+
+	column ordem
+		dataType: int64
+		formatString: 0
+		lineageTag: cc00c275-2b6d-5c06-8fe3-4f63c21198db
+		summarizeBy: none
+		sourceColumn: ordem
+
+	column sexo
+		dataType: string
+		lineageTag: 9474e88f-1941-5605-98ae-1af65ca5b6b4
+		summarizeBy: none
+		sourceColumn: sexo
+
+	column pct44
+		dataType: double
+		lineageTag: 6b6f8f0c-2bb3-5546-b4d1-05512729e4d3
+		summarizeBy: none
+		sourceColumn: pct44
+
+	/// Parcela com contrato de 44h, por sexo e setor.
+	measure 'Com 44h por sexo' = SUM ( sexo_setor[pct44] )
+		formatString: 0%
+		lineageTag: 17acd9ca-08e5-5019-970b-5b64478ada0f
+
+	partition sexo_setor = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "sexo_setor.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"setor", type text}, {"ordem", Int64.Type}, {"sexo", type text}, {"pct44", type number}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

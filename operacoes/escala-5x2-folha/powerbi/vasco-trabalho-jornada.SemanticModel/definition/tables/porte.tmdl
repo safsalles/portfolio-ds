@@ -1,0 +1,52 @@
+table porte
+	lineageTag: 39f4e89e-df85-5f77-b058-3916d54a41ba
+
+	column setor
+		dataType: string
+		lineageTag: eeaa44b0-9d4a-5603-90f7-16d9c0a4c22d
+		summarizeBy: none
+		sourceColumn: setor
+
+	column grupo
+		dataType: string
+		lineageTag: 82893066-b86f-5c23-8954-ef04b88ced98
+		summarizeBy: none
+		sourceColumn: grupo
+		sortByColumn: ordem
+
+	column ordem
+		dataType: int64
+		formatString: 0
+		lineageTag: dced8957-5fb4-5dbd-b43d-24e55838d286
+		summarizeBy: none
+		sourceColumn: ordem
+
+	column serie
+		dataType: string
+		lineageTag: 42d1302e-d0f0-50fd-8665-3d9b84c9b791
+		summarizeBy: none
+		sourceColumn: serie
+
+	column valor
+		dataType: double
+		lineageTag: e374f2fa-545d-5de2-95ae-a960c168a842
+		summarizeBy: none
+		sourceColumn: valor
+
+	/// Aumento da folha em 40h, contratando, por tamanho do estabelecimento.
+	measure 'Aumento por tamanho' = SUM ( porte[valor] )
+		formatString: 0.0%
+		lineageTag: b3a3447e-e165-5467-8815-2497261986d9
+
+	partition porte = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "porte.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"setor", type text}, {"grupo", type text}, {"ordem", Int64.Type}, {"serie", type text}, {"valor", type number}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,66 @@
+setor,ramo,ordem,pct,tipo,vinculos_mil
+Agriculture,Whole sector,0,0.09275970221962374,setor,1763.287
+Agriculture,Crops and livestock,1,0.09433730674562867,ramo,1608.847
+Agriculture,Fishing and aquaculture,2,0.08855505776688176,ramo,19.863
+Agriculture,Forestry,3,0.07625657913184739,ramo,134.577
+Construction,Whole sector,0,0.09166557303032942,setor,2826.88
+Construction,Buildings,1,0.09245793639895372,ramo,1104.776
+Construction,Specialised construction,2,0.09174171605392499,ramo,951.661
+Construction,Civil engineering,3,0.0907410347545257,ramo,770.443
+Retail and wholesale,Whole sector,0,0.08656319199047825,setor,10101.372
+Retail and wholesale,Vehicles and parts,1,0.0921837439538957,ramo,1120.643
+Retail and wholesale,Retail,2,0.09009171410730625,ramo,6963.29
+Retail and wholesale,Wholesale,3,0.07665272879115662,ramo,2017.439
+Lodging and food,Whole sector,0,0.08598645911610996,setor,2161.648
+Lodging and food,Accommodation,1,0.08816718234152668,ramo,369.333
+Lodging and food,Restaurants and bars,2,0.08544230153155649,ramo,1792.315
+Industry,Whole sector,0,0.06946347021012096,setor,8550.041
+Industry,Furniture,1,0.09555843543443883,ramo,266.733
+Industry,Leather and footwear,2,0.09376881597950984,ramo,307.015
+Industry,Clothing,3,0.09191917984574159,ramo,510.63
+Industry,Food products,4,0.08966536792957518,ramo,1822.448
+Industry,Waste and recycling,5,0.08938771719328344,ramo,263.053
+Industry,Metal products,6,0.08937392596387042,ramo,512.279
+Industry,Textiles,7,0.08781067513040768,ramo,260.594
+Industry,"Cement, glass, ceramics",8,0.08575012668296128,ramo,407.88
+Industry,Rubber and plastics,9,0.08422537816325308,ramo,474.474
+Industry,Machinery,10,0.08061192782138946,ramo,395.546
+Industry,Machinery repair,11,0.07817563740844397,ramo,301.053
+Industry,Basic metals,12,0.06428160290132509,ramo,219.581
+Industry,Motor vehicles,13,0.058085225893613625,ramo,467.912
+Industry,Chemicals,14,0.057018034729976755,ramo,313.551
+Transport,Whole sector,0,0.06957459534583331,setor,2669.816
+Transport,Postal and courier,1,0.08299411919741839,ramo,145.027
+Transport,Land transport,2,0.07824760312740475,ramo,1894.496
+Transport,Warehousing and support,3,0.06012320951889983,ramo,530.928
+Transport,Water transport,4,0.03853071630651247,ramo,47.026
+Transport,Air transport,5,0.005755719526674749,ramo,52.339
+Other services,Whole sector,0,0.05014273771694366,setor,1348.436
+Other services,"Salons, laundries and other",1,0.08497881614179177,ramo,229.316
+Other services,"Repairs (computers, goods)",2,0.07444701963690771,ramo,76.06
+Other services,Arts,3,0.06532597180920195,ramo,17.404
+Other services,Sports and gyms,4,0.06501623174174853,ramo,312.695
+Other services,Museums and libraries,5,0.061307512297339876,ramo,9.12
+Other services,Membership organisations,6,0.03767129431461416,ramo,695.525
+Other services,Gambling and betting,7,0.030854969849979545,ramo,4.841
+Other services,International organisations,8,0.02619736557319898,ramo,3.475
+"Finance, IT and business services",Whole sector,0,0.0458557533886259,setor,9705.127
+"Finance, IT and business services",Security,1,0.0858667678747446,ramo,713.924
+"Finance, IT and business services",Cleaning and facilities,2,0.07928706011436074,ramo,1691.208
+"Finance, IT and business services",Rental and leasing,3,0.07629964719446312,ramo,349.583
+"Finance, IT and business services",Real estate,4,0.07288532781445159,ramo,197.757
+"Finance, IT and business services",Employment agencies,5,0.07057613727861925,ramo,756.344
+"Finance, IT and business services","Architecture, engineering",6,0.06481462530761253,ramo,423.609
+"Finance, IT and business services",Legal and accounting,7,0.061916051989139215,ramo,537.807
+"Finance, IT and business services","Office support, call centres",8,0.059132072530734665,ramo,2177.16
+"Finance, IT and business services",Telecoms,9,0.04935535016761971,ramo,270.837
+"Finance, IT and business services",Advertising,10,0.04524393202616718,ramo,178.341
+"Finance, IT and business services","Head offices, consulting",11,0.04050963980875995,ramo,190.015
+"Finance, IT and business services",Insurance and pensions,12,0.025144064361109338,ramo,179.149
+"Finance, IT and business services",IT services,13,0.0174980105918611,ramo,610.802
+"Finance, IT and business services",Banking,14,0.016799640897868357,ramo,667.152
+Education and health,Whole sector,0,0.032260661413248654,setor,4912.712
+Education and health,Residential care,1,0.049477368149841536,ramo,156.333
+Education and health,Education,2,0.03226490136452733,ramo,1898.965
+Education and health,Health care,3,0.03221099824809281,ramo,2721.045
+Education and health,Social work,4,0.0211082423190158,ramo,136.369

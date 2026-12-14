@@ -1,0 +1,22 @@
+table p_horas
+	lineageTag: fd28ddfe-78bf-51a7-90e4-051e472f5e0f
+
+	column horas
+		dataType: int64
+		formatString: 0
+		lineageTag: f91246cc-7eb3-51a7-942b-19607b8fa547
+		summarizeBy: none
+		sourceColumn: horas
+
+	partition p_horas = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "p_horas.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"horas", Int64.Type}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

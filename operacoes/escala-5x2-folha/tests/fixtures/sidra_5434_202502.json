@@ -1,0 +1,350 @@
+{
+ "url": "https://servicodados.ibge.gov.br/api/v3/agregados/5434/periodos/202502/variaveis/4090?localidades=N1[all]&classificacao=888[all]",
+ "dados": [
+  {
+   "id": "4090",
+   "variavel": "Pessoas de 14 anos ou mais de idade ocupadas na semana de referência",
+   "unidade": "Mil pessoas",
+   "resultados": [
+    {
+     "classificacoes": [
+      {
+       "id": "888",
+       "nome": "Grupamentos de atividades no trabalho principal - PNADC",
+       "categoria": {
+        "47946": "Total"
+       }
+      }
+     ],
+     "series": [
+      {
+       "localidade": {
+        "id": "1",
+        "nivel": {
+         "id": "N1",
+         "nome": "Brasil"
+        },
+        "nome": "Brasil"
+       },
+       "serie": {
+        "202502": "102316"
+       }
+      }
+     ]
+    },
+    {
+     "classificacoes": [
+      {
+       "id": "888",
+       "nome": "Grupamentos de atividades no trabalho principal - PNADC",
+       "categoria": {
+        "47947": "Agricultura, pecuária, produção florestal, pesca e aquicultura"
+       }
+      }
+     ],
+     "series": [
+      {
+       "localidade": {
+        "id": "1",
+        "nivel": {
+         "id": "N1",
+         "nome": "Brasil"
+        },
+        "nome": "Brasil"
+       },
+       "serie": {
+        "202502": "7708"
+       }
+      }
+     ]
+    },
+    {
+     "classificacoes": [
+      {
+       "id": "888",
+       "nome": "Grupamentos de atividades no trabalho principal - PNADC",
+       "categoria": {
+        "47948": "Indústria geral"
+       }
+      }
+     ],
+     "series": [
+      {
+       "localidade": {
+        "id": "1",
+        "nivel": {
+         "id": "N1",
+         "nome": "Brasil"
+        },
+        "nome": "Brasil"
+       },
+       "serie": {
+        "202502": "13287"
+       }
+      }
+     ]
+    },
+    {
+     "classificacoes": [
+      {
+       "id": "888",
+       "nome": "Grupamentos de atividades no trabalho principal - PNADC",
+       "categoria": {
+        "60031": "Indústria de transformação"
+       }
+      }
+     ],
+     "series": [
+      {
+       "localidade": {
+        "id": "1",
+        "nivel": {
+         "id": "N1",
+         "nome": "Brasil"
+        },
+        "nome": "Brasil"
+       },
+       "serie": {
+        "202502": "11909"
+       }
+      }
+     ]
+    },
+    {
+     "classificacoes": [
+      {
+       "id": "888",
+       "nome": "Grupamentos de atividades no trabalho principal - PNADC",
+       "categoria": {
+        "47949": "Construção"
+       }
+      }
+     ],
+     "series": [
+      {
+       "localidade": {
+        "id": "1",
+        "nivel": {
+         "id": "N1",
+         "nome": "Brasil"
+        },
+        "nome": "Brasil"
+       },
+       "serie": {
+        "202502": "7293"
+       }
+      }
+     ]
+    },
+    {
+     "classificacoes": [
+      {
+       "id": "888",
+       "nome": "Grupamentos de atividades no trabalho principal - PNADC",
+       "categoria": {
+        "47950": "Comércio, reparação de veículos automotores e motocicletas"
+       }
+      }
+     ],
+     "series": [
+      {
+       "localidade": {
+        "id": "1",
+        "nivel": {
+         "id": "N1",
+         "nome": "Brasil"
+        },
+        "nome": "Brasil"
+       },
+       "serie": {
+        "202502": "19480"
+       }
+      }
+     ]
+    },
+    {
+     "classificacoes": [
+      {
+       "id": "888",
+       "nome": "Grupamentos de atividades no trabalho principal - PNADC",
+       "categoria": {
+        "56622": "Transporte, armazenagem e correio"
+       }
+      }
+     ],
+     "series": [
+      {
+       "localidade": {
+        "id": "1",
+        "nivel": {
+         "id": "N1",
+         "nome": "Brasil"
+        },
+        "nome": "Brasil"
+       },
+       "serie": {
+        "202502": "5934"
+       }
+      }
+     ]
+    },
+    {
+     "classificacoes": [
+      {
+       "id": "888",
+       "nome": "Grupamentos de atividades no trabalho principal - PNADC",
+       "categoria": {
+        "56623": "Alojamento e alimentação"
+       }
+      }
+     ],
+     "series": [
+      {
+       "localidade": {
+        "id": "1",
+        "nivel": {
+         "id": "N1",
+         "nome": "Brasil"
+        },
+        "nome": "Brasil"
+       },
+       "serie": {
+        "202502": "5391"
+       }
+      }
+     ]
+    },
+    {
+     "classificacoes": [
+      {
+       "id": "888",
+       "nome": "Grupamentos de atividades no trabalho principal - PNADC",
+       "categoria": {
+        "56624": "Informação, comunicação e atividades financeiras, imobiliárias, profissionais e administrativas"
+       }
+      }
+     ],
+     "series": [
+      {
+       "localidade": {
+        "id": "1",
+        "nivel": {
+         "id": "N1",
+         "nome": "Brasil"
+        },
+        "nome": "Brasil"
+       },
+       "serie": {
+        "202502": "13046"
+       }
+      }
+     ]
+    },
+    {
+     "classificacoes": [
+      {
+       "id": "888",
+       "nome": "Grupamentos de atividades no trabalho principal - PNADC",
+       "categoria": {
+        "60032": "Administração pública, defesa, seguridade social, educação, saúde humana e serviços sociais"
+       }
+      }
+     ],
+     "series": [
+      {
+       "localidade": {
+        "id": "1",
+        "nivel": {
+         "id": "N1",
+         "nome": "Brasil"
+        },
+        "nome": "Brasil"
+       },
+       "serie": {
+        "202502": "18870"
+       }
+      }
+     ]
+    },
+    {
+     "classificacoes": [
+      {
+       "id": "888",
+       "nome": "Grupamentos de atividades no trabalho principal - PNADC",
+       "categoria": {
+        "56627": "Outros serviços"
+       }
+      }
+     ],
+     "series": [
+      {
+       "localidade": {
+        "id": "1",
+        "nivel": {
+         "id": "N1",
+         "nome": "Brasil"
+        },
+        "nome": "Brasil"
+       },
+       "serie": {
+        "202502": "5540"
+       }
+      }
+     ]
+    },
+    {
+     "classificacoes": [
+      {
+       "id": "888",
+       "nome": "Grupamentos de atividades no trabalho principal - PNADC",
+       "categoria": {
+        "56628": "Serviços domésticos"
+       }
+      }
+     ],
+     "series": [
+      {
+       "localidade": {
+        "id": "1",
+        "nivel": {
+         "id": "N1",
+         "nome": "Brasil"
+        },
+        "nome": "Brasil"
+       },
+       "serie": {
+        "202502": "5738"
+       }
+      }
+     ]
+    },
+    {
+     "classificacoes": [
+      {
+       "id": "888",
+       "nome": "Grupamentos de atividades no trabalho principal - PNADC",
+       "categoria": {
+        "60033": "Atividades mal definidas"
+       }
+      }
+     ],
+     "series": [
+      {
+       "localidade": {
+        "id": "1",
+        "nivel": {
+         "id": "N1",
+         "nome": "Brasil"
+        },
+        "nome": "Brasil"
+       },
+       "serie": {
+        "202502": "28"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

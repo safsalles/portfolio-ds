@@ -1,0 +1,217 @@
+setor,mes,ordem,movimento,mil
+Agricultura,set 25,1,Contratações,96.665
+Agricultura,set 25,1,Desligamentos,93.495
+Agricultura,out 25,2,Contratações,94.411
+Agricultura,out 25,2,Desligamentos,104.328
+Agricultura,nov 25,3,Contratações,77.356
+Agricultura,nov 25,3,Desligamentos,93.922
+Agricultura,dez 25,4,Contratações,63.201
+Agricultura,dez 25,4,Desligamentos,107.034
+Agricultura,jan 26,5,Contratações,113.385
+Agricultura,jan 26,5,Desligamentos,90.3
+Agricultura,fev 26,6,Contratações,111.197
+Agricultura,fev 26,6,Desligamentos,103.069
+Agricultura,mar 26,7,Contratações,109.101
+Agricultura,mar 26,7,Desligamentos,127.195
+Agricultura,abr 26,8,Contratações,97.242
+Agricultura,abr 26,8,Desligamentos,105.611
+Agricultura,mai 26,9,Contratações,115.263
+Agricultura,mai 26,9,Desligamentos,105.057
+Agricultura,jun 26,10,Contratações,114.801
+Agricultura,jun 26,10,Desligamentos,91.901
+Agricultura,jul 26,11,Contratações,110.999
+Agricultura,jul 26,11,Desligamentos,98.471
+Agricultura,ago 26,12,Contratações,96.942
+Agricultura,ago 26,12,Desligamentos,95.478
+Construção,set 25,1,Contratações,223.799
+Construção,set 25,1,Desligamentos,199.937
+Construção,out 25,2,Contratações,215.029
+Construção,out 25,2,Desligamentos,217.88
+Construção,nov 25,3,Contratações,175.889
+Construção,nov 25,3,Desligamentos,199.679
+Construção,dez 25,4,Contratações,108.235
+Construção,dez 25,4,Desligamentos,212.253
+Construção,jan 26,5,Contratações,225.073
+Construção,jan 26,5,Desligamentos,174.387
+Construção,fev 26,6,Contratações,217.475
+Construção,fev 26,6,Desligamentos,186.312
+Construção,mar 26,7,Contratações,237.137
+Construção,mar 26,7,Desligamentos,198.746
+Construção,abr 26,8,Contratações,218.123
+Construção,abr 26,8,Desligamentos,194.465
+Construção,mai 26,9,Contratações,211.581
+Construção,mai 26,9,Desligamentos,199.431
+Construção,jun 26,10,Contratações,208.989
+Construção,jun 26,10,Desligamentos,194.76
+Construção,jul 26,11,Contratações,219.421
+Construção,jul 26,11,Desligamentos,206.664
+Construção,ago 26,12,Contratações,219.292
+Construção,ago 26,12,Desligamentos,198.18
+Comércio,set 25,1,Contratações,531.103
+Comércio,set 25,1,Desligamentos,494.808
+Comércio,out 25,2,Contratações,547.183
+Comércio,out 25,2,Desligamentos,521.573
+Comércio,nov 25,3,Contratações,517.891
+Comércio,nov 25,3,Desligamentos,439.621
+Comércio,dez 25,4,Contratações,424.222
+Comércio,dez 25,4,Desligamentos,478.503
+Comércio,jan 26,5,Contratações,483.703
+Comércio,jan 26,5,Desligamentos,540.309
+Comércio,fev 26,6,Contratações,522.059
+Comércio,fev 26,6,Desligamentos,515.85
+Comércio,mar 26,7,Contratações,579.427
+Comércio,mar 26,7,Desligamentos,552.044
+Comércio,abr 26,8,Contratações,517.595
+Comércio,abr 26,8,Desligamentos,525.539
+Comércio,mai 26,9,Contratações,502.78
+Comércio,mai 26,9,Desligamentos,502.682
+Comércio,jun 26,10,Contratações,507.66
+Comércio,jun 26,10,Desligamentos,488.328
+Comércio,jul 26,11,Contratações,512.969
+Comércio,jul 26,11,Desligamentos,514.952
+Comércio,ago 26,12,Contratações,522.34
+Comércio,ago 26,12,Desligamentos,505.522
+Alojamento e alimentação,set 25,1,Contratações,147.115
+Alojamento e alimentação,set 25,1,Desligamentos,131.741
+Alojamento e alimentação,out 25,2,Contratações,148.816
+Alojamento e alimentação,out 25,2,Desligamentos,138.497
+Alojamento e alimentação,nov 25,3,Contratações,134.454
+Alojamento e alimentação,nov 25,3,Desligamentos,120.148
+Alojamento e alimentação,dez 25,4,Contratações,114.003
+Alojamento e alimentação,dez 25,4,Desligamentos,134.681
+Alojamento e alimentação,jan 26,5,Contratações,134.389
+Alojamento e alimentação,jan 26,5,Desligamentos,142.017
+Alojamento e alimentação,fev 26,6,Contratações,155.612
+Alojamento e alimentação,fev 26,6,Desligamentos,138.673
+Alojamento e alimentação,mar 26,7,Contratações,159.297
+Alojamento e alimentação,mar 26,7,Desligamentos,149.321
+Alojamento e alimentação,abr 26,8,Contratações,143.846
+Alojamento e alimentação,abr 26,8,Desligamentos,139.545
+Alojamento e alimentação,mai 26,9,Contratações,140.329
+Alojamento e alimentação,mai 26,9,Desligamentos,137.445
+Alojamento e alimentação,jun 26,10,Contratações,136.947
+Alojamento e alimentação,jun 26,10,Desligamentos,130.32
+Alojamento e alimentação,jul 26,11,Contratações,137.886
+Alojamento e alimentação,jul 26,11,Desligamentos,139.68
+Alojamento e alimentação,ago 26,12,Contratações,148.529
+Alojamento e alimentação,ago 26,12,Desligamentos,136.753
+Indústria,set 25,1,Contratações,359.669
+Indústria,set 25,1,Desligamentos,316.57
+Indústria,out 25,2,Contratações,326.98
+Indústria,out 25,2,Desligamentos,337.062
+Indústria,nov 25,3,Contratações,263.122
+Indústria,nov 25,3,Desligamentos,290.251
+Indústria,dez 25,4,Contratações,167.306
+Indústria,dez 25,4,Desligamentos,302.365
+Indústria,jan 26,5,Contratações,353.793
+Indústria,jan 26,5,Desligamentos,298.626
+Indústria,fev 26,6,Contratações,358.595
+Indústria,fev 26,6,Desligamentos,326.515
+Indústria,mar 26,7,Contratações,386.664
+Indústria,mar 26,7,Desligamentos,358.189
+Indústria,abr 26,8,Contratações,349.222
+Indústria,abr 26,8,Desligamentos,339.798
+Indústria,mai 26,9,Contratações,329.882
+Indústria,mai 26,9,Desligamentos,324.863
+Indústria,jun 26,10,Contratações,331.149
+Indústria,jun 26,10,Desligamentos,316.593
+Indústria,jul 26,11,Contratações,344.08
+Indústria,jul 26,11,Desligamentos,332.725
+Indústria,ago 26,12,Contratações,343.875
+Indústria,ago 26,12,Desligamentos,327.097
+Transporte,set 25,1,Contratações,125.484
+Transporte,set 25,1,Desligamentos,111.378
+Transporte,out 25,2,Contratações,128.042
+Transporte,out 25,2,Desligamentos,117.882
+Transporte,nov 25,3,Contratações,110.697
+Transporte,nov 25,3,Desligamentos,104.282
+Transporte,dez 25,4,Contratações,86.09
+Transporte,dez 25,4,Desligamentos,116.716
+Transporte,jan 26,5,Contratações,110.398
+Transporte,jan 26,5,Desligamentos,114.707
+Transporte,fev 26,6,Contratações,131.37
+Transporte,fev 26,6,Desligamentos,113.462
+Transporte,mar 26,7,Contratações,144.997
+Transporte,mar 26,7,Desligamentos,119.571
+Transporte,abr 26,8,Contratações,135.342
+Transporte,abr 26,8,Desligamentos,123.082
+Transporte,mai 26,9,Contratações,129.015
+Transporte,mai 26,9,Desligamentos,122.776
+Transporte,jun 26,10,Contratações,133.884
+Transporte,jun 26,10,Desligamentos,117.627
+Transporte,jul 26,11,Contratações,137.564
+Transporte,jul 26,11,Desligamentos,122.314
+Transporte,ago 26,12,Contratações,137.915
+Transporte,ago 26,12,Desligamentos,121.034
+Outros serviços,set 25,1,Contratações,59.694
+Outros serviços,set 25,1,Desligamentos,52.431
+Outros serviços,out 25,2,Contratações,70.492
+Outros serviços,out 25,2,Desligamentos,56.787
+Outros serviços,nov 25,3,Contratações,50.202
+Outros serviços,nov 25,3,Desligamentos,46.318
+Outros serviços,dez 25,4,Contratações,41.537
+Outros serviços,dez 25,4,Desligamentos,57.752
+Outros serviços,jan 26,5,Contratações,59.198
+Outros serviços,jan 26,5,Desligamentos,53.124
+Outros serviços,fev 26,6,Contratações,70.593
+Outros serviços,fev 26,6,Desligamentos,55.4
+Outros serviços,mar 26,7,Contratações,69.369
+Outros serviços,mar 26,7,Desligamentos,59.448
+Outros serviços,abr 26,8,Contratações,62.081
+Outros serviços,abr 26,8,Desligamentos,54.996
+Outros serviços,mai 26,9,Contratações,58.127
+Outros serviços,mai 26,9,Desligamentos,54.586
+Outros serviços,jun 26,10,Contratações,56.6
+Outros serviços,jun 26,10,Desligamentos,52.338
+Outros serviços,jul 26,11,Contratações,58.513
+Outros serviços,jul 26,11,Desligamentos,58.325
+Outros serviços,ago 26,12,Contratações,61.446
+Outros serviços,ago 26,12,Desligamentos,52.858
+"Finanças, TI e serviços às empresas",set 25,1,Contratações,568.936
+"Finanças, TI e serviços às empresas",set 25,1,Desligamentos,516.046
+"Finanças, TI e serviços às empresas",out 25,2,Contratações,578.884
+"Finanças, TI e serviços às empresas",out 25,2,Desligamentos,543.357
+"Finanças, TI e serviços às empresas",nov 25,3,Contratações,518.118
+"Finanças, TI e serviços às empresas",nov 25,3,Desligamentos,472.375
+"Finanças, TI e serviços às empresas",dez 25,4,Contratações,418.258
+"Finanças, TI e serviços às empresas",dez 25,4,Desligamentos,508.532
+"Finanças, TI e serviços às empresas",jan 26,5,Contratações,552.297
+"Finanças, TI e serviços às empresas",jan 26,5,Desligamentos,513.616
+"Finanças, TI e serviços às empresas",fev 26,6,Contratações,560.459
+"Finanças, TI e serviços às empresas",fev 26,6,Desligamentos,512.231
+"Finanças, TI e serviços às empresas",mar 26,7,Contratações,616.102
+"Finanças, TI e serviços às empresas",mar 26,7,Desligamentos,559.0
+"Finanças, TI e serviços às empresas",abr 26,8,Contratações,554.407
+"Finanças, TI e serviços às empresas",abr 26,8,Desligamentos,537.307
+"Finanças, TI e serviços às empresas",mai 26,9,Contratações,542.296
+"Finanças, TI e serviços às empresas",mai 26,9,Desligamentos,530.074
+"Finanças, TI e serviços às empresas",jun 26,10,Contratações,554.137
+"Finanças, TI e serviços às empresas",jun 26,10,Desligamentos,520.39
+"Finanças, TI e serviços às empresas",jul 26,11,Contratações,566.603
+"Finanças, TI e serviços às empresas",jul 26,11,Desligamentos,556.809
+"Finanças, TI e serviços às empresas",ago 26,12,Contratações,556.164
+"Finanças, TI e serviços às empresas",ago 26,12,Desligamentos,529.006
+Educação e saúde,set 25,1,Contratações,172.057
+Educação e saúde,set 25,1,Desligamentos,157.598
+Educação e saúde,out 25,2,Contratações,155.914
+Educação e saúde,out 25,2,Desligamentos,143.914
+Educação e saúde,nov 25,3,Contratações,127.745
+Educação e saúde,nov 25,3,Desligamentos,123.342
+Educação e saúde,dez 25,4,Contratações,97.56
+Educação e saúde,dez 25,4,Desligamentos,195.927
+Educação e saúde,jan 26,5,Contratações,167.275
+Educação e saúde,jan 26,5,Desligamentos,159.604
+Educação e saúde,fev 26,6,Contratações,231.858
+Educação e saúde,fev 26,6,Desligamentos,167.708
+Educação e saúde,mar 26,7,Contratações,211.733
+Educação e saúde,mar 26,7,Desligamentos,167.503
+Educação e saúde,abr 26,8,Contratações,183.06
+Educação e saúde,abr 26,8,Desligamentos,156.128
+Educação e saúde,mai 26,9,Contratações,170.76
+Educação e saúde,mai 26,9,Desligamentos,151.284
+Educação e saúde,jun 26,10,Contratações,169.085
+Educação e saúde,jun 26,10,Desligamentos,156.258
+Educação e saúde,jul 26,11,Contratações,169.041
+Educação e saúde,jul 26,11,Desligamentos,168.608
+Educação e saúde,ago 26,12,Contratações,200.611
+Educação e saúde,ago 26,12,Desligamentos,155.967

@@ -1,0 +1,9 @@
+data/
+.venv/
+.pytest_tmp/
+__pycache__/
+*.pbix
+**/.pbi/cache.abf
+**/.pbi/localSettings.json
+powerbi/backup/
+.pytest_cache/

@@ -1,0 +1,45 @@
+# Premissas do cenario. Mude aqui; nada fica fixo no codigo.
+# Emenda Constitucional 141, de 16/10/2026 (art. 6): 42h dois meses apos a publicacao, 40h um ano depois.
+jornada_atual_h: 44
+jornada_fase1_h: 42
+jornada_nova_h: 40
+manter_salario_mensal: true
+estrategias_cobertura: [contratar, hora_extra, reduzir_cobertura]
+adicional_hora_extra: 0.5
+# Hora extra habitual reflete no descanso semanal remunerado (Lei 605/1949, art. 7; Sumula 172 do TST).
+# Aproximacao: 1 dia de descanso para 6 uteis (o sabado nao trabalhado segue dia util para o DSR).
+reflexo_dsr_hora_extra: 0.1666666667
+# Encargos do empregador sobre o salario. Cenario base: empresa no regime geral
+# (fora do Simples e sem desoneracao da folha). Conferido em 2026-12-13.
+inss_patronal: 0.20      # Lei 8.212/1991, art. 22, I
+rat: 0.02                # Lei 8.212, art. 22, II: 1%, 2% ou 3% pelo risco; 2% e hipotese (sem FAP)
+fgts: 0.08               # Lei 8.036/1990, art. 15
+terceiros: 0.058         # Sistema S, salario-educacao, Incra: tabela 04 do eSocial, FPAS 507 e 515
+# Provisoes, em fracao do salario mensal (CF art. 7, VIII e XVII); os encargos tambem incidem sobre elas
+decimo_terceiro: 0.0833333333   # 1/12
+um_terco_ferias: 0.0277777778   # 1/36
+
+# Domestico com carteira (LC 150/2015, art. 34)
+domestico_inss: 0.08
+domestico_acidente: 0.008
+domestico_fgts: 0.08
+domestico_indenizacao: 0.032
+
+# Simples Nacional: a CPP vai no DAS (fora da folha); sobra o FGTS. Excecao do anexo IV
+# (LC 123, art. 18, 5-C), que paga INSS e RAT por fora: aproximada pelas divisoes CNAE 41-43 (obras),
+# 80 (vigilancia) e 81 (limpeza). Advocacia fica de fora (a RAIS agregada nao a separa).
+
+# Empregador rural (CNAE 01-03, fora do Simples): INSS patronal, RAT e Senar sobre a receita bruta
+# (Lei 8.212, art. 25; Lei 8.870, art. 25), que nao sobe com a folha. Sobre a folha ficam o FGTS e os terceiros do
+# FPAS 604: salario-educacao 2,5% + Incra 0,2% (IN RFB 2.110/2022, anexo II). A opcao anual pela folha (Lei 13.606/2018)
+# so compensa com folha abaixo de ~10% da receita; o regime geral fica como teto na sensibilidade.
+rural_terceiros: 0.027
+
+# EC 141, art. 8: diploma superior e salario >= 2,5 x teto do INSS ficam fora do controle de jornada.
+# Teto derivado dos R$ 21.188,87 Portaria MPS/MF 13, de 9/01/2026.
+teto_rgps: 8475.55
+multiplo_teto_isencao: 2.5
+
+# Fora do cenario base:
+# - Desoneracao (Lei 14.973/2024): so para os setores da Lei 12.546
+# - Setor publico: depende do texto da PEC; calculado a parte, so salario (sem encargos)

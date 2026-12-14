@@ -18,6 +18,7 @@ jobs:
           - varejo/gestao-estoque-varejo
           - varejo/thelook-bigquery-ml
           - operacoes/dimensionamento-equipe
+          - operacoes/escala-5x2-folha
           - futebol-analytics/escalacao-e-contratacoes
           - setor-publico/votacao-camara-kmeans
           - metodo-formacao-grupos

@@ -1,0 +1,100 @@
+setor,grupo,ordem,serie,valor
+Todos os setores,1-4,1,Observado,0.08399599655488604
+Todos os setores,1-4,1,Com o mesmo mix de setores do Brasil,0.08220532023088936
+Agricultura,1-4,1,Observado,0.0950381396841907
+Construção,1-4,1,Observado,0.09151449362041324
+Comércio,1-4,1,Observado,0.08966972356456715
+Alojamento e alimentação,1-4,1,Observado,0.08280193875710141
+Indústria,1-4,1,Observado,0.08796538410855549
+Transporte,1-4,1,Observado,0.08936189134777621
+Outros serviços,1-4,1,Observado,0.07086135201111808
+"Finanças, TI e serviços às empresas",1-4,1,Observado,0.07268671878785547
+Educação e saúde,1-4,1,Observado,0.07284790455876759
+Todos os setores,5-9,2,Observado,0.08019905324452875
+Todos os setores,5-9,2,Com o mesmo mix de setores do Brasil,0.07828869765253617
+Agricultura,5-9,2,Observado,0.09498240964541843
+Construção,5-9,2,Observado,0.09384555119588556
+Comércio,5-9,2,Observado,0.09082649482581875
+Alojamento e alimentação,5-9,2,Observado,0.08524381223329011
+Indústria,5-9,2,Observado,0.08894301456537161
+Transporte,5-9,2,Observado,0.08814701319246289
+Outros serviços,5-9,2,Observado,0.06633077319264927
+"Finanças, TI e serviços às empresas",5-9,2,Observado,0.05773881873604295
+Educação e saúde,5-9,2,Observado,0.0692528177211199
+Todos os setores,10-19,3,Observado,0.07787209971963312
+Todos os setores,10-19,3,Com o mesmo mix de setores do Brasil,0.07480504673920134
+Agricultura,10-19,3,Observado,0.09547186438847995
+Construção,10-19,3,Observado,0.09463600065902099
+Comércio,10-19,3,Observado,0.0908603665986745
+Alojamento e alimentação,10-19,3,Observado,0.08715158060573555
+Indústria,10-19,3,Observado,0.08929990135253128
+Transporte,10-19,3,Observado,0.08748090731095108
+Outros serviços,10-19,3,Observado,0.059256485913007306
+"Finanças, TI e serviços às empresas",10-19,3,Observado,0.049842940377940945
+Educação e saúde,10-19,3,Observado,0.05764609045280244
+Todos os setores,20-49,4,Observado,0.07364983832198309
+Todos os setores,20-49,4,Com o mesmo mix de setores do Brasil,0.07205107682822577
+Agricultura,20-49,4,Observado,0.0949457027823255
+Construção,20-49,4,Observado,0.0944462148276878
+Comércio,20-49,4,Observado,0.089277255837917
+Alojamento e alimentação,20-49,4,Observado,0.08815642717257437
+Indústria,20-49,4,Observado,0.0857044476612811
+Transporte,20-49,4,Observado,0.08600987161345372
+Outros serviços,20-49,4,Observado,0.0509177153585807
+"Finanças, TI e serviços às empresas",20-49,4,Observado,0.05122340376057931
+Educação e saúde,20-49,4,Observado,0.043186320690812616
+Todos os setores,50-99,5,Observado,0.07061176457410105
+Todos os setores,50-99,5,Com o mesmo mix de setores do Brasil,0.06948131763636761
+Agricultura,50-99,5,Observado,0.09244746076396217
+Construção,50-99,5,Observado,0.09376788188993984
+Comércio,50-99,5,Observado,0.08727523980290285
+Alojamento e alimentação,50-99,5,Observado,0.08611489821127301
+Indústria,50-99,5,Observado,0.08212918661340919
+Transporte,50-99,5,Observado,0.08272769884695104
+Outros serviços,50-99,5,Observado,0.04538561723252533
+"Finanças, TI e serviços às empresas",50-99,5,Observado,0.05080057583249996
+Educação e saúde,50-99,5,Observado,0.03694575577782339
+Todos os setores,100-249,6,Observado,0.06503976398565872
+Todos os setores,100-249,6,Com o mesmo mix de setores do Brasil,0.06421057854400171
+Agricultura,100-249,6,Observado,0.09395337544068631
+Construção,100-249,6,Observado,0.09113053393155084
+Comércio,100-249,6,Observado,0.08538919182926885
+Alojamento e alimentação,100-249,6,Observado,0.0865743513560231
+Indústria,100-249,6,Observado,0.07553769860347975
+Transporte,100-249,6,Observado,0.07665467808341685
+Outros serviços,100-249,6,Observado,0.04301398558045126
+"Finanças, TI e serviços às empresas",100-249,6,Observado,0.04234768465892302
+Educação e saúde,100-249,6,Observado,0.031670603031323866
+Todos os setores,250-499,7,Observado,0.05840971975994717
+Todos os setores,250-499,7,Com o mesmo mix de setores do Brasil,0.05910872777170568
+Agricultura,250-499,7,Observado,0.08544461630950477
+Construção,250-499,7,Observado,0.08860940985490019
+Comércio,250-499,7,Observado,0.07922538119194318
+Alojamento e alimentação,250-499,7,Observado,0.08265626614347266
+Indústria,250-499,7,Observado,0.069723918978255
+Transporte,250-499,7,Observado,0.0707434500486346
+Outros serviços,250-499,7,Observado,0.043204312106424364
+"Finanças, TI e serviços às empresas",250-499,7,Observado,0.03740472313897497
+Educação e saúde,250-499,7,Observado,0.027369412313421892
+Todos os setores,500-999,8,Observado,0.05130911338761662
+Todos os setores,500-999,8,Com o mesmo mix de setores do Brasil,0.05421136071985455
+Agricultura,500-999,8,Observado,0.0902685471086361
+Construção,500-999,8,Observado,0.08737528893684793
+Comércio,500-999,8,Observado,0.06850252865632274
+Alojamento e alimentação,500-999,8,Observado,0.07804554240886358
+Indústria,500-999,8,Observado,0.06196613867584555
+Transporte,500-999,8,Observado,0.05903234466203527
+Outros serviços,500-999,8,Observado,0.04049225684061394
+"Finanças, TI e serviços às empresas",500-999,8,Observado,0.036434086947224276
+Educação e saúde,500-999,8,Observado,0.0274488616081938
+Todos os setores,1000+,9,Observado,0.044707251419768466
+Todos os setores,1000+,9,Com o mesmo mix de setores do Brasil,0.049415759644394756
+Agricultura,1000+,9,Observado,0.08155648740256483
+Construção,1000+,9,Observado,0.09011110080014627
+Comércio,1000+,9,Observado,0.057606038117209185
+Alojamento e alimentação,1000+,9,Observado,0.08702715317419066
+Indústria,1000+,9,Observado,0.05507994710676007
+Transporte,1000+,9,Observado,0.040485023077411475
+Outros serviços,1000+,9,Observado,0.024417538594827284
+"Finanças, TI e serviços às empresas",1000+,9,Observado,0.04136552841884706
+Educação e saúde,1000+,9,Observado,0.017821466139528883

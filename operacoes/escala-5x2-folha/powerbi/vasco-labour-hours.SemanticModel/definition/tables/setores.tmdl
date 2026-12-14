@@ -1,0 +1,115 @@
+table setores
+	lineageTag: d30d2a12-d530-57c9-b728-0b63cb3e4872
+
+	column setor
+		dataType: string
+		lineageTag: 838a4914-f376-502c-9279-82ea23a2937f
+		summarizeBy: none
+		sourceColumn: setor
+
+	column fase
+		dataType: string
+		lineageTag: 6f07ea2c-ecf4-55e7-beb0-fdf8f74915aa
+		summarizeBy: none
+		sourceColumn: fase
+
+	column forma
+		dataType: string
+		lineageTag: d364176c-2da1-5c6c-8575-d0f919e7b27e
+		summarizeBy: none
+		sourceColumn: forma
+
+	column pct
+		dataType: double
+		lineageTag: 1c53e178-e6a9-5992-8570-cd09322eb7dd
+		summarizeBy: none
+		sourceColumn: pct
+
+	column extra_bi
+		dataType: double
+		lineageTag: bde01a8b-3145-5808-9c0e-6eeba385a27f
+		summarizeBy: none
+		sourceColumn: extra_bi
+
+	column folha_bi
+		dataType: double
+		lineageTag: 976755b2-be65-5338-a9ae-50c62876a38f
+		summarizeBy: none
+		sourceColumn: folha_bi
+
+	column vagas_mi
+		dataType: double
+		lineageTag: 36d2ea2e-080e-5c80-9e8d-c9bacde3409d
+		summarizeBy: none
+		sourceColumn: vagas_mi
+
+	column destaque
+		dataType: string
+		lineageTag: 9695a90f-92ab-51f3-b92f-c21217906a2b
+		summarizeBy: none
+		sourceColumn: destaque
+
+	column no_ranking
+		dataType: string
+		lineageTag: c8a75ad2-ed11-5ca7-b883-55149e915fa5
+		summarizeBy: none
+		sourceColumn: no_ranking
+
+	column cenario
+		dataType: string
+		lineageTag: 46dc016e-aee2-58d1-8c3e-414be93e4c59
+		summarizeBy: none
+		sourceColumn: cenario
+
+	column ordem_cenario
+		dataType: int64
+		formatString: 0
+		lineageTag: c3596f71-64c3-5f73-9698-ffe108bb2317
+		summarizeBy: none
+		sourceColumn: ordem_cenario
+
+	/// Extra monthly cost, R$ bn.
+	measure 'Extra R$ bn per month' = SUM ( setores[extra_bi] )
+		formatString: #,0.00
+		lineageTag: 521e0ddc-0e8c-512d-83b4-cc30f6418d4a
+
+	/// Extra cost over current payroll.
+	measure 'Payroll increase' = DIVIDE ( SUM ( setores[extra_bi] ), SUM ( setores[folha_bi] ) )
+		formatString: 0.0%
+		lineageTag: e504fd56-c95c-5025-94a4-b28debd8aff0
+
+	/// Extra cost over 12 months.
+	measure 'Extra R$ bn per year' = SUM ( setores[extra_bi] ) * 12
+		formatString: #,0
+		lineageTag: 071d50ad-793e-5915-9798-245c347c21f1
+
+	/// Mechanical ceiling.
+	measure 'Jobs, millions' = SUM ( setores[vagas_mi] )
+		formatString: #,0.0
+		lineageTag: 979f3c4b-4142-5311-982f-cbd233ee0b73
+
+	/// Sector payroll increase.
+	measure 'Sector increase' = SUM ( setores[pct] )
+		formatString: 0.0%
+		lineageTag: 585b07cc-a606-5a94-87b0-73a72995fd15
+
+	/// Red for the top two sectors.
+	measure 'Ranking colour' = IF ( MAX ( setores[destaque] ) = "sim", "#D62828", "#C9C5C1" )
+		lineageTag: e9cc1c08-f3fa-5d0e-b5c0-040669e0557e
+
+	/// Red for the selected sector.
+	measure 'Chosen sector colour' = IF ( MAX ( setores[setor] ) = SELECTEDVALUE ( dim_setor[setor] ), "#D62828", "#C9C5C1" )
+		lineageTag: 4730a478-c20a-570d-8da0-4722313fffbb
+
+	partition setores = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "setores.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"setor", type text}, {"fase", type text}, {"forma", type text}, {"pct", type number}, {"extra_bi", type number}, {"folha_bi", type number}, {"vagas_mi", type number}, {"destaque", type text}, {"no_ranking", type text}, {"cenario", type text}, {"ordem_cenario", Int64.Type}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

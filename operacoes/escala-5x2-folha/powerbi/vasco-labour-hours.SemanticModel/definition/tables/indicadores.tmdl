@@ -1,0 +1,70 @@
+table indicadores
+	lineageTag: 3f45192e-3d4e-53d7-b261-6ccb03301637
+
+	column setor
+		dataType: string
+		lineageTag: 2405aa1d-f4b4-5183-9e58-b3f7cac2c01c
+		summarizeBy: none
+		sourceColumn: setor
+
+	column pct40
+		dataType: double
+		lineageTag: e892693f-bc30-56f6-9ff4-cc6456caff27
+		summarizeBy: none
+		sourceColumn: pct40
+
+	column pessoas44
+		dataType: double
+		lineageTag: be9bed02-d962-519e-922a-fde80d94c50e
+		summarizeBy: none
+		sourceColumn: pessoas44
+
+	column extra40
+		dataType: double
+		lineageTag: 9d18df3b-ce84-5338-a703-bcdb168a0bc3
+		summarizeBy: none
+		sourceColumn: extra40
+
+	column no_ranking
+		dataType: string
+		lineageTag: 249dd86c-fb91-5e1f-bd30-4812cda5cbc1
+		summarizeBy: none
+		sourceColumn: no_ranking
+
+	column conta
+		dataType: string
+		lineageTag: 40eaf902-b7f7-5ddc-b59f-c2b354f8e162
+		summarizeBy: none
+		sourceColumn: conta
+
+	/// Sector increase at 40h, hiring.
+	measure 'Sector increase at 40h' = SUM ( indicadores[pct40] )
+		formatString: 0.0%
+		lineageTag: 95d9f564-b39c-5107-94c2-f23a8347e73a
+
+	/// Share on 44h contracts.
+	measure 'Sector people on 44h' = SUM ( indicadores[pessoas44] )
+		formatString: 0%
+		lineageTag: 3575254e-6429-57f3-8fa0-a2f94107476f
+
+	/// Extra R$ bn per month at 40h.
+	measure 'Sector extra R$ bn' = SUM ( indicadores[extra40] )
+		formatString: #,0.00
+		lineageTag: f91332f5-82d0-5e42-9d13-aea011e92440
+
+	/// Payroll share times 10%.
+	measure 'Sector maths' = SELECTEDVALUE ( indicadores[conta] )
+		lineageTag: 08fdf264-eeb8-5970-b185-ad7e52bc615d
+
+	partition indicadores = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "indicadores.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"setor", type text}, {"pct40", type number}, {"pessoas44", type number}, {"extra40", type number}, {"no_ranking", type text}, {"conta", type text}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

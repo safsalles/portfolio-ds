@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "vasco-trabalho-jornada"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "87fd64d5-b9d8-59ec-93d1-c5b92b2cb94d"
+  }
+}

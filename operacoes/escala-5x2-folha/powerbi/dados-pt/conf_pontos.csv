@@ -1,0 +1,9 @@
+indicador,ordem,quem,valor
+Ipea: custo da hora do celetista,1,Estudo,0.0784
+Ipea: custo da hora do celetista,1,Nosso,0.0776
+Dieese: contratos acima de 40h,2,Estudo,0.75
+Dieese: contratos acima de 40h,2,Nosso,0.8061864748793383
+Unicamp/Cesit: fazem 40h,3,Estudo,0.355
+Unicamp/Cesit: fazem 40h,3,Nosso,0.355
+Unicamp/Cesit: fazem 44h,4,Estudo,0.207
+Unicamp/Cesit: fazem 44h,4,Nosso,0.208
