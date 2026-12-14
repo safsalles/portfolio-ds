@@ -1,0 +1,46 @@
+table salarios_setor
+	lineageTag: 9e7785de-4319-58a9-9724-d7e7274255db
+
+	column setor
+		dataType: string
+		lineageTag: db29731a-0e5a-55d3-aebd-5e3f28bc2275
+		summarizeBy: none
+		sourceColumn: setor
+
+	column grupo
+		dataType: string
+		lineageTag: ea86ae56-d5ab-521c-a4ae-1e99be86bc4c
+		summarizeBy: none
+		sourceColumn: grupo
+		sortByColumn: ordem
+
+	column ordem
+		dataType: int64
+		formatString: 0
+		lineageTag: 72922b55-9aef-53ad-890b-0c2df21b56b4
+		summarizeBy: none
+		sourceColumn: ordem
+
+	column salario
+		dataType: double
+		lineageTag: 83a25f03-080a-5d1b-92e6-33655f66d0dd
+		summarizeBy: none
+		sourceColumn: salario
+
+	/// Average monthly salary.
+	measure 'Sector average salary' = SUM ( salarios_setor[salario] )
+		formatString: "R$ "#,0
+		lineageTag: ade46c8a-14ae-55bf-be05-6b849d9ca9c6
+
+	partition salarios_setor = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "salarios_setor.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"setor", type text}, {"grupo", type text}, {"ordem", Int64.Type}, {"salario", type number}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

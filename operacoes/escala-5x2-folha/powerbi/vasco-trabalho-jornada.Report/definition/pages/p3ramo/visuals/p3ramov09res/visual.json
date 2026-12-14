@@ -1,0 +1,79 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "p3ramov09res",
+  "position": {
+    "x": 32,
+    "y": 150,
+    "z": 1009,
+    "height": 54,
+    "width": 1480,
+    "tabOrder": 1009
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Em finanças, TI e serviços às empresas, o aumento vai de 1,7% (bancos, com muita gente abaixo de 40h) a 8,6% (vigilância). A rotatividade ajuda: no comércio, as vagas para chegar às 40h equivalem a 8 semanas de contratações normais. Domésticos não aparecem: não estão na RAIS nem no CAGED.",
+                    "textStyle": {
+                      "fontSize": "12.5pt",
+                      "color": "#4A4745",
+                      "fontFamily": "Trebuchet MS"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

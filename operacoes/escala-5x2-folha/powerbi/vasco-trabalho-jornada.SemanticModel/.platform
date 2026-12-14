@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "vasco-trabalho-jornada"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "ecd83a09-3b8b-59d9-8be3-0b454f82ed99"
+  }
+}

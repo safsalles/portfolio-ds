@@ -1,0 +1,223 @@
+pais,ano,horas,a_cada_5
+Brasil,1950,2363.55,sim
+Brasil,1951,2373.99,nao
+Brasil,1952,2384.48,nao
+Brasil,1953,2395.01,nao
+Brasil,1954,2405.59,nao
+Brasil,1955,2416.21,sim
+Brasil,1956,2426.88,nao
+Brasil,1957,2437.6,nao
+Brasil,1958,2448.37,nao
+Brasil,1959,2459.18,nao
+Brasil,1960,2470.04,sim
+Brasil,1961,2471.31,nao
+Brasil,1962,2472.58,nao
+Brasil,1963,2473.85,nao
+Brasil,1964,2475.13,nao
+Brasil,1965,2476.4,sim
+Brasil,1966,2477.67,nao
+Brasil,1967,2478.95,nao
+Brasil,1968,2480.22,nao
+Brasil,1969,2481.5,nao
+Brasil,1970,2482.77,sim
+Brasil,1971,2463.72,nao
+Brasil,1972,2444.82,nao
+Brasil,1973,2426.06,nao
+Brasil,1974,2407.27,nao
+Brasil,1975,2388.63,sim
+Brasil,1976,2370.14,nao
+Brasil,1977,2351.79,nao
+Brasil,1978,2333.58,nao
+Brasil,1979,2315.51,nao
+Brasil,1980,2297.58,sim
+Brasil,1981,2275.46,nao
+Brasil,1982,2277.27,nao
+Brasil,1983,2260.01,nao
+Brasil,1984,2264.53,nao
+Brasil,1985,2262.24,sim
+Brasil,1986,2242.6,nao
+Brasil,1987,2236.48,nao
+Brasil,1988,2226.39,nao
+Brasil,1989,2177.73,nao
+Brasil,1990,2175.06,sim
+Brasil,1991,2180.89,nao
+Brasil,1992,2185.33,nao
+Brasil,1993,2157.14,nao
+Brasil,1994,2152.89,nao
+Brasil,1995,2148.95,sim
+Brasil,1996,2179.05,nao
+Brasil,1997,2159.82,nao
+Brasil,1998,2158.13,nao
+Brasil,1999,2129.56,nao
+Brasil,2000,2135.61,sim
+Brasil,2001,2141.22,nao
+Brasil,2002,2119.19,nao
+Brasil,2003,2111.86,nao
+Brasil,2004,2091.87,nao
+Brasil,2005,2077.93,sim
+Brasil,2006,2070.85,nao
+Brasil,2007,2066.73,nao
+Brasil,2008,2066.66,nao
+Brasil,2009,2054.3,nao
+Brasil,2010,2051.33,sim
+Brasil,2011,2047.9,nao
+Brasil,2012,2032.5,nao
+Brasil,2013,2034.74,nao
+Brasil,2014,2025.18,nao
+Brasil,2015,2005.42,sim
+Brasil,2016,1998.86,nao
+Brasil,2017,1976.01,nao
+Brasil,2018,1967.04,nao
+Brasil,2019,1972.91,nao
+Brasil,2020,1836.49,sim
+Brasil,2021,1990.65,nao
+Brasil,2022,1999.69,nao
+Brasil,2023,1993.72,sim
+Alemanha,1950,2427.4,sim
+Alemanha,1951,2401.56,nao
+Alemanha,1952,2376.01,nao
+Alemanha,1953,2350.72,nao
+Alemanha,1954,2325.7,nao
+Alemanha,1955,2300.95,sim
+Alemanha,1956,2276.47,nao
+Alemanha,1957,2252.24,nao
+Alemanha,1958,2228.27,nao
+Alemanha,1959,2204.56,nao
+Alemanha,1960,2181.09,sim
+Alemanha,1961,2154.48,nao
+Alemanha,1962,2117.37,nao
+Alemanha,1963,2086.93,nao
+Alemanha,1964,2098.42,nao
+Alemanha,1965,2084.2,sim
+Alemanha,1966,2057.89,nao
+Alemanha,1967,2020.18,nao
+Alemanha,1968,2007.68,nao
+Alemanha,1969,1987.92,nao
+Alemanha,1970,1972.49,sim
+Alemanha,1971,1940.53,nao
+Alemanha,1972,1915.43,nao
+Alemanha,1973,1884.88,nao
+Alemanha,1974,1851.61,nao
+Alemanha,1975,1811.88,sim
+Alemanha,1976,1824.28,nao
+Alemanha,1977,1806.23,nao
+Alemanha,1978,1787.18,nao
+Alemanha,1979,1775.14,nao
+Alemanha,1980,1756.09,sim
+Alemanha,1981,1734.02,nao
+Alemanha,1982,1722.99,nao
+Alemanha,1983,1709.95,nao
+Alemanha,1984,1698.92,nao
+Alemanha,1985,1675.85,sim
+Alemanha,1986,1656.8,nao
+Alemanha,1987,1633.73,nao
+Alemanha,1988,1628.72,nao
+Alemanha,1989,1605.65,nao
+Alemanha,1990,1582.58,sim
+Alemanha,1991,1553.5,nao
+Alemanha,1992,1564.87,nao
+Alemanha,1993,1538.69,nao
+Alemanha,1994,1534.25,nao
+Alemanha,1995,1528.9,sim
+Alemanha,1996,1515.5,nao
+Alemanha,1997,1506.16,nao
+Alemanha,1998,1503.01,nao
+Alemanha,1999,1490.27,nao
+Alemanha,2000,1464.53,sim
+Alemanha,2001,1457.35,nao
+Alemanha,2002,1448.34,nao
+Alemanha,2003,1443.07,nao
+Alemanha,2004,1442.65,nao
+Alemanha,2005,1431.89,sim
+Alemanha,2006,1452.42,nao
+Alemanha,2007,1453.86,nao
+Alemanha,2008,1446.89,nao
+Alemanha,2009,1406.77,nao
+Alemanha,2010,1425.37,sim
+Alemanha,2011,1427.18,nao
+Alemanha,2012,1406.0,nao
+Alemanha,2013,1395.73,nao
+Alemanha,2014,1400.01,nao
+Alemanha,2015,1401.59,sim
+Alemanha,2016,1395.83,nao
+Alemanha,2017,1388.21,nao
+Alemanha,2018,1380.72,nao
+Alemanha,2019,1372.04,nao
+Alemanha,2020,1313.57,sim
+Alemanha,2021,1341.88,nao
+Alemanha,2022,1340.14,nao
+Alemanha,2023,1335.27,sim
+Estados Unidos,1950,2021.98,sim
+Estados Unidos,1951,2063.8,nao
+Estados Unidos,1952,2060.12,nao
+Estados Unidos,1953,2053.91,nao
+Estados Unidos,1954,2030.68,nao
+Estados Unidos,1955,2038.46,sim
+Estados Unidos,1956,2023.37,nao
+Estados Unidos,1957,1995.38,nao
+Estados Unidos,1958,1960.95,nao
+Estados Unidos,1959,1986.87,nao
+Estados Unidos,1960,1968.41,sim
+Estados Unidos,1961,1953.61,nao
+Estados Unidos,1962,1973.51,nao
+Estados Unidos,1963,1961.96,nao
+Estados Unidos,1964,1971.53,nao
+Estados Unidos,1965,1991.91,sim
+Estados Unidos,1966,2000.82,nao
+Estados Unidos,1967,1977.72,nao
+Estados Unidos,1968,1974.18,nao
+Estados Unidos,1969,1975.34,nao
+Estados Unidos,1970,1930.72,sim
+Estados Unidos,1971,1914.99,nao
+Estados Unidos,1972,1911.75,nao
+Estados Unidos,1973,1910.32,nao
+Estados Unidos,1974,1882.34,nao
+Estados Unidos,1975,1850.8,sim
+Estados Unidos,1976,1846.91,nao
+Estados Unidos,1977,1847.02,nao
+Estados Unidos,1978,1853.67,nao
+Estados Unidos,1979,1856.07,nao
+Estados Unidos,1980,1840.47,sim
+Estados Unidos,1981,1828.64,nao
+Estados Unidos,1982,1809.88,nao
+Estados Unidos,1983,1819.48,nao
+Estados Unidos,1984,1835.54,nao
+Estados Unidos,1985,1840.8,sim
+Estados Unidos,1986,1821.1,nao
+Estados Unidos,1987,1828.61,nao
+Estados Unidos,1988,1839.12,nao
+Estados Unidos,1989,1852.08,nao
+Estados Unidos,1990,1836.18,sim
+Estados Unidos,1991,1827.74,nao
+Estados Unidos,1992,1815.51,nao
+Estados Unidos,1993,1831.55,nao
+Estados Unidos,1994,1850.24,nao
+Estados Unidos,1995,1860.37,sim
+Estados Unidos,1996,1865.89,nao
+Estados Unidos,1997,1872.51,nao
+Estados Unidos,1998,1883.08,nao
+Estados Unidos,1999,1886.01,nao
+Estados Unidos,2000,1887.58,sim
+Estados Unidos,2001,1866.69,nao
+Estados Unidos,2002,1847.99,nao
+Estados Unidos,2003,1832.54,nao
+Estados Unidos,2004,1831.55,nao
+Estados Unidos,2005,1829.11,sim
+Estados Unidos,2006,1831.26,nao
+Estados Unidos,2007,1828.84,nao
+Estados Unidos,2008,1808.99,nao
+Estados Unidos,2009,1764.89,nao
+Estados Unidos,2010,1773.37,sim
+Estados Unidos,2011,1782.51,nao
+Estados Unidos,2012,1784.7,nao
+Estados Unidos,2013,1791.31,nao
+Estados Unidos,2014,1797.12,nao
+Estados Unidos,2015,1808.72,sim
+Estados Unidos,2016,1802.6,nao
+Estados Unidos,2017,1795.58,nao
+Estados Unidos,2018,1804.19,nao
+Estados Unidos,2019,1796.65,nao
+Estados Unidos,2020,1777.88,sim
+Estados Unidos,2021,1788.7,nao
+Estados Unidos,2022,1789.59,nao
+Estados Unidos,2023,1788.88,sim

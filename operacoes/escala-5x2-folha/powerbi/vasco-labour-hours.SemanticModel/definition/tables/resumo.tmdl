@@ -1,0 +1,55 @@
+table resumo
+	lineageTag: 065d912a-a79f-520d-be9c-18995b46ba34
+
+	column salh44
+		dataType: double
+		lineageTag: 481d97f1-043c-5ea0-8cf7-ebf127aa94dd
+		summarizeBy: none
+		sourceColumn: salh44
+
+	column salh_menos
+		dataType: double
+		lineageTag: 66718a64-5850-544f-93cf-060cb60d08b2
+		summarizeBy: none
+		sourceColumn: salh_menos
+
+	column horas_livres
+		dataType: double
+		lineageTag: 00e6e7da-7256-580a-87e5-7f30b7708583
+		summarizeBy: none
+		sourceColumn: horas_livres
+
+	column pessoas44_mi
+		dataType: double
+		lineageTag: 8056b600-ed5d-5ba0-bad5-17c3e4b886a6
+		summarizeBy: none
+		sourceColumn: pessoas44_mi
+
+	measure 'Hourly pay 44h' = SUM ( resumo[salh44] )
+		formatString: "R$ "#,0.00
+		lineageTag: 0eb2be51-0bd8-589e-a88d-ece67cc335ae
+
+	measure 'Hourly pay shorter' = SUM ( resumo[salh_menos] )
+		formatString: "R$ "#,0.00
+		lineageTag: 61a76521-3b7f-5840-9293-ecfbc25b6822
+
+	measure 'Free hours' = SUM ( resumo[horas_livres] )
+		formatString: #,0
+		lineageTag: d2d11d46-f6fb-5a5a-8102-6ce27d3252ce
+
+	measure 'People on 44h' = SUM ( resumo[pessoas44_mi] )
+		formatString: #,0.0
+		lineageTag: cbe6832e-14f6-5045-950b-8b434c2f752e
+
+	partition resumo = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "resumo.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"salh44", type number}, {"salh_menos", type number}, {"horas_livres", type number}, {"pessoas44_mi", type number}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

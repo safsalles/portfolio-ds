@@ -1,0 +1,41 @@
+table paises_mapa
+	lineageTag: 380f9b1b-488d-5ec5-a304-db34795baea0
+
+	column geo
+		dataType: string
+		lineageTag: efcabca4-6c14-5c29-aaa3-4f5dc4a30bd0
+		summarizeBy: none
+		sourceColumn: geo
+
+	column horas
+		dataType: double
+		lineageTag: 4b7fa392-cb11-555c-a312-b5808c50c562
+		summarizeBy: none
+		sourceColumn: horas
+
+	column destaque
+		dataType: string
+		lineageTag: 2cf7bbf5-ecba-525f-8692-02129f06a60d
+		summarizeBy: none
+		sourceColumn: destaque
+
+	/// Horas trabalhadas por pessoa no ano (Penn World Table).
+	measure 'Horas no ano' = SUM ( paises_mapa[horas] )
+		formatString: #,0
+		lineageTag: b88c08e6-d973-50b0-a34f-386f02644a9c
+
+	measure 'Cor do país' = IF ( MAX ( paises_mapa[destaque] ) = "sim", "#D62828", "#C9C5C1" )
+		lineageTag: b785265d-2141-5f9c-9cf3-59cd871f7095
+
+	partition paises_mapa = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "paises_mapa.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"geo", type text}, {"horas", type number}, {"destaque", type text}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

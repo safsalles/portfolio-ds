@@ -1,0 +1,39 @@
+relationship bda5d454-33ab-5b29-9375-6f540d861324
+	fromColumn: composicao.setor
+	toColumn: dim_setor.setor
+
+relationship b3eedfb7-414a-5b6d-883b-e7d38e3fa8c6
+	fromColumn: indicadores.setor
+	toColumn: dim_setor.setor
+
+relationship a1eac8de-877a-5ce5-8dee-1bf5175d0f4d
+	fromColumn: salarios_setor.setor
+	toColumn: dim_setor.setor
+
+relationship d9a88062-0d23-5e5c-8829-2109d669f3cc
+	fromColumn: ramo_aumento.setor
+	toColumn: dim_setor.setor
+
+relationship 3db52c43-ccca-5693-9849-56d5c38d267e
+	fromColumn: ramo_horas.setor
+	toColumn: dim_setor.setor
+
+relationship 4544a756-1a66-5186-b7b7-e81d0311d411
+	fromColumn: ramo_caged.setor
+	toColumn: dim_setor.setor
+
+relationship c39be98b-b43e-5602-9546-329ebb6bc59d
+	fromColumn: ramo_kpi.setor
+	toColumn: dim_setor.setor
+
+relationship 5467f2f5-89b0-52f7-8538-54d69ab413c1
+	fromColumn: porte.setor
+	toColumn: dim_setor_porte.setor
+
+relationship 261d0e54-5d2a-5b47-a547-ba6f4134c835
+	fromColumn: porte_fatia.setor
+	toColumn: dim_setor_porte.setor
+
+relationship 0fab7f01-de1c-5161-9108-954cf26b8192
+	fromColumn: simples.setor
+	toColumn: dim_setor_porte.setor

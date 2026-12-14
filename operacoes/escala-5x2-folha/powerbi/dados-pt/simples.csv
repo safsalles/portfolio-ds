@@ -1,0 +1,41 @@
+setor,medida,ordem_medida,grupo,ordem,valor
+Todos os setores,Têm contrato de 44h,1,Simples Nacional,1,0.8670154598894578
+Agricultura,Têm contrato de 44h,1,Simples Nacional,1,0.9439904364356125
+Construção,Têm contrato de 44h,1,Simples Nacional,1,0.9443395913543435
+Comércio,Têm contrato de 44h,1,Simples Nacional,1,0.9157170204267878
+Alojamento e alimentação,Têm contrato de 44h,1,Simples Nacional,1,0.8489513593324087
+Indústria,Têm contrato de 44h,1,Simples Nacional,1,0.9346639655609015
+Transporte,Têm contrato de 44h,1,Simples Nacional,1,0.9209949172985548
+Outros serviços,Têm contrato de 44h,1,Simples Nacional,1,0.7504768492039212
+"Finanças, TI e serviços às empresas",Têm contrato de 44h,1,Simples Nacional,1,0.8388865746420684
+Educação e saúde,Têm contrato de 44h,1,Simples Nacional,1,0.6151891827674058
+Todos os setores,Têm contrato de 44h,1,Demais empresas,2,0.7384900454030296
+Agricultura,Têm contrato de 44h,1,Demais empresas,2,0.947817675184637
+Construção,Têm contrato de 44h,1,Demais empresas,2,0.9378133207119146
+Comércio,Têm contrato de 44h,1,Demais empresas,2,0.9201959096004426
+Alojamento e alimentação,Têm contrato de 44h,1,Demais empresas,2,0.8561391107483628
+Indústria,Têm contrato de 44h,1,Demais empresas,2,0.8279061753245854
+Transporte,Têm contrato de 44h,1,Demais empresas,2,0.7748870997976925
+Outros serviços,Têm contrato de 44h,1,Demais empresas,2,0.529527593464887
+"Finanças, TI e serviços às empresas",Têm contrato de 44h,1,Demais empresas,2,0.5993477403115586
+Educação e saúde,Têm contrato de 44h,1,Demais empresas,2,0.36411671821960573
+Todos os setores,Aumento da folha,2,Simples Nacional,1,0.08739436578924133
+Agricultura,Aumento da folha,2,Simples Nacional,1,0.09469594242284762
+Construção,Aumento da folha,2,Simples Nacional,1,0.0947370260799972
+Comércio,Aumento da folha,2,Simples Nacional,1,0.09211623244934605
+Alojamento e alimentação,Aumento da folha,2,Simples Nacional,1,0.08597551069278936
+Indústria,Aumento da folha,2,Simples Nacional,1,0.09397996057972262
+Transporte,Aumento da folha,2,Simples Nacional,1,0.09321700130094251
+Outros serviços,Aumento da folha,2,Simples Nacional,1,0.07692591856012515
+"Finanças, TI e serviços às empresas",Aumento da folha,2,Simples Nacional,1,0.08403129399807192
+Educação e saúde,Aumento da folha,2,Simples Nacional,1,0.06116632696921105
+Todos os setores,Aumento da folha,2,Demais empresas,2,0.0590570705330454
+Agricultura,Aumento da folha,2,Demais empresas,2,0.09267078740450493
+Construção,Aumento da folha,2,Demais empresas,2,0.09104363552629612
+Comércio,Aumento da folha,2,Demais empresas,2,0.08436225104751675
+Alojamento e alimentação,Aumento da folha,2,Demais empresas,2,0.08599804955183847
+Indústria,Aumento da folha,2,Demais empresas,2,0.06637514115300702
+Transporte,Aumento da folha,2,Demais empresas,2,0.0661639121919383
+Outros serviços,Aumento da folha,2,Demais empresas,2,0.04536795090568522
+"Finanças, TI e serviços às empresas",Aumento da folha,2,Demais empresas,2,0.03965011791502414
+Educação e saúde,Aumento da folha,2,Demais empresas,2,0.028522797354073502

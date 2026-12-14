@@ -1,0 +1,67 @@
+table conf_faixas
+	lineageTag: 23d6ca6e-88a6-5f67-a57d-cbc1aa2e4e1c
+
+	column estudo
+		dataType: string
+		lineageTag: 2c9bcc4e-1be9-5612-85d1-909a3c741050
+		summarizeBy: none
+		sourceColumn: estudo
+
+	column ordem
+		dataType: int64
+		formatString: 0
+		lineageTag: 6c9f3959-2bb0-51a8-8181-2730b3b269eb
+		summarizeBy: none
+		sourceColumn: ordem
+
+	column minimo
+		dataType: double
+		lineageTag: 8f1ddb95-c146-54d0-87f6-59cb4f35bfc2
+		summarizeBy: none
+		sourceColumn: minimo
+
+	column largura
+		dataType: double
+		lineageTag: bcf88dd2-228b-566f-ac90-0ca2c32cc1f6
+		summarizeBy: none
+		sourceColumn: largura
+
+	column nosso
+		dataType: string
+		lineageTag: f13accc8-69e4-54d5-ae66-4571e4ead37a
+		summarizeBy: none
+		sourceColumn: nosso
+
+	column faixa
+		dataType: string
+		lineageTag: 15297865-ecf2-53f3-bc8c-545fb31bdc5f
+		summarizeBy: none
+		sourceColumn: faixa
+
+	column rotulo
+		dataType: string
+		lineageTag: 1d428bda-a1e9-5546-bc5f-be04a4d29500
+		summarizeBy: none
+		sourceColumn: rotulo
+		sortByColumn: ordem
+
+	measure 'Início da faixa' = SUM ( conf_faixas[minimo] )
+		formatString: #,0
+		lineageTag: 6d51131f-e6f0-57cb-92ee-0ab904b9e916
+
+	measure 'Largura da faixa' = SUM ( conf_faixas[largura] )
+		formatString: #,0
+		lineageTag: 55d63625-043d-51f9-a7ca-71edab4f4315
+
+	partition conf_faixas = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "conf_faixas.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"estudo", type text}, {"ordem", Int64.Type}, {"minimo", type number}, {"largura", type number}, {"nosso", type text}, {"faixa", type text}, {"rotulo", type text}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

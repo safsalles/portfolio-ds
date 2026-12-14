@@ -1,0 +1,29 @@
+table dim_setor_porte
+	lineageTag: 70273966-60f8-51b2-94ee-dc9c66f4c178
+
+	column setor
+		dataType: string
+		lineageTag: 75112365-3ae1-565b-bbcb-0e828913b0ad
+		summarizeBy: none
+		sourceColumn: setor
+		sortByColumn: ordem_setor
+
+	column ordem_setor
+		dataType: int64
+		formatString: 0
+		lineageTag: d48d6a4a-db5c-5f5b-a77e-e3c5d052c8cd
+		summarizeBy: none
+		sourceColumn: ordem_setor
+
+	partition dim_setor_porte = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "dim_setor_porte.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"setor", type text}, {"ordem_setor", Int64.Type}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,9 @@
+indicador,ordem,quem,valor
+Ipea: hourly cost of formal jobs,1,Study,0.0784
+Ipea: hourly cost of formal jobs,1,Ours,0.0776
+Dieese: contracts above 40h,2,Study,0.75
+Dieese: contracts above 40h,2,Ours,0.8061864748793383
+Unicamp/Cesit: work 40h,3,Study,0.355
+Unicamp/Cesit: work 40h,3,Ours,0.355
+Unicamp/Cesit: work 44h,4,Study,0.207
+Unicamp/Cesit: work 44h,4,Ours,0.208

@@ -1,0 +1,45 @@
+setor,medida,quem,valor,ordem_medida,ordem_quem
+Agricultura,Pessoas com contrato de 44h,Neste setor,0.9475961655703241,1,1
+Agricultura,Pessoas com contrato de 44h,Média geral,0.7721053913844601,1,2
+Agricultura,Fatia da folha que vai para elas,Neste setor,0.9279708935158352,2,1
+Agricultura,Fatia da folha que vai para elas,Média geral,0.6452477073563816,2,2
+Indústria,Pessoas com contrato de 44h,Neste setor,0.852560239184818,1,1
+Indústria,Pessoas com contrato de 44h,Média geral,0.7721053913844601,1,2
+Indústria,Fatia da folha que vai para elas,Neste setor,0.6960550489321548,2,1
+Indústria,Fatia da folha que vai para elas,Média geral,0.6452477073563816,2,2
+Construção,Pessoas com contrato de 44h,Neste setor,0.9393447900158478,1,1
+Construção,Pessoas com contrato de 44h,Média geral,0.7721053913844601,1,2
+Construção,Fatia da folha que vai para elas,Neste setor,0.9164312762723914,2,1
+Construção,Fatia da folha que vai para elas,Média geral,0.6452477073563816,2,2
+Comércio,Pessoas com contrato de 44h,Neste setor,0.9183098097961346,1,1
+Comércio,Pessoas com contrato de 44h,Média geral,0.7721053913844601,1,2
+Comércio,Fatia da folha que vai para elas,Neste setor,0.8649415701471506,2,1
+Comércio,Fatia da folha que vai para elas,Média geral,0.6452477073563816,2,2
+Transporte,Pessoas com contrato de 44h,Neste setor,0.8085987948233135,1,1
+Transporte,Pessoas com contrato de 44h,Média geral,0.7721053913844601,1,2
+Transporte,Fatia da folha que vai para elas,Neste setor,0.6928302900981367,2,1
+Transporte,Fatia da folha que vai para elas,Média geral,0.6452477073563816,2,2
+Alojamento e alimentação,Pessoas com contrato de 44h,Neste setor,0.8516890816636196,1,1
+Alojamento e alimentação,Pessoas com contrato de 44h,Média geral,0.7721053913844601,1,2
+Alojamento e alimentação,Fatia da folha que vai para elas,Neste setor,0.8603335824981936,2,1
+Alojamento e alimentação,Fatia da folha que vai para elas,Média geral,0.6452477073563816,2,2
+"Finanças, TI e serviços às empresas",Pessoas com contrato de 44h,Neste setor,0.6685524053420424,1,1
+"Finanças, TI e serviços às empresas",Pessoas com contrato de 44h,Média geral,0.7721053913844601,1,2
+"Finanças, TI e serviços às empresas",Fatia da folha que vai para elas,Neste setor,0.46262923055185534,2,1
+"Finanças, TI e serviços às empresas",Fatia da folha que vai para elas,Média geral,0.6452477073563816,2,2
+Administração pública,Pessoas com contrato de 44h,Neste setor,0.2891180788195882,1,1
+Administração pública,Pessoas com contrato de 44h,Média geral,0.7721053913844601,1,2
+Administração pública,Fatia da folha que vai para elas,Neste setor,0.14207279243122858,2,1
+Administração pública,Fatia da folha que vai para elas,Média geral,0.6452477073563816,2,2
+Educação e saúde,Pessoas com contrato de 44h,Neste setor,0.42219104234076815,1,1
+Educação e saúde,Pessoas com contrato de 44h,Média geral,0.7721053913844601,1,2
+Educação e saúde,Fatia da folha que vai para elas,Neste setor,0.3254803755974654,2,1
+Educação e saúde,Fatia da folha que vai para elas,Média geral,0.6452477073563816,2,2
+Outros serviços,Pessoas com contrato de 44h,Neste setor,0.5911218626616317,1,1
+Outros serviços,Pessoas com contrato de 44h,Média geral,0.7721053913844601,1,2
+Outros serviços,Fatia da folha que vai para elas,Neste setor,0.5070884521215816,2,1
+Outros serviços,Fatia da folha que vai para elas,Média geral,0.6452477073563816,2,2
+Serviços domésticos,Pessoas com contrato de 44h,Neste setor,0.4020072480094493,1,1
+Serviços domésticos,Pessoas com contrato de 44h,Média geral,0.7721053913844601,1,2
+Serviços domésticos,Fatia da folha que vai para elas,Neste setor,0.4177068754052091,2,1
+Serviços domésticos,Fatia da folha que vai para elas,Média geral,0.6452477073563816,2,2

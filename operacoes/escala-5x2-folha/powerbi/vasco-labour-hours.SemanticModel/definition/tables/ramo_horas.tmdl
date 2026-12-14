@@ -1,0 +1,59 @@
+table ramo_horas
+	lineageTag: 98a671ab-4c59-5ce9-be34-b57f403dcf0e
+
+	column setor
+		dataType: string
+		lineageTag: 8b0577a0-ebf0-52d0-92fa-bbc69fed42fa
+		summarizeBy: none
+		sourceColumn: setor
+
+	column ramo
+		dataType: string
+		lineageTag: af8cc914-79dc-5b11-a655-13504acb0e69
+		summarizeBy: none
+		sourceColumn: ramo
+		sortByColumn: ordem
+
+	column ordem
+		dataType: int64
+		formatString: 0
+		lineageTag: 6ea91948-2834-58aa-af37-f7a6e952fc19
+		summarizeBy: none
+		sourceColumn: ordem
+
+	column faixa
+		dataType: string
+		lineageTag: 0500ce61-c79c-5ff2-9f65-9ce7766c42c4
+		summarizeBy: none
+		sourceColumn: faixa
+		sortByColumn: ordem_faixa
+
+	column ordem_faixa
+		dataType: int64
+		formatString: 0
+		lineageTag: e22851a2-33f4-5271-a8c5-ea94df416361
+		summarizeBy: none
+		sourceColumn: ordem_faixa
+
+	column parcela
+		dataType: double
+		lineageTag: 38071ba2-9b06-549f-ad52-8893bfbd2902
+		summarizeBy: none
+		sourceColumn: parcela
+
+	measure 'Share of jobs' = SUM ( ramo_horas[parcela] )
+		formatString: 0%
+		lineageTag: 94778eb0-f176-5a0f-b830-c99977f5a0d6
+
+	partition ramo_horas = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "ramo_horas.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"setor", type text}, {"ramo", type text}, {"ordem", Int64.Type}, {"faixa", type text}, {"ordem_faixa", Int64.Type}, {"parcela", type number}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

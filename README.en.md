@@ -32,6 +32,7 @@ Data analyst with a master's degree, focused on retail, operations and data-driv
 | Project | What it does | Technologies | Data |
 | --- | --- | --- | --- |
 | [Call Center Staffing](operacoes/dimensionamento-equipe/README.en.md) | Workforce Management: aggregates 2 million NYC 311 calls by hour, forecasts demand, sizes the team (Erlang C) and simulates the queue with a choice of distributions, fitted to real service times (Technion data), in an app that shows the effect of hiring or letting people go. Team and assumptions are fictional | Python, PySpark, Databricks, time series, Erlang C, simulation, Streamlit, pytest | Real calls, fictional team |
+| [What ending Brazil's 6-day week costs](operacoes/escala-5x2-folha/README.en.md) | Measures how much payroll rises when the work week drops from 44h to 40h (Amendment 141/2026), by sector, industry, firm size and state, from RAIS, CAGED and PNAD Contínua microdata; checked against Ipea, Dieese, Unicamp and CNI studies. Tableau and Power BI dashboards with a firm simulator | Python, pandas, public microdata, Tableau, Power BI, pytest | Real public data, fictional brand |
 
 ### Football Analytics
 

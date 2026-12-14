@@ -1,0 +1,41 @@
+table p_regime
+	lineageTag: 12790523-0f92-5327-bd8c-1c8373768a24
+
+	column regime
+		dataType: string
+		lineageTag: eeaae4fb-63b7-5f59-8b86-d61a90aa41f4
+		summarizeBy: none
+		sourceColumn: regime
+		sortByColumn: ordem
+
+	column chave
+		dataType: string
+		lineageTag: f5d7f6d2-e535-5b26-ba0e-f5b21020b164
+		summarizeBy: none
+		sourceColumn: chave
+
+	column mult
+		dataType: double
+		lineageTag: 063465bb-32b9-5455-b9f5-f2c797df25ed
+		summarizeBy: none
+		sourceColumn: mult
+
+	column ordem
+		dataType: int64
+		formatString: 0
+		lineageTag: 2883ae27-e7fe-561a-ac1b-9d2f3c0cfbb9
+		summarizeBy: none
+		sourceColumn: ordem
+
+	partition p_regime = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "p_regime.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"regime", type text}, {"chave", type text}, {"mult", type number}, {"ordem", Int64.Type}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

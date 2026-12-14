@@ -1,0 +1,46 @@
+table porte_fatia
+	lineageTag: 04fd8c1d-854b-5790-8870-e7892d0e2202
+
+	column setor
+		dataType: string
+		lineageTag: 4b32b981-896c-5f31-adaf-76aea8e0d881
+		summarizeBy: none
+		sourceColumn: setor
+
+	column grupo
+		dataType: string
+		lineageTag: ae3e57a7-61d6-5117-8440-681f7553622a
+		summarizeBy: none
+		sourceColumn: grupo
+		sortByColumn: ordem
+
+	column ordem
+		dataType: int64
+		formatString: 0
+		lineageTag: c873569f-b1d2-560c-b950-bd80b93d9513
+		summarizeBy: none
+		sourceColumn: ordem
+
+	column fatia
+		dataType: double
+		lineageTag: 060e04a6-251e-517c-beee-0c0c17607f30
+		summarizeBy: none
+		sourceColumn: fatia
+
+	/// Fatia do custo a mais por tamanho.
+	measure 'Fatia dos reais' = SUM ( porte_fatia[fatia] )
+		formatString: 0%
+		lineageTag: adf5bff2-7f43-5264-a573-d65433707159
+
+	partition porte_fatia = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "porte_fatia.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"setor", type text}, {"grupo", type text}, {"ordem", Int64.Type}, {"fatia", type number}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

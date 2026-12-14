@@ -1,0 +1,45 @@
+table paises_serie
+	lineageTag: 144438b2-6628-5a1c-a401-9236d862bb21
+
+	column pais
+		dataType: string
+		lineageTag: d438a63a-9ea4-54e6-bf0e-a5baa23a81e3
+		summarizeBy: none
+		sourceColumn: pais
+
+	column ano
+		dataType: int64
+		formatString: 0
+		lineageTag: f583669f-8e6b-54da-a61d-092a24ed5103
+		summarizeBy: none
+		sourceColumn: ano
+
+	column horas
+		dataType: double
+		lineageTag: 3088601d-7192-52c7-a203-828a9ac7669c
+		summarizeBy: none
+		sourceColumn: horas
+
+	column a_cada_5
+		dataType: string
+		lineageTag: 7a87d4c3-4e33-5c53-a5eb-aaa508deec72
+		summarizeBy: none
+		sourceColumn: a_cada_5
+
+	/// Hours per worker per year.
+	measure 'Hours per year' = SUM ( paises_serie[horas] )
+		formatString: #,0
+		lineageTag: c98a8781-4a83-577d-808b-c9bde1b9978b
+
+	partition paises_serie = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "paises_serie.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"pais", type text}, {"ano", Int64.Type}, {"horas", type number}, {"a_cada_5", type text}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

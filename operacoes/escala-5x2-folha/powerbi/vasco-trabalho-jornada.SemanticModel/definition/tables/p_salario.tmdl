@@ -1,0 +1,22 @@
+table p_salario
+	lineageTag: 3863bebd-4d2e-51e6-a91d-d9ac603866e4
+
+	column salario
+		dataType: int64
+		formatString: 0
+		lineageTag: 09053657-e94e-5859-a013-3c6312f96307
+		summarizeBy: none
+		sourceColumn: salario
+
+	partition p_salario = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "p_salario.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"salario", Int64.Type}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
