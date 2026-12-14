@@ -74,6 +74,8 @@ Todos os números acima saem de `scripts/atualizar_readme.py` e são conferidos 
 
 ## Painéis
 
+Tableau Public: [português](https://public.tableau.com/app/profile/sergio.salles/viz/VascoPoltica-Quantocustaofimdaescala6x1/Setores) · [inglês](https://public.tableau.com/app/profile/sergio.salles/viz/VascoPolitics-WhatendingBrazils6-dayweekcosts/Sectors)
+
 Oito páginas, iguais nas duas ferramentas:
 
 - **Setores:** ranking do aumento.

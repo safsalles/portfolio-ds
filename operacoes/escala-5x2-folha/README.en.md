@@ -81,6 +81,8 @@ Every number above comes from `scripts/atualizar_readme.py` and is checked by `t
 
 ## Dashboards
 
+Tableau Public: [English](https://public.tableau.com/app/profile/sergio.salles/viz/VascoPolitics-WhatendingBrazils6-dayweekcosts/Sectors) · [Portuguese](https://public.tableau.com/app/profile/sergio.salles/viz/VascoPoltica-Quantocustaofimdaescala6x1/Setores)
+
 Eight pages, the same in both tools:
 
 - **Sectors:** ranking of the increase.
