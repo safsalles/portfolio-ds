@@ -20,7 +20,7 @@
 
 <!-- FLUXO:INICIO -->
 ```mermaid
-flowchart LR
+flowchart TD
     classDef fonte fill:#1f3a5f,stroke:#7aa2d6,color:#ffffff
     classDef etapa fill:#2f2f2f,stroke:#9a9a9a,color:#ffffff
     classDef extra fill:#3d3d3d,stroke:#9a9a9a,stroke-dasharray:4 3,color:#e6e6e6
@@ -57,11 +57,11 @@ flowchart LR
     CUS --> PAI
     ROT --> PAI
     PWT --> PAI
-    OFI -. "checks" .-> AGR
-    SID -. "checks" .-> AGR
-    RVP -. "checks" .-> Q44
-    EST -. "checks" .-> CUS
-    TES -. "checks" .-> PAI
+    AGR -. "checked against" .-> OFI
+    AGR -. "checked against" .-> SID
+    Q44 -. "checked against" .-> RVP
+    CUS -. "checked against" .-> EST
+    PAI -. "checked against" .-> TES
 ```
 <!-- FLUXO:FIM -->
 

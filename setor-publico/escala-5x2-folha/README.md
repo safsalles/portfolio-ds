@@ -16,7 +16,7 @@
 
 <!-- FLUXO:INICIO -->
 ```mermaid
-flowchart LR
+flowchart TD
     classDef fonte fill:#1f3a5f,stroke:#7aa2d6,color:#ffffff
     classDef etapa fill:#2f2f2f,stroke:#9a9a9a,color:#ffffff
     classDef extra fill:#3d3d3d,stroke:#9a9a9a,stroke-dasharray:4 3,color:#e6e6e6
@@ -53,11 +53,11 @@ flowchart LR
     CUS --> PAI
     ROT --> PAI
     PWT --> PAI
-    OFI -. "confere" .-> AGR
-    SID -. "confere" .-> AGR
-    RVP -. "confere" .-> Q44
-    EST -. "confere" .-> CUS
-    TES -. "confere" .-> PAI
+    AGR -. "conferido com" .-> OFI
+    AGR -. "conferido com" .-> SID
+    Q44 -. "conferido com" .-> RVP
+    CUS -. "conferido com" .-> EST
+    PAI -. "conferido com" .-> TES
 ```
 <!-- FLUXO:FIM -->
 
