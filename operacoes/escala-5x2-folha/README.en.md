@@ -12,7 +12,7 @@
 - Checks against published studies.
 - The same dashboard in Tableau and Power BI, in Portuguese and English.
 
-![Power BI dashboard](docs/painel-setores-en.jpg)
+![Tableau dashboard](docs/painel-setores-en.jpg)
 
 > **Note:** "Vasco Politics" is a fictional company, used only as the dashboards' brand. The data is public and official. This is a scenario simulator, not a forecast. It shows the gross cost of fewer hours before any productivity, price or employment adjustment.
 
