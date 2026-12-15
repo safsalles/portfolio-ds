@@ -19,7 +19,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Overtime costs 75% more than a regular hour (50% plus weekly rest pay) but brings no benefits. Each hire brings salary, payroll taxes and benefits (meal allowance, health plan, commuting), even if only a few hours are missing. Not included: hiring and severance costs, and higher overtime set by union agreements.",
+                    "value": "Overtime costs 75% more than a regular hour (50% plus weekly rest pay) but brings no benefits. Each hire brings salary, payroll taxes and benefits paid by the firm (meal allowance, health plan), even if only a few hours are missing. Not included: hiring and severance costs, and higher overtime set by union agreements.",
                     "textStyle": {
                       "fontSize": "12.5pt",
                       "color": "#4A4745",

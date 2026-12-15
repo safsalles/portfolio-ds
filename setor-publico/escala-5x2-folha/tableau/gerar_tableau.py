@@ -70,7 +70,7 @@ def parametros(L, info):
     horas = Parametro(L.t("Horas por semana no contrato", "Weekly hours in the contract"), None, "44", 5, (20, 44, 1))
     setor_porte = Parametro(L.t("Ver o setor", "Show sector"), info["setores_porte"], info["setores_porte"][0], 6)
     limite = Parametro(L.t("Nova jornada", "New weekly limit"), list(info["limites"]), "42h", 7)
-    benef = Parametro(L.t("Benefícios por pessoa (R$ por mês)", "Benefits per person (R$ per month)"), None,
+    benef = Parametro(L.t("Benefícios pagos pela empresa (R$/mês)", "Benefits paid by the firm (R$/month)"), None,
                       str(info["beneficios"]), 8, (0, 20000, 10))
     return setor, n, sal, reg, horas, setor_porte, limite, benef
 
@@ -634,10 +634,10 @@ def paginas(L, info, F, P):
     p.titulo(t("Até que ponto vale pagar hora extra, e quando contratar?",
                "How far does overtime pay off, and when should you hire?"),
              t("A hora extra custa 75% a mais que a hora normal (50% e o reflexo no descanso), mas não gera benefícios. Cada "
-               "contratado traz salário, encargos e benefícios (vale-alimentação, plano de saúde, vale-transporte), mesmo "
+               "contratado traz salário, encargos e benefícios pagos pela empresa (vale-alimentação, plano de saúde), mesmo "
                "que falte pouca hora. Troque os campos pelos da sua empresa.",
                "Overtime costs 75% more than a regular hour (50% plus weekly rest pay) but brings no benefits. Each hire "
-               "brings salary, payroll taxes and benefits (meal allowance, health plan, commuting), even if only a few "
+               "brings salary, payroll taxes and benefits paid by the firm (meal allowance, health plan), even if only a few "
                "hours are missing. Replace the fields with your firm's."))
     larg_c, passo = 214, 229.2
     for i in range(6):

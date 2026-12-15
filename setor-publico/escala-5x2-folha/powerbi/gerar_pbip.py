@@ -985,15 +985,15 @@ def paginas(pj, abas, info):
     p = nova(7, t("Até que ponto vale pagar hora extra, e quando contratar?",
                   "How far does overtime pay off, and when should you hire?"),
              t("A hora extra custa 75% a mais que a hora normal (50% e o reflexo no descanso), mas não gera benefícios. Cada "
-               "contratado traz salário, encargos e benefícios (vale-alimentação, plano de saúde, vale-transporte), mesmo "
+               "contratado traz salário, encargos e benefícios pagos pela empresa (vale-alimentação, plano de saúde), mesmo "
                "que falte pouca hora. Fora da conta: admissão, rescisão e adicional maior por convenção coletiva.",
                "Overtime costs 75% more than a regular hour (50% plus weekly rest pay) but brings no benefits. Each hire "
-               "brings salary, payroll taxes and benefits (meal allowance, health plan, commuting), even if only a few "
+               "brings salary, payroll taxes and benefits paid by the firm (meal allowance, health plan), even if only a few "
                "hours are missing. Not included: hiring and severance costs, and higher overtime set by union agreements."))
     VI, VO = "virada", "virada_opcao"
     c_h2 = (*c_horas[:2], t("Horas por semana hoje", "Weekly hours today"), 44)
     escolhas(p, (c_pessoas, c_h2, ("p_limite", "limite", t("Nova jornada", "New weekly limit"), "42h"), c_sal, c_reg,
-                 ("p_beneficios", "beneficios", t("Benefícios por mês (R$)", "Monthly benefits (R$)"),
+                 ("p_beneficios", "beneficios", t("Benefícios da empresa (R$/mês)", "Firm-paid benefits (R$/mo)"),
                   info["beneficios"])), 290, 313.2)
     p.numeros(32, 344, 1856, 130, [
         (VI, t("Horas para cobrir", "Hours to cover"), t("Horas por semana para cobrir", "Weekly hours to cover")),
