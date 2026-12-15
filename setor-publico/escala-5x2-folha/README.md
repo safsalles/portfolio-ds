@@ -12,6 +12,78 @@
 
 > **Aviso:** "Vasco Política" é uma empresa fictícia, usada só como marca dos painéis. Os dados são públicos e oficiais. É um simulador de cenários, não uma previsão: mostra o custo bruto da redução de horas antes de qualquer ajuste de produtividade, preço ou emprego.
 
+## Como o trabalho foi feito
+
+<!-- FLUXO:INICIO -->
+```mermaid
+flowchart LR
+    classDef fonte fill:#1f3a5f,stroke:#7aa2d6,color:#ffffff
+    classDef etapa fill:#2f2f2f,stroke:#9a9a9a,color:#ffffff
+    classDef extra fill:#3d3d3d,stroke:#9a9a9a,stroke-dasharray:4 3,color:#e6e6e6
+
+    LEI["EC 141/2026 (Planalto)<br/>Dá: 44h → 42h → 40h<br/>e quem fica fora (art. 8º)"]:::fonte
+    RAIS["RAIS 2025 (MTE)<br/>Dá: horas de contrato e salário<br/>de cada vínculo, CNAE e porte"]:::fonte
+    PNAD["PNAD Contínua (IBGE)<br/>7 trimestres, 2025 a 2026<br/>Dá: horas habituais, domésticos,<br/>escolaridade, raça e sexo"]:::fonte
+    CAGED["Novo CAGED (MTE)<br/>set/2025 a ago/2026<br/>Dá: contratações de cada mês"]:::fonte
+    PWT["Penn World Table (OWID)<br/>Dá: horas por ano<br/>em cada país"]:::fonte
+
+    AGR["Agrega arquivo a arquivo<br/>dezenas de GB viram<br/>tabelas pequenas"]:::etapa
+    Q44["Quem tem contrato de 44h<br/>por setor, ramo, porte e estado"]:::etapa
+    ISE["Tira quem a emenda exclui<br/>diploma superior e salário<br/>de 2,5 tetos do INSS ou mais"]:::etapa
+    DUAS["Duas formas de cobrir as horas<br/>contratar: hora 10% mais cara<br/>hora extra: 17,5% mais cara"]:::etapa
+    ENC["Encargos por regime<br/>geral, Simples, rural, doméstico<br/>com 13º, férias e FGTS"]:::etapa
+    CUS["Custo na folha<br/>por setor, ramo, porte e estado"]:::etapa
+    ROT["Rotatividade<br/>vagas ÷ contratações normais"]:::etapa
+    PAI["Painéis Tableau e Power BI<br/>português e inglês"]:::etapa
+
+    OFI["Total oficial do MTE<br/>vínculos ativos em 31/12"]:::extra
+    SID["SIDRA 5434 e dicionário do IBGE<br/>ocupados por setor, trimestre a trimestre"]:::extra
+    RVP["RAIS × PNAD<br/>duas fontes independentes"]:::extra
+    EST["Estudos publicados<br/>Ipea, Dieese, Unicamp/Cesit,<br/>CNI e FecomercioSP,<br/>no indicador de cada um"]:::extra
+    TES["Testes<br/>todo número do README<br/>sai de um script"]:::extra
+
+    RAIS --> AGR
+    PNAD --> AGR
+    CAGED --> AGR
+    AGR --> Q44 --> ISE --> DUAS --> CUS
+    LEI --> ISE
+    LEI --> DUAS
+    ENC --> CUS
+    CUS --> ROT
+    CUS --> PAI
+    ROT --> PAI
+    PWT --> PAI
+    OFI -. "confere" .-> AGR
+    SID -. "confere" .-> AGR
+    RVP -. "confere" .-> Q44
+    EST -. "confere" .-> CUS
+    TES -. "confere" .-> PAI
+```
+<!-- FLUXO:FIM -->
+
+Azul: bases públicas. Cinza: etapas da conta. Tracejado: checagens.
+
+**Por que essas escolhas:**
+- **RAIS para as horas:** é o registro do contrato de cada vínculo formal, com CNAE e tamanho do estabelecimento. A PNAD entra para o que a RAIS não tem (domésticos e horas de fato trabalhadas) e como segunda fonte.
+- **Duas formas de cobrir as horas:** a empresa pode contratar ou pagar hora extra; o resultado fica entre as duas, por isso o painel mostra as duas.
+- **No indicador de cada estudo:** cada estudo mede uma coisa diferente (custo da hora, fatia de contratos, custo anual). A conferência refaz o número no mesmo recorte, em vez de comparar totais que não são comparáveis.
+
+**Bases públicas:** [EC 141/2026](https://www.planalto.gov.br/ccivil_03/constituicao/emendas/emc/emc141.htm) · [RAIS e Novo CAGED (MTE)](https://www.gov.br/trabalho-e-emprego/pt-br/acesso-a-informacao/acoes-e-programas/programas-projetos-acoes-obras-e-atividades/estatisticas-trabalho/microdados-rais-e-caged) · [PNAD Contínua (IBGE)](https://www.ibge.gov.br/estatisticas/sociais/trabalho/17270-pnad-continua.html) · [SIDRA, tabela 5434](https://sidra.ibge.gov.br/tabela/5434) · [Penn World Table, via Our World in Data](https://ourworldindata.org/grapher/annual-working-hours-per-worker)
+
+| Checagem | Contra o quê |
+|---|---|
+| Vínculos ativos da RAIS em 31/12/2025 | [Sumário executivo da RAIS 2025 (MTE)](https://www.gov.br/trabalho-e-emprego/pt-br/acesso-a-informacao/acoes-e-programas/programas-projetos-acoes-obras-e-atividades/estatisticas-trabalho/rais/rais-2025/sumario-executivo_rais-2025.pdf) |
+| Ocupados por setor na PNAD, em cada trimestre | [SIDRA, tabela 5434 (IBGE)](https://sidra.ibge.gov.br/tabela/5434) |
+| Celetistas da RAIS × empregados com carteira da PNAD | As duas bases, entre si |
+| CAGED: admissões menos desligamentos | O saldo de cada mês |
+| Custo da hora do celetista | [Ipea, nota técnica](https://www.gov.br/planalto/pt-br/acompanhe-o-planalto/central-de-conteudo/textos/nt-jornada-e-escala-versaolimpaformatadav_09_02-1.pdf/@@download/file) |
+| Fatia de contratos acima de 40h | [Dieese, Emprego em Pauta](https://www.dieese.org.br/boletimempregoempauta/2026/boletimEmpregoPauta32.pdf) |
+| Quem faz 40h e 44h | [Unicamp/Cesit](https://pesquisa.ie.unicamp.br/wp-content/uploads/sites/62/2024/11/NotaCesit.pdf) |
+| Custo por ano para as empresas | [CNI](https://noticias.portaldaindustria.com.br/noticias/economia/reducao-da-jornada-de-trabalho-pode-aumentar-custo-empresarial-em-ate-r-267-bilhoes-ao-ano/) · [CNI, efeito no PIB](https://noticias.portaldaindustria.com.br/noticias/institucional/reducao-da-jornada-de-trabalho-ameaca-perda-de-r-76-bilhoes-ao-pib-alerta-cni/) · [FecomercioSP](https://www.fecomercio.com.br/noticia/reducao-de-jornada-de-trabalho-para-40-horas-custaria-r-158-bilhoes-as-empresas) |
+| Leitura complementar | [FGV Ibre](https://blogdoibre.fgv.br/posts/o-impacto-economico-imediato-do-fim-da-escala-de-trabalho-6x1) |
+
+O resultado de cada conferência está em [Resultados](#resultados) e na página Conferência dos painéis.
+
 ## Resultados
 
 Custo a mais por mês, privado com carteira mais domésticos, com encargos, 13º e férias:
