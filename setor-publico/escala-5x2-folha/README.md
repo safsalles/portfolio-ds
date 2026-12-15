@@ -101,6 +101,7 @@ Custo a mais por mês, privado com carteira mais domésticos, com encargos, 13º
 - **Ramo:** em finanças, TI e serviços às empresas, de 1,7% (bancos) a 8,6% (vigilância). No comércio, as vagas para as 40h equivalem a 8 semanas de contratações normais (CAGED).
 - **Estados:** São Paulo concentra 34% dos reais, mas tem dos menores aumentos (5,8%).
 - **Mundo:** o Brasil trabalhou 1.994 horas por pessoa em 2023, contra 2.364 em 1950 (Penn World Table).
+- **Hora extra ou contratar** (exemplo: 10 pessoas com 44h, salário de R$ 2.800 e R$ 1.000 de benefícios cada): nas 42h faltam 20 horas por semana. Só hora extra custa R$ 3.521 a mais por mês; contratar uma pessoa, R$ 5.225; cortar uma e fazer mais extra, R$ 5.689. A hora extra ganha em equipes de até 14 pessoas. Nas 40h a conta vira: até 7 pessoas, e para essas 10 contratar custa R$ 5.225, contra R$ 7.394 de hora extra.
 
 | Setor | Aumento em 40h, contratando | R$ bi a mais por mês | Aumento com hora extra |
 |---|---:|---:|---:|
@@ -134,12 +135,14 @@ Todos os números acima saem de `scripts/atualizar_readme.py` e são conferidos 
 3. **Encargos por regime:** geral, Simples Nacional, Simples anexo IV, rural e doméstico, com 13º, férias e FGTS. As premissas estão em `config/premissas.yaml`.
 4. **O que a emenda já tira da conta:** quem tem diploma superior e salário a partir de 2,5 tetos do INSS (art. 8º).
 5. **Rotatividade:** o CAGED (setembro de 2025 a agosto de 2026) mostra quantas semanas de contratações normais equivalem às vagas para as 40h.
-6. **Conferência:** com os números do Ipea, do Dieese, da Unicamp/Cesit, da CNI e da FecomercioSP, no mesmo indicador de cada estudo.
+6. **Extra ou contratar:** a hora extra custa 1,75 vez a hora normal, mas não gera benefícios; cada contratado é uma pessoa inteira, com salário, encargos e benefícios. A conta (`cobertura`, em `src/custo.py`) compara todas as saídas, com até 10 horas extras por pessoa na semana (CLT, art. 59).
+7. **Conferência:** com os números do Ipea, do Dieese, da Unicamp/Cesit, da CNI e da FecomercioSP, no mesmo indicador de cada estudo.
 
 ## Limites
 
-- **Fora da conta:** a segunda folga semanal (art. 7º, XV), que vale também para quem já faz 40h ou menos. Também ficam de fora os custos de admissão, benefícios e desoneração, e o reequilíbrio dos contratos com o poder público (art. 9º).
+- **Fora da conta:** a segunda folga semanal (art. 7º, XV), que vale também para quem já faz 40h ou menos. Também ficam de fora os custos de admissão, benefícios (só entram na página Extra ou contratar) e desoneração, e o reequilíbrio dos contratos com o poder público (art. 9º).
 - **Sem efeitos de segunda ordem:** a conta não inclui produtividade, preço ou emprego. As vagas são um teto mecânico (horas que somem divididas por um contrato de 40h), não uma previsão de contratações.
+- **Benefícios por pessoa:** os R$ 1.000 por mês são um ponto de partida, não uma estatística: [vale-alimentação médio de R$ 537 (Pluxee, 2025)](https://contadores.cnt.br/projetos/34/noticias/empresariais/2025/09/19/mesmo-recebendo-vale-alimentacao-custo-das-refeicoes-pesa-no-bolso-do-trabalhador-mostra-pesquisa.html) mais uma hipótese de cerca de R$ 460 de plano de saúde, para a qual não achamos média oficial. Troque pelo valor da empresa. Admissão, rescisão e adicional maior por convenção coletiva não entram.
 - **Contrato de 44h não é o mesmo que escala 6x1:** a RAIS registra horas de contrato, não a escala de dias.
 - **Porte:** é o tamanho do estabelecimento, não da empresa. As medidas do art. 5º para MEI, ME e EPP dependem de lei complementar e não entram.
 - **Informais:** ficam fora, porque a emenda vale para quem tem carteira.
@@ -148,7 +151,7 @@ Todos os números acima saem de `scripts/atualizar_readme.py` e são conferidos 
 
 Tableau Public: [português](https://public.tableau.com/app/profile/sergio.salles/viz/VascoPoltica-Quantocustaofimdaescala6x1/Setores) · [inglês](https://public.tableau.com/app/profile/sergio.salles/viz/VascoPolitics-WhatendingBrazils6-dayweekcosts/Sectors)
 
-Oito páginas, iguais nas duas ferramentas:
+Nove páginas, iguais nas duas ferramentas:
 
 - **Setores:** ranking do aumento.
 - **Seu setor:** de onde vem o aumento.
@@ -157,12 +160,15 @@ Oito páginas, iguais nas duas ferramentas:
 - **Porte:** tamanho do estabelecimento.
 - **Estados e países:** onde o aumento pesa e como o Brasil se compara.
 - **Sua empresa:** simulador com pessoas, horas, salário e regime.
+- **Extra ou contratar:** até que ponto vale a hora extra, quando contratar e o que acontece ao mudar o tamanho da equipe, com os benefícios de cada contratado.
 - **Conferência:** comparação com estudos e links.
 
 | | Português | Inglês |
 |---|---|---|
 | Tableau | `tableau/vasco-trabalho-jornada.twb` | `tableau/vasco-labour-hours.twb` |
 | Power BI | `powerbi/vasco-trabalho-jornada.pbip` | `powerbi/vasco-labour-hours.pbip` |
+
+![Extra ou contratar](docs/painel-extra-ou-contratar.jpg)
 
 No Power BI, aponte o parâmetro `PastaDados` (Transformar dados > Parâmetros) para a pasta `powerbi/dados-pt` ou `powerbi/dados-en` deste projeto. No Tableau, os mapas usam a geografia embutida; no Power BI viraram barras, porque os mapas dele dependem de serviço externo.
 

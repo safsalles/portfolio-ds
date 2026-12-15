@@ -71,7 +71,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Próximo: Conferência »'"
+                  "Value": "'Próximo: Extra ou contratar »'"
                 }
               }
             },
@@ -181,7 +181,7 @@
             "navigationSection": {
               "expr": {
                 "Literal": {
-                  "Value": "'p8conferencia'"
+                  "Value": "'p8virada'"
                 }
               }
             }

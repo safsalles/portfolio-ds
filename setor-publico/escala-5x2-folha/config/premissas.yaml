@@ -40,6 +40,14 @@ rural_terceiros: 0.027
 teto_rgps: 8475.55
 multiplo_teto_isencao: 2.5
 
+# Simulador "Extra ou contratar" (nao entra na conta nacional): beneficios que cada contratado recebe e a hora extra nao
+# gera (vale-alimentacao, plano de saude, vale-transporte). Ponto de partida, para trocar pelo da empresa. HIPOTESE:
+# vale-alimentacao medio de R$ 537 (Pluxee, Retrato do Trabalhador Formal, jul/2025, 1.213 pessoas) mais cerca de
+# R$ 460 de plano de saude; nao ha media oficial publicada da mensalidade empresarial (procurado em 2026-12-15).
+beneficios_por_pessoa: 1000
+# CLT, art. 59: ate 2 horas extras por dia, em 5 dias de trabalho
+limite_extra_semana: 10
+
 # Fora do cenario base:
 # - Desoneracao (Lei 14.973/2024): so para os setores da Lei 12.546
 # - Setor publico: depende do texto da PEC; calculado a parte, so salario (sem encargos)

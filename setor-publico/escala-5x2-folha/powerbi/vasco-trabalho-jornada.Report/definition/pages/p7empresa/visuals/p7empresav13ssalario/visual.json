@@ -286,6 +286,11 @@
         }
       ]
     },
-    "drillFilterOtherVisuals": true
+    "drillFilterOtherVisuals": true,
+    "syncGroup": {
+      "groupName": "salario",
+      "fieldChanges": true,
+      "filterChanges": true
+    }
   }
 }

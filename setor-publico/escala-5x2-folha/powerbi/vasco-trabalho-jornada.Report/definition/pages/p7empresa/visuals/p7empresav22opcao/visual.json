@@ -167,6 +167,13 @@
                   "Value": "false"
                 }
               }
+            },
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
             }
           }
         }
@@ -282,7 +289,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Contratando gente inteira: ninguém contrata meia pessoa (a mais por mês nas 40h)'"
+                  "Value": "'Contratando gente inteira: ninguém contrata meia pessoa (a mais por mês nas 40h, sem benefícios)'"
                 }
               }
             },

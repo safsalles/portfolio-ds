@@ -286,6 +286,11 @@
         }
       ]
     },
-    "drillFilterOtherVisuals": true
+    "drillFilterOtherVisuals": true,
+    "syncGroup": {
+      "groupName": "horas",
+      "fieldChanges": true,
+      "filterChanges": true
+    }
   }
 }

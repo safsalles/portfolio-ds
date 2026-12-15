@@ -167,6 +167,13 @@
                   "Value": "false"
                 }
               }
+            },
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
             }
           }
         }
@@ -282,7 +289,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Hiring whole people: nobody hires half a person (extra per month at 40h)'"
+                  "Value": "'Hiring whole people: nobody hires half a person (extra per month at 40h, without benefits)'"
                 }
               }
             },

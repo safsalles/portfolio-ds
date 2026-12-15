@@ -286,6 +286,11 @@
         }
       ]
     },
-    "drillFilterOtherVisuals": true
+    "drillFilterOtherVisuals": true,
+    "syncGroup": {
+      "groupName": "pessoas",
+      "fieldChanges": true,
+      "filterChanges": true
+    }
   }
 }

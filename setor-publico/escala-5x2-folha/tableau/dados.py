@@ -377,6 +377,18 @@ def preparar(L, raiz):
     abas["empresa_comp"] = pd.DataFrame(comp_e)
     abas["empresa"] = pd.DataFrame([{"um": 1}])
 
+    # ---------- Extra ou contratar
+    info["beneficios"] = int(p["beneficios_por_pessoa"])
+    info["limite_extra"] = int(p["limite_extra_semana"])
+    info["limites"] = {"42h": 42, "40h": 40}
+    abas["virada"] = pd.DataFrame({"hora": range(1, 43)})
+    abas["virada_opcao"] = pd.DataFrame([{"chave": k, "saida": nome, "ordem": o} for o, (k, nome) in enumerate((
+        ("tudo", t("Contratar para todas as horas", "Hire for all the hours")),
+        ("parte", t("Contratar menos e completar com extra", "Hire fewer, top up with overtime")),
+        ("mesma", t("Manter a equipe e fazer extra", "Keep the team, work overtime")),
+        ("corte", t("Cortar gente e fazer extra", "Cut people, work overtime")),
+        ("corte_dobro", t("Cortar o dobro e fazer extra", "Cut twice as many, work overtime"))), 1)])
+
     # ---------- Conferência
     nosso = tuple(info["total"][("40", c)][0] * 12 for c in formas)
     faixas = [

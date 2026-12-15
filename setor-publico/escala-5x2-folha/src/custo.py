@@ -169,3 +169,31 @@ def calcular(qtd, sal, p):
                 linha[f"pct_{nome}"] = afetada * a / folha if folha else 0.0
             linhas.append(linha)
     return linhas
+
+
+
+def cobertura(pessoas, horas, nova, custo_pessoa, beneficios, peso_extra, limite=10):
+    """Como cobrir, com gente inteira e hora extra, as horas que a jornada menor deixa descobertas. Em R$ por mês.
+
+    `nova`: limite novo (42 ou 40); quem já faz menos segue na própria jornada. `custo_pessoa`: salário com encargos,
+    13º e férias. `beneficios`: o que cada contratado recebe além disso (a hora extra não gera). `peso_extra`: custo da
+    hora extra sobre o da hora normal (1,5 x 7/6 = 1,75). `limite`: horas extras por pessoa na semana, pela CLT."""
+    j = min(nova, horas)
+    falta = pessoas * (horas - j)
+    contratar, hora_extra = custo_pessoa + beneficios, peso_extra * custo_pessoa / j
+    virada = round(contratar / hora_extra, 6)      # horas por semana em que a hora extra custa o mesmo que contratar
+    cheias = (falta - 1) // j if falta else 0      # contratações que enchem a jornada, antes da última fatia
+    sobra = falta - cheias * j                     # última fatia: de 1 hora até uma jornada inteira
+    melhor = pessoas if virada >= j else pessoas + cheias + (1 if sobra > virada else 0)   # sem cortar ninguém
+    corte = max(1, int(pessoas * 0.1 + 0.5))
+    equipes = {"tudo": pessoas + cheias + 1 if falta else None, "parte": pessoas + cheias if cheias and sobra < j else None,
+               "mesma": pessoas, "corte": pessoas - corte, "corte_dobro": pessoas - 2 * corte}
+    cenarios = {}
+    for k, m in equipes.items():
+        if m is None or m < 1:
+            continue
+        extra = max(0, pessoas * horas - m * j)
+        cenarios[k] = {"pessoas": m, "extra_por_pessoa": extra / m, "dentro_da_lei": extra / m <= limite,
+                       "custo": (m - pessoas) * contratar + extra * hora_extra}
+    return {"falta": falta, "sobra": sobra, "virada": virada, "melhor": melhor, "cenarios": cenarios,
+            "equipe_maxima": None if virada >= j or horas <= j else int(virada / (horas - j) + 1e-9)}

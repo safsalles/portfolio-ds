@@ -69,12 +69,54 @@ def parametros(L, info):
     reg = Parametro(L.t("Regime da empresa", "Tax regime"), list(info["regimes"].values()), info["regimes"]["geral"], 4)
     horas = Parametro(L.t("Horas por semana no contrato", "Weekly hours in the contract"), None, "44", 5, (20, 44, 1))
     setor_porte = Parametro(L.t("Ver o setor", "Show sector"), info["setores_porte"], info["setores_porte"][0], 6)
-    return setor, n, sal, reg, horas, setor_porte
+    limite = Parametro(L.t("Nova jornada", "New weekly limit"), list(info["limites"]), "42h", 7)
+    benef = Parametro(L.t("Benefícios por pessoa (R$ por mês)", "Benefits per person (R$ per month)"), None,
+                      str(info["beneficios"]), 8, (0, 20000, 10))
+    return setor, n, sal, reg, horas, setor_porte, limite, benef
+
+
+def contas_virada(info, P, t):
+    """Fórmulas da página "Extra ou contratar": a mesma conta de src/custo.py (cobertura), só com parâmetros."""
+    _, n, sal, reg, horas, _, limite, benef = P
+    n, h, b = n.ref, horas.ref, benef.ref
+    mult = "CASE " + reg.ref + " " + " ".join(f'WHEN "{nome}" THEN {info["mult"][k]!r}'
+                                              for k, nome in info["regimes"].items()) + " END"
+    j = f'MIN(IIF({limite.ref} = "42h", 42, 40), {h})'
+    pessoa = f"({sal.ref} * ({mult}))"
+    falta = f"({n} * ({h} - {j}))"
+    contratar = f"({pessoa} + {b})"
+    extra = f"({pessoa} * {info['peso_hora_extra']!r} / {j})"
+    virada = f"ROUND({contratar} / {extra}, 6)"
+    cheias = f"IIF({falta} = 0, 0, INT(({falta} - 1) / {j}))"
+    sobra = f"({falta} - {cheias} * {j})"
+    mais = f"IIF({virada} >= {j}, 0, {cheias} + IIF({sobra} > {virada}, 1, 0))"   # contratações na saída mais barata
+    corte = f"MAX(1, INT({n} * 0.1 + 0.5))"
+    equipes = {"tudo": f"IIF({falta} = 0, NULL, {n} + {cheias} + 1)",
+               "parte": f"IIF({cheias} > 0 AND {sobra} < {j}, {n} + {cheias}, NULL)", "mesma": n,
+               "corte": f"IIF({n} - {corte} < 1, NULL, {n} - {corte})",
+               "corte_dobro": f"IIF({n} - 2 * {corte} < 1, NULL, {n} - 2 * {corte})"}
+    horas_extra = lambda m: f"MAX(0, {n} * {h} - ({m}) * {j})"
+    custo_de = lambda m: f"((({m}) - {n}) * {contratar} + {horas_extra(m)} * {extra})"
+    caso = lambda f: "CASE [chave] " + " ".join(f'WHEN "{k}" THEN {f(m)}' for k, m in equipes.items()) + " END"
+    validos = [f"IFNULL(IIF({horas_extra(m)} / ({m}) <= {info['limite_extra']}, {custo_de(m)}, NULL), 1E15)"
+               for m in equipes.values()]
+    menor = validos[0]
+    for v in validos[1:]:
+        menor = f"MIN({menor}, {v})"
+    s_extra = t("Só hora extra", "Overtime only")
+    return {"falta": falta, "virada": virada, "j": j, "sobra": sobra, "contratar": contratar, "extra": extra,
+            "custo_melhor": custo_de(f"{n} + {mais}"), "equipe": caso(lambda m: m), "custo": caso(custo_de),
+            "por_pessoa": caso(lambda m: f"{horas_extra(m)} / ({m})"), "menor": menor,
+            "maxima": f'IIF({h} <= {j}, "-", IIF({virada} >= {j}, "{t("qualquer", "any")}", '
+                      f"STR(INT({virada} / ({h} - {j}) + 0.000001))))",
+            "saida": f'IF {falta} = 0 THEN "{t("Nada muda", "No change")}" ELSEIF {mais} = 0 THEN "{s_extra}" '
+                     f'ELSEIF {mais} * {j} >= {falta} THEN "{t("Contratar", "Hire")} " + STR({mais}) '
+                     f'ELSE "{t("Contratar", "Hire")} " + STR({mais}) + "{t(" + extra", " + overtime")}" END'}
 
 
 def fontes(L, info, P):
     t, X, pre = L.t, L.xlsx, L.prefixo
-    setor_p, n, sal, reg, horas, setor_porte = P
+    setor_p, n, sal, reg, horas, setor_porte = P[:6]
     sim_nao = lambda campo: {campo: {"sim": VERMELHO, "nao": CINZA_CLARO}}
     escolhido = Calc("escolhido", t("Setor escolhido", "Chosen sector"),
                      f'IF [setor] = {setor_p.ref} THEN "sim" ELSE "nao" END', S_, "dimension")
@@ -214,6 +256,33 @@ def fontes(L, info, P):
         Calc("custo_opcao", t("A mais por mês nas 40h", "Extra per month at 40h"),
              f"IF MIN([ordem]) = 1 THEN CEILING(ROUND({n.ref} * {f40}, 6)) * {sal.ref} * ({mult}) "
              f"ELSE {base} * {f40} * {peso_he!r} END", formato=RS)], prefixo=pre)
+    v = contas_virada(info, P, t)
+    F["emp"].calcs += [   # números da página "Extra ou contratar"
+        Calc("v_falta", t("Horas para cobrir", "Hours to cover"), f"{um}{v['falta']}", formato="n#,##0"),
+        Calc("v_virada", t("Extra compensa até", "Overtime pays up to"), f"{um}INT(MIN({v['virada']}, {v['j']}))", formato="n#,##0"),
+        Calc("v_maxima", t("Equipe de até", "Team of up to"), f'IF [um] = 1 THEN {v["maxima"]} END', S_, "dimension"),
+        Calc("v_saida", t("Saída mais barata", "Cheapest way"), f'IF [um] = 1 THEN {v["saida"]} END', S_, "dimension"),
+        Calc("v_custo", t("A mais por mês na saída", "Extra per month, cheapest"), f"{um}{v['custo_melhor']}", formato=RS)]
+    F["vh"] = Fonte("virada", X, [Col("hora", I, legenda=t("Horas por semana para cobrir", "Weekly hours to cover"))], calcs=[
+        Calc("cabe", t("Cabe na jornada", "Within the week"), f'IIF([hora] <= {v["j"]}, "sim", "nao")', S_, "dimension"),
+        Calc("custo_hora", t("A mais por mês", "Extra per month"), f"MIN(MIN([hora]) * {v['extra']}, {v['contratar']})", formato=RS),
+        Calc("quem_ganha", t("Saída mais barata", "Cheapest way"),
+             f'IF [hora] = {v["sobra"]} THEN "voce" ELSEIF [hora] <= {v["virada"]} THEN "extra" ELSE "contratar" END', S_, "dimension"),
+        Calc("rotulo_voce", t("Você", "You"), f'IF [hora] = {v["sobra"]} THEN "{t("Você", "You")}" ELSE "" END', S_, "dimension")],
+        paletas={"quem_ganha": {"voce": PRETO, "extra": CINZA_CLARO, "contratar": VERMELHO}}, prefixo=pre)
+    pp = f"ROUND({v['por_pessoa']}, 1)"
+    F["vo"] = Fonte("virada_opcao", X, [Col("chave", S_), Col("saida", S_, legenda=t("Saída", "Option")), ordem], calcs=[
+        Calc("existe", t("Existe", "Exists"), f'IIF(ISNULL({v["equipe"]}), "nao", "sim")', S_, "dimension"),
+        Calc("equipe_txt", t("Pessoas", "People"), f'STR({v["equipe"]}) + "{t(" pessoas", " people")}"', S_, "dimension"),
+        Calc("extra_txt", t("Extra por pessoa", "Overtime per person"),
+             f'IF {v["por_pessoa"]} = 0 THEN "{t("sem extra", "no overtime")}" ELSE '
+             + (f'STR({pp})' if L.en else f'REPLACE(STR({pp}), ".", ",")')
+             + f' + "{t("h extras cada", "h extra each")}" + IIF({v["por_pessoa"]} > {info["limite_extra"]}, '
+             f'"{t(": acima da lei", ": over the limit")}", "") END', S_, "dimension"),
+        Calc("custo_saida", t("A mais por mês", "Extra per month"), f"MIN({v['custo']})", formato=RS),
+        Calc("e_a_menor", t("A mais barata", "Cheapest"),
+             f'IIF(ABS({v["custo"]} - {v["menor"]}) < 0.005 AND {v["por_pessoa"]} <= {info["limite_extra"]}, "sim", "nao")',
+             S_, "dimension")], paletas=sim_nao("e_a_menor"), prefixo=pre)
     F["cf"] = Fonte("conf_faixas", X, [
         Col("estudo", S_, legenda=t("Estudo", "Study")), ordem,
         Col("minimo", R, "measure", t("R$ bi por ano", "R$ bn per year"), "n#,##0"), Col("largura", R, "measure"),
@@ -238,18 +307,19 @@ def kpi_fixo(p, caixa, txt, cor="white"):
 
 def paginas(L, info, F, P):
     t, N = L.t, L.num
-    setor_p, n_p, sal_p, reg_p, horas_p, porte_p = P
+    setor_p, n_p, sal_p, reg_p, horas_p, porte_p, limite_p, benef_p = P
     MENU = [("setores", t("Setores", "Sectors")), ("setor", t("Seu setor", "Your sector")),
             ("ramo", t("Seu ramo", "Your industry")),
             ("quem", t("Quem faz 44h", "Who works 44h")), ("porte", t("Porte", "Firm size")),
             ("mapas", t("Mapas", "Maps")), ("empresa", t("Sua empresa", "Your firm")),
+            ("virada", t("Extra ou contratar", "Overtime or hire")),
             ("conferencia", t("Conferência", "Checks"))]
     nomes = dict(MENU)
     marca = Marca(t("Vasco Política", "Vasco Politics"), LOGO, t(
         "Empresa fictícia. Dados públicos: RAIS 2025 (MTE) e PNAD Contínua (IBGE). Setor privado com carteira e "
         "domésticos. Contrato de 44h não é o mesmo que escala 6x1.",
         "Fictional company. Public data: RAIS 2025 (MTE) and PNAD Contínua (IBGE). Formal private sector and domestic "
-        "workers. A 44h contract is not the same as a 6-day schedule."), x_menu=400)
+        "workers. A 44h contract is not the same as a 6-day schedule."), x_menu=340)
     out = []
 
     def nova(chave):
@@ -540,7 +610,8 @@ def paginas(L, info, F, P):
     p.cartao(705, 372, 1380, 580, t("De onde vem o custo", "Where the cost comes from"),
              t("Por mês, nas 40h, contratando", "Per month, at 40h, hiring"))
     p.cartao(705, 593, 1380, 750, t("Contratando gente inteira", "Hiring whole people"),
-             t("Ninguém contrata meia pessoa: a mais por mês nas 40h", "Nobody hires half a person: extra per month at 40h"))
+             t("Ninguém contrata meia pessoa: a mais por mês nas 40h, sem benefícios",
+               "Nobody hires half a person: extra per month at 40h, without benefits"))
     pn = Painel("empresa", nomes["empresa"], p.salvar(L.fundos))
     for x, par in zip((35, 380, 725, 1070), (n_p, horas_p, sal_p, reg_p)):
         pn.parametro(par, (x, 180, x + 295, 232))
@@ -557,7 +628,58 @@ def paginas(L, info, F, P):
                        ordem=(op.d("opcao"), op.minimo("ordem"), "ASC"), larg=[190]), (720, 650, 1365, 742))
     fim(pn)
 
-    # ---------- 7. Conferência
+    # ---------- 7. Extra ou contratar
+    vk, vh, vo = F["emp"], F["vh"], F["vo"]
+    p = nova("virada")
+    p.titulo(t("Até que ponto vale pagar hora extra, e quando contratar?",
+               "How far does overtime pay off, and when should you hire?"),
+             t("A hora extra custa 75% a mais que a hora normal (50% e o reflexo no descanso), mas não gera benefícios. Cada "
+               "contratado traz salário, encargos e benefícios (vale-alimentação, plano de saúde, vale-transporte), mesmo "
+               "que falte pouca hora. Troque os campos pelos da sua empresa.",
+               "Overtime costs 75% more than a regular hour (50% plus weekly rest pay) but brings no benefits. Each hire "
+               "brings salary, payroll taxes and benefits (meal allowance, health plan, commuting), even if only a few "
+               "hours are missing. Replace the fields with your firm's."))
+    larg_c, passo = 214, 229.2
+    for i in range(6):
+        p.cartao(20 + i * passo, 165, 20 + i * passo + larg_c, 245)
+    kp = p.faixa_kpi(20, 258, 1380, 358, [t("Horas por semana para cobrir", "Weekly hours to cover"),
+                                          t("Extra compensa até (horas por semana)", "Overtime pays up to (weekly hours)"),
+                                          t("Só extra em equipes de até (pessoas)", "Overtime only, teams of up to (people)"),
+                                          t("O mais barato sem demitir", "Cheapest without layoffs"),
+                                          t("A mais por mês nessa saída", "Extra per month that way")])
+    p.cartao(20, 372, 640, 750, t("Quantas horas faltam? O ponto em que contratar ganha", "How many hours are missing? Where hiring wins"),
+             t("Custo por mês da saída mais barata. Cinza: hora extra. Vermelho: contratar uma pessoa.",
+               "Monthly cost of the cheapest way. Grey: overtime. Red: hiring one person."))
+    p.texto_quebrado(40, 428, t("Preto: a sua equipe (as horas que sobram depois das contratações que enchem uma jornada).",
+                                "Black: your team (hours left after the hires that fill a whole week)."), 580, 11.5, "r",
+                     CINZA_TXT, 1.3)
+    p.cartao(655, 372, 1380, 750, t("E se mudar o tamanho da equipe?", "What if the team size changes?"),
+             t(f"A mais por mês, com benefícios. Vermelho: a saída mais barata dentro da lei (até {info['limite_extra']}h "
+               "extras por pessoa na semana).",
+               f"Extra per month, with benefits. Red: the cheapest way within the law (up to {info['limite_extra']}h overtime "
+               "per person a week)."))
+    p.texto_quebrado(675, 700, t("Cortar gente poupa salário e benefícios, mas as horas voltam 75% mais caras. Fora da conta: "
+                                 "admissão, rescisão e adicional maior por convenção coletiva.",
+                                 "Cutting people saves pay and benefits, but the hours come back 75% dearer. Not included: "
+                                 "hiring and severance costs, and higher overtime set by union agreements."), 685, 11.5, "r",
+                     CINZA_TXT, 1.3)
+    pn = Painel("virada", nomes["virada"], p.salvar(L.fundos))
+    for i, par in enumerate((n_p, horas_p, limite_p, sal_p, reg_p, benef_p)):
+        x = 20 + i * passo
+        pn.parametro(par, (x + 12, 180, x + larg_c - 12, 232))
+    for i, (nome, cor, tam) in enumerate((("v_falta", "#ffffff", 24), ("v_virada", "#ffffff", 24), ("v_maxima", "#ffffff", 24),
+                                          ("v_saida", VERMELHO, 18), ("v_custo", "#ffffff", 24))):
+        pn.planilha(kpi(f"Virada: número {i + 1}", vk, vk.calc(nome), tam=tam, cor=cor), kp[i])
+    pn.planilha(Planilha("Virada: horas", vh, colunas=[vh.d("hora", True)], linhas=[vh.calc("custo_hora")],
+                         cor_campo=vh.calc("quem_ganha"), texto=vh.calc("rotulo_voce"), rotulos=True, todos_rotulos=True,
+                         filtros=[Filtro(vh.calc("cabe"), ["sim"])], eixos=[Eixo(vh.calc("custo_hora"), "rows", minimo=0)]),
+                (35, 455, 625, 740))
+    pn.planilha(barras("Virada: equipe", vo, [vo.d("saida"), vo.calc("equipe_txt"), vo.calc("extra_txt")], vo.calc("custo_saida"),
+                       cor_campo=vo.calc("e_a_menor"), filtros=[Filtro(vo.calc("existe"), ["sim"])],
+                       ordem=(vo.d("saida"), vo.minimo("ordem"), "ASC"), larg=[195, 75, 110]), (670, 430, 1365, 695))
+    fim(pn)
+
+    # ---------- 8. Conferência
     cf, cp, lk = F["cf"], F["cp"], F["lk"]
     nosso = info["nosso_ano"]
     p = nova("conferencia")
