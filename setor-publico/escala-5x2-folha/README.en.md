@@ -16,6 +16,78 @@
 
 > **Note:** "Vasco Politics" is a fictional company, used only as the dashboards' brand. The data is public and official. This is a scenario simulator, not a forecast. It shows the gross cost of fewer hours before any productivity, price or employment adjustment.
 
+## How the work was done
+
+<!-- FLUXO:INICIO -->
+```mermaid
+flowchart TD
+    classDef fonte fill:#1f3a5f,stroke:#7aa2d6,color:#ffffff
+    classDef etapa fill:#2f2f2f,stroke:#9a9a9a,color:#ffffff
+    classDef extra fill:#3d3d3d,stroke:#9a9a9a,stroke-dasharray:4 3,color:#e6e6e6
+
+    LEI["Amendment 141/2026 (Planalto)<br/>Gives: 44h → 42h → 40h<br/>and who is left out (art. 8)"]:::fonte
+    RAIS["RAIS 2025 (MTE)<br/>Gives: contract hours and pay<br/>of every job, industry and size"]:::fonte
+    PNAD["PNAD Contínua (IBGE)<br/>7 quarters, 2025 to 2026<br/>Gives: usual hours, domestic workers,<br/>schooling, race and sex"]:::fonte
+    CAGED["Novo CAGED (MTE)<br/>Sep 2025 to Aug 2026<br/>Gives: hires each month"]:::fonte
+    PWT["Penn World Table (OWID)<br/>Gives: hours per year<br/>in each country"]:::fonte
+
+    AGR["Aggregates file by file<br/>tens of GB become<br/>small tables"]:::etapa
+    Q44["Who is on a 44h contract<br/>by sector, industry, size and state"]:::etapa
+    ISE["Removes who the amendment exempts<br/>university degree and pay<br/>of 2.5 social security caps or more"]:::etapa
+    DUAS["Two ways to cover the hours<br/>hiring: hour 10% dearer<br/>overtime: 17.5% dearer"]:::etapa
+    ENC["Payroll taxes by regime<br/>general, Simples, rural, domestic<br/>with 13th salary, vacation and FGTS"]:::etapa
+    CUS["Payroll cost<br/>by sector, industry, size and state"]:::etapa
+    ROT["Turnover<br/>jobs ÷ normal hiring"]:::etapa
+    PAI["Tableau and Power BI dashboards<br/>Portuguese and English"]:::etapa
+
+    OFI["Official MTE total<br/>active jobs on 31 Dec"]:::extra
+    SID["SIDRA 5434 and IBGE dictionary<br/>employed by sector, quarter by quarter"]:::extra
+    RVP["RAIS × PNAD<br/>two independent sources"]:::extra
+    EST["Published studies<br/>Ipea, Dieese, Unicamp/Cesit,<br/>CNI and FecomercioSP,<br/>each on its own indicator"]:::extra
+    TES["Tests<br/>every README number<br/>comes from a script"]:::extra
+
+    RAIS --> AGR
+    PNAD --> AGR
+    CAGED --> AGR
+    AGR --> Q44 --> ISE --> DUAS --> CUS
+    LEI --> ISE
+    LEI --> DUAS
+    ENC --> CUS
+    CUS --> ROT
+    CUS --> PAI
+    ROT --> PAI
+    PWT --> PAI
+    AGR -. "checked against" .-> OFI
+    AGR -. "checked against" .-> SID
+    Q44 -. "checked against" .-> RVP
+    CUS -. "checked against" .-> EST
+    PAI -. "checked against" .-> TES
+```
+<!-- FLUXO:FIM -->
+
+Blue: public data. Grey: steps of the calculation. Dashed: checks.
+
+**Why these choices:**
+- **RAIS for hours:** it records the contract of every formal job, with industry and establishment size. PNAD covers what RAIS lacks (domestic workers and hours actually worked) and serves as a second source.
+- **Two ways to cover the hours:** a firm can hire or pay overtime. The real outcome sits between the two, so the dashboard shows both.
+- **On each study's own indicator:** each study measures something different (hourly cost, share of contracts, annual cost). The check recomputes the number on the same basis instead of comparing totals that are not comparable.
+
+**Public data:** [Amendment 141/2026](https://www.planalto.gov.br/ccivil_03/constituicao/emendas/emc/emc141.htm) · [RAIS and Novo CAGED (MTE)](https://www.gov.br/trabalho-e-emprego/pt-br/acesso-a-informacao/acoes-e-programas/programas-projetos-acoes-obras-e-atividades/estatisticas-trabalho/microdados-rais-e-caged) · [PNAD Contínua (IBGE)](https://www.ibge.gov.br/estatisticas/sociais/trabalho/17270-pnad-continua.html) · [SIDRA, table 5434](https://sidra.ibge.gov.br/tabela/5434) · [Penn World Table, via Our World in Data](https://ourworldindata.org/grapher/annual-working-hours-per-worker)
+
+| Check | Against what |
+|---|---|
+| RAIS active jobs on 31 Dec 2025 | [RAIS 2025 executive summary (MTE)](https://www.gov.br/trabalho-e-emprego/pt-br/acesso-a-informacao/acoes-e-programas/programas-projetos-acoes-obras-e-atividades/estatisticas-trabalho/rais/rais-2025/sumario-executivo_rais-2025.pdf) |
+| PNAD employed by sector, each quarter | [SIDRA, table 5434 (IBGE)](https://sidra.ibge.gov.br/tabela/5434) |
+| RAIS formal employees × PNAD employees with a work card | The two sources, against each other |
+| CAGED: hires minus separations | Each month's net balance |
+| Hourly cost of a formal employee | [Ipea, technical note](https://www.gov.br/planalto/pt-br/acompanhe-o-planalto/central-de-conteudo/textos/nt-jornada-e-escala-versaolimpaformatadav_09_02-1.pdf/@@download/file) |
+| Share of contracts above 40h | [Dieese, Emprego em Pauta](https://www.dieese.org.br/boletimempregoempauta/2026/boletimEmpregoPauta32.pdf) |
+| Who works 40h and 44h | [Unicamp/Cesit](https://pesquisa.ie.unicamp.br/wp-content/uploads/sites/62/2024/11/NotaCesit.pdf) |
+| Annual cost to firms | [CNI](https://noticias.portaldaindustria.com.br/noticias/economia/reducao-da-jornada-de-trabalho-pode-aumentar-custo-empresarial-em-ate-r-267-bilhoes-ao-ano/) · [CNI, GDP effect](https://noticias.portaldaindustria.com.br/noticias/institucional/reducao-da-jornada-de-trabalho-ameaca-perda-de-r-76-bilhoes-ao-pib-alerta-cni/) · [FecomercioSP](https://www.fecomercio.com.br/noticia/reducao-de-jornada-de-trabalho-para-40-horas-custaria-r-158-bilhoes-as-empresas) |
+| Further reading | [FGV Ibre](https://blogdoibre.fgv.br/posts/o-impacto-economico-imediato-do-fim-da-escala-de-trabalho-6x1) |
+
+The result of each check is under [Results](#results) and on the dashboards' Checks page.
+
 ## Results
 
 Extra cost per month for formal private and domestic workers, with payroll taxes, 13th salary and vacation:
