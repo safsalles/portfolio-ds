@@ -27,8 +27,8 @@
                 }
               },
               "queryRef": "p_beneficios.beneficios",
-              "nativeQueryRef": "Monthly benefits (R$)",
-              "displayName": "Monthly benefits (R$)",
+              "nativeQueryRef": "Firm-paid benefits (R$/mo)",
+              "displayName": "Firm-paid benefits (R$/mo)",
               "active": true
             }
           ]

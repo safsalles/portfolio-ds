@@ -27,8 +27,8 @@
                 }
               },
               "queryRef": "p_beneficios.beneficios",
-              "nativeQueryRef": "Benefícios por mês (R$)",
-              "displayName": "Benefícios por mês (R$)",
+              "nativeQueryRef": "Benefícios da empresa (R$/mês)",
+              "displayName": "Benefícios da empresa (R$/mês)",
               "active": true
             }
           ]
