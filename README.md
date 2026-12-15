@@ -32,7 +32,6 @@ Analista de dados com mestrado, focado em varejo, operações e decisão com dad
 | Projeto | O que faz | Tecnologias | Dados |
 | --- | --- | --- | --- |
 | [Quantos atendentes contratar](operacoes/dimensionamento-equipe/) | Workforce Management: agrega 2 milhões de chamadas do NYC 311 por hora, prevê a demanda, calcula quantas pessoas atender (Erlang C), simula a fila com distribuições à escolha, ajustadas a tempos reais de atendimento (base do Technion), em um app que mostra o efeito de contratar ou demitir. Equipe e premissas fictícias | Python, PySpark, Databricks, séries temporais, Erlang C, simulação, Streamlit, pytest | Chamadas reais, equipe fictícia |
-| [Quanto custa o fim da escala 6x1](operacoes/escala-5x2-folha/) | Mede quanto a folha sobe com a jornada de 44h para 40h (EC 141/2026), por setor, ramo, porte e estado, a partir de microdados da RAIS, do CAGED e da PNAD Contínua; confere com estudos do Ipea, Dieese, Unicamp e CNI. Painéis em Tableau e Power BI com simulador para a empresa | Python, pandas, microdados públicos, Tableau, Power BI, pytest | Dados públicos reais, marca fictícia |
 
 ### Futebol Analytics
 
@@ -46,6 +45,7 @@ Analista de dados com mestrado, focado em varejo, operações e decisão com dad
 | Projeto | O que faz | Tecnologias | Dados |
 | --- | --- | --- | --- |
 | [Como a Câmara realmente vota](setor-publico/votacao-camara-kmeans/) | Refaz o artigo do ENMC 2019: agrupa 498 deputados por 195 votações de 2016 e mostra que o voto se divide em 2 blocos, não em 25 partidos; árvore de decisão aponta a PEC 241 como votação-chave | Python, scikit-learn, k-means, árvore de decisão | Real (votações de 2016) |
+| [Quanto custa o fim da escala 6x1](setor-publico/escala-5x2-folha/) | Mede quanto a folha sobe com a jornada de 44h para 40h (EC 141/2026), por setor, ramo, porte e estado, a partir de microdados da RAIS, do CAGED e da PNAD Contínua; confere com estudos do Ipea, Dieese, Unicamp e CNI. Painéis em Tableau e Power BI com simulador para a empresa | Python, pandas, microdados públicos, Tableau, Power BI, pytest | Dados públicos reais, marca fictícia |
 
 ### Método de Formação de Grupos
 
