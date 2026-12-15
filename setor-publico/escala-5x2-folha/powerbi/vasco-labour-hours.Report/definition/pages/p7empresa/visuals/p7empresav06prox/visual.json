@@ -71,7 +71,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Next: Checks »'"
+                  "Value": "'Next: Overtime or hire »'"
                 }
               }
             },
@@ -181,7 +181,7 @@
             "navigationSection": {
               "expr": {
                 "Literal": {
-                  "Value": "'p8conferencia'"
+                  "Value": "'p8virada'"
                 }
               }
             }

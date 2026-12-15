@@ -1,0 +1,67 @@
+table virada_opcao
+	lineageTag: 909aeb7e-e1a0-5b0e-b0f7-1d9b6b7ff24d
+
+	column chave
+		dataType: string
+		lineageTag: 49951d70-501e-566b-bc76-7a54bf9aca41
+		summarizeBy: none
+		sourceColumn: chave
+
+	column saida
+		dataType: string
+		lineageTag: 3645aee2-0887-512c-8dfc-ee009518da40
+		summarizeBy: none
+		sourceColumn: saida
+		sortByColumn: ordem
+
+	column ordem
+		dataType: int64
+		formatString: 0
+		lineageTag: c3e49f34-4db8-595e-a5d3-fce37ca99c0a
+		summarizeBy: none
+		sourceColumn: ordem
+
+	/// Pessoas a cortar.
+	measure _corte = MAX ( 1, INT ( [_n] * 0.1 + 0.5 ) )
+		formatString: #,0
+		lineageTag: 304fce4b-a70e-5a3d-9d41-54e4348d60a9
+
+	/// Pessoas em cada saída.
+	measure Equipe = VAR cheias = [_cheias] VAR n = [_n] VAR corte = [_corte] VAR m = SWITCH ( SELECTEDVALUE ( virada_opcao[chave] ), "tudo", IF ( [Horas para cobrir] > 0, n + cheias + 1 ), "parte", IF ( cheias > 0 && [_sobra] < [_j], n + cheias ), "mesma", n, "corte", n - corte, "corte_dobro", n - 2 * corte ) RETURN IF ( m >= 1, m )
+		formatString: #,0
+		lineageTag: 30cd7657-fc05-5efa-8b85-2581ac9bb288
+
+	/// Horas extras da equipe na semana.
+	measure _horas_extra_total = IF ( NOT ISBLANK ( [Equipe] ), MAX ( 0, [_n] * [_h] - [Equipe] * [_j] ) )
+		formatString: #,0
+		lineageTag: 96bfaeb7-7b97-50b5-807f-560d47297f4c
+
+	/// Horas extras por pessoa na semana.
+	measure 'Extra por pessoa' = DIVIDE ( [_horas_extra_total], [Equipe] )
+		formatString: 0.0"h"
+		lineageTag: 5076610f-53f8-5c38-82b2-f0272505cf0f
+
+	/// Custo a mais por mês, com benefícios.
+	measure 'A mais na saída' = IF ( NOT ISBLANK ( [Equipe] ), ( [Equipe] - [_n] ) * [_contratar1] + [_horas_extra_total] * [_hora_extra1] )
+		formatString: "R$ "#,0
+		lineageTag: aa62138e-0469-5952-acd8-2eb71cc11849
+
+	/// Até 10h extras por pessoa na semana.
+	measure 'Dentro da lei' = IF ( NOT ISBLANK ( [Equipe] ), IF ( [Extra por pessoa] <= 10, "sim", "não" ) )
+		lineageTag: fc514b8f-d1ce-5044-ac98-37765aeee677
+
+	measure 'Cor da saída' = VAR menor = MINX ( FILTER ( ALL ( virada_opcao ), NOT ISBLANK ( [Equipe] ) && [Extra por pessoa] <= 10 ), [A mais na saída] ) RETURN IF ( ABS ( [A mais na saída] - menor ) < 0.005 && [Extra por pessoa] <= 10, "#D62828", "#C9C5C1" )
+		lineageTag: 281fec78-2f1c-5fc2-bd4b-cf1fe3f0b05f
+
+	partition virada_opcao = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "virada_opcao.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"chave", type text}, {"saida", type text}, {"ordem", Int64.Type}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

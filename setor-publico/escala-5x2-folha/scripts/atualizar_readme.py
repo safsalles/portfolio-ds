@@ -11,6 +11,7 @@ RAIZ = Path(__file__).resolve().parent.parent
 PORTFOLIO = RAIZ.parents[1]
 sys.path[:0] = [str(RAIZ / "tableau"), str(PORTFOLIO / "auxiliar" / "padrao-paineis" / "tableau"), str(RAIZ)]
 import dados as D  # noqa: E402
+from src import custo  # noqa: E402
 from gerar_tableau import Idioma  # noqa: E402
 
 BEGIN, END = "<!-- RESULTADOS:INICIO -->", "<!-- RESULTADOS:FIM -->"
@@ -32,6 +33,13 @@ def render(cod: str) -> str:
     sp_fatia, sp_pct = info["sp"]
     pi = info["paises"]
     pib = ano[0] / D.PIB_2025_BI
+    prem = custo.ler_premissas(RAIZ / "config" / "premissas.yaml")
+    sal, benef = 2800, info["beneficios"]   # o exemplo que abre a página "Extra ou contratar"
+    cob = lambda n, nova: custo.cobertura(n, 44, nova, sal * info["mult"]["geral"], benef, info["peso_hora_extra"],
+                                          info["limite_extra"])
+    e42, e40 = cob(10, 42), cob(10, 40)
+    k42, k40 = e42["cenarios"], e40["cenarios"]
+    assert e42["melhor"] == 10 and e40["melhor"] == 11   # o texto abaixo depende disso
     minusc = lambda s: s[0].lower() + s[1:]
     linhas = [
         t("| | 42h (dez/2026) | 40h (dez/2027) |", "| | 42h (Dec 2026) | 40h (Dec 2027) |"),
@@ -67,6 +75,18 @@ def render(cod: str) -> str:
           f"{N(pi['br_inicio'][1], 0)} em {pi['br_inicio'][0]} (Penn World Table).",
           f"- **World:** Brazil worked {N(pi['br'], 0)} hours per worker in {pi['ano']}, against "
           f"{N(pi['br_inicio'][1], 0)} in {pi['br_inicio'][0]} (Penn World Table)."),
+        t(f"- **Hora extra ou contratar** (exemplo: 10 pessoas com 44h, salário de R$ {N(sal, 0)} e R$ {N(benef, 0)} de "
+          f"benefícios cada): nas 42h faltam {e42['falta']} horas por semana. Só hora extra custa R$ "
+          f"{N(k42['mesma']['custo'], 0)} a mais por mês; contratar uma pessoa, R$ {N(k42['tudo']['custo'], 0)}; cortar uma e "
+          f"fazer mais extra, R$ {N(k42['corte']['custo'], 0)}. A hora extra ganha em equipes de até {e42['equipe_maxima']} "
+          f"pessoas. Nas 40h a conta vira: até {e40['equipe_maxima']} pessoas, e para essas 10 contratar custa R$ "
+          f"{N(k40['tudo']['custo'], 0)}, contra R$ {N(k40['mesma']['custo'], 0)} de hora extra.",
+          f"- **Overtime or hire** (example: 10 people on 44h, salary of R$ {N(sal, 0)} and R$ {N(benef, 0)} in benefits "
+          f"each): at 42h, {e42['falta']} weekly hours are missing. Overtime alone costs an extra R$ "
+          f"{N(k42['mesma']['custo'], 0)} a month; hiring one person, R$ {N(k42['tudo']['custo'], 0)}; cutting one and working "
+          f"more overtime, R$ {N(k42['corte']['custo'], 0)}. Overtime wins in teams of up to {e42['equipe_maxima']} people. "
+          f"At 40h it flips: up to {e40['equipe_maxima']} people, and for these 10 hiring costs R$ "
+          f"{N(k40['tudo']['custo'], 0)}, against R$ {N(k40['mesma']['custo'], 0)} of overtime."),
         "",
         t("| Setor | Aumento em 40h, contratando | R$ bi a mais por mês | Aumento com hora extra |",
           "| Sector | Increase at 40h, hiring | Extra R$ bn per month | Increase with overtime |"),

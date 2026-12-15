@@ -286,6 +286,11 @@
         }
       ]
     },
-    "drillFilterOtherVisuals": true
+    "drillFilterOtherVisuals": true,
+    "syncGroup": {
+      "groupName": "regime",
+      "fieldChanges": true,
+      "filterChanges": true
+    }
   }
 }

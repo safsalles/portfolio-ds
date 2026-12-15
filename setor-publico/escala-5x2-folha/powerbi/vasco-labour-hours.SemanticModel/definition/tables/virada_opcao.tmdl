@@ -1,0 +1,67 @@
+table virada_opcao
+	lineageTag: 909aeb7e-e1a0-5b0e-b0f7-1d9b6b7ff24d
+
+	column chave
+		dataType: string
+		lineageTag: 49951d70-501e-566b-bc76-7a54bf9aca41
+		summarizeBy: none
+		sourceColumn: chave
+
+	column saida
+		dataType: string
+		lineageTag: 3645aee2-0887-512c-8dfc-ee009518da40
+		summarizeBy: none
+		sourceColumn: saida
+		sortByColumn: ordem
+
+	column ordem
+		dataType: int64
+		formatString: 0
+		lineageTag: c3e49f34-4db8-595e-a5d3-fce37ca99c0a
+		summarizeBy: none
+		sourceColumn: ordem
+
+	/// People to cut.
+	measure _corte = MAX ( 1, INT ( [_n] * 0.1 + 0.5 ) )
+		formatString: #,0
+		lineageTag: 304fce4b-a70e-5a3d-9d41-54e4348d60a9
+
+	/// People in each option.
+	measure Team = VAR cheias = [_cheias] VAR n = [_n] VAR corte = [_corte] VAR m = SWITCH ( SELECTEDVALUE ( virada_opcao[chave] ), "tudo", IF ( [Hours to cover] > 0, n + cheias + 1 ), "parte", IF ( cheias > 0 && [_sobra] < [_j], n + cheias ), "mesma", n, "corte", n - corte, "corte_dobro", n - 2 * corte ) RETURN IF ( m >= 1, m )
+		formatString: #,0
+		lineageTag: 5987012e-9ff4-52ec-bded-cfd4a23e6141
+
+	/// Team overtime a week.
+	measure _horas_extra_total = IF ( NOT ISBLANK ( [Team] ), MAX ( 0, [_n] * [_h] - [Team] * [_j] ) )
+		formatString: #,0
+		lineageTag: 96bfaeb7-7b97-50b5-807f-560d47297f4c
+
+	/// Weekly overtime per person.
+	measure 'Overtime per person' = DIVIDE ( [_horas_extra_total], [Team] )
+		formatString: 0.0"h"
+		lineageTag: e62f132f-b931-5bf5-8b77-c391e65708a4
+
+	/// Extra monthly cost, with benefits.
+	measure 'Extra for the option' = IF ( NOT ISBLANK ( [Team] ), ( [Team] - [_n] ) * [_contratar1] + [_horas_extra_total] * [_hora_extra1] )
+		formatString: "R$ "#,0
+		lineageTag: 507fceb4-60c6-59e4-81d9-1ef7a01e5fc0
+
+	/// Up to 10h overtime per person a week.
+	measure 'Within the law' = IF ( NOT ISBLANK ( [Team] ), IF ( [Overtime per person] <= 10, "yes", "no" ) )
+		lineageTag: c0d2722b-4375-5586-8723-4e868b5f9a29
+
+	measure 'Option colour' = VAR menor = MINX ( FILTER ( ALL ( virada_opcao ), NOT ISBLANK ( [Team] ) && [Overtime per person] <= 10 ), [Extra for the option] ) RETURN IF ( ABS ( [Extra for the option] - menor ) < 0.005 && [Overtime per person] <= 10, "#D62828", "#C9C5C1" )
+		lineageTag: 36e27c33-435c-5535-96bb-915883f97a17
+
+	partition virada_opcao = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "virada_opcao.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"chave", type text}, {"saida", type text}, {"ordem", Int64.Type}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

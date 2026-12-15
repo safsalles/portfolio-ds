@@ -1,6 +1,6 @@
 """Gera o painel da jornada (44h -> 42h/40h) no Power BI (PBIP), em português e em inglês, na marca Vasco Política.
 
-Mesmas 8 páginas e mesmos números da versão Tableau (tableau/gerar_tableau.py): os dados vêm de tableau/dados.py,
+Mesmas 9 páginas e mesmos números da versão Tableau (tableau/gerar_tableau.py): os dados vêm de tableau/dados.py,
 gravados em CSV em powerbi/dados-pt e powerbi/dados-en. Diferenças de ferramenta: no lugar dos parâmetros do Tableau,
 segmentações (listas); no lugar dos mapas, barras (os mapas do Power BI dependem de serviço externo); no lugar dos
 gráficos de pontos, barras agrupadas.
@@ -47,6 +47,7 @@ PAISES_PT = {"Brazil": "Brasil", "United States": "Estados Unidos", "Germany": "
 PESSOAS = [1, 2, 3, 5, 10, 15, 20, 30, 50, 100, 200, 500, 1000, 5000, 10000]
 SALARIOS = [1500, 2000, 2500, 2800, 3000, 3500, 4000, 5000, 6000, 8000, 10000, 15000, 20000, 25000, 30000]
 HORAS = [30, 36, 40, 41, 42, 43, 44]
+BENEFICIOS = [0, 200, 400, 600, 800, 1000, 1200, 1500, 2000, 2500, 3000, 4000, 5000]
 
 
 def uid(*partes) -> str:
@@ -88,6 +89,10 @@ def preparar(L):
     abas["p_pessoas"] = pd.DataFrame({"pessoas": PESSOAS})
     abas["p_salario"] = pd.DataFrame({"salario": SALARIOS})
     abas["p_horas"] = pd.DataFrame({"horas": HORAS})
+    abas["p_limite"] = pd.DataFrame([{"limite": k, "nova_jornada": v, "ordem": o}
+                                     for o, (k, v) in enumerate(info["limites"].items(), 1)])
+    abas["p_beneficios"] = pd.DataFrame({"beneficios": BENEFICIOS})
+    assert info["beneficios"] in BENEFICIOS
     abas["p_regime"] = pd.DataFrame([{"regime": nome, "chave": k, "mult": info["mult"][k], "ordem": o}
                                      for o, (k, nome) in enumerate(info["regimes"].items(), 1)])
     nac = info["nacional"]
@@ -105,6 +110,7 @@ ORDENS = {  # coluna mostrada: coluna que dá a ordem (tem de ser uma ordem por 
     "porte": {"grupo": "ordem"}, "porte_fatia": {"grupo": "ordem"},
     "simples": {"grupo": "ordem", "medida": "ordem_medida"}, "empresa_linha": {"jornada": "ordem"},
     "empresa_conta": {"componente": "ordem"}, "empresa_opcao": {"opcao": "ordem"},
+    "virada_opcao": {"saida": "ordem"}, "p_limite": {"limite": "ordem"},
     "conf_faixas": {"rotulo": "ordem"}, "conf_pontos": {"indicador": "ordem"}, "links": {"estudo": "ordem"},
     "ramo_aumento": {"ramo": "ordem"}, "ramo_horas": {"ramo": "ordem", "faixa": "ordem_faixa"},
     "ramo_caged": {"mes": "ordem"}, "dim_setor": {"setor": "ordem_setor"}, "dim_setor_porte": {"setor": "ordem_setor"},
@@ -130,6 +136,8 @@ def medidas(L, info):
     peso = info["peso_hora_extra"]
     caso = "SWITCH ( SELECTEDVALUE ( p_regime[chave], \"geral\" ), " + ", ".join(
         f'"{k}", SUM ( empresa_conta[c_{k}] )' for k in info["regimes"]) + " )"
+    falta, equipe = f"[{t('Horas para cobrir', 'Hours to cover')}]", f"[{t('Equipe', 'Team')}]"
+    por_pessoa, saida = f"[{t('Extra por pessoa', 'Overtime per person')}]", f"[{t('A mais na saída', 'Extra for the option')}]"
     cor = lambda cond: f'IF ( {cond}, "{VERMELHO}", "{CINZA_CLARO}" )'
     aviso_sal = t(f"Com diploma superior e salário a partir de R$ {L.num(lim, 0)}, a emenda não vale (art. 8º).",
                   f"With a college degree and pay from R$ {L.num(lim, 0)}, the amendment does not apply (art. 8).")
@@ -216,6 +224,65 @@ def medidas(L, info):
                            f"IF ( MAX ( empresa_opcao[ordem] ) = 1, CEILING ( ROUND ( [_n] * [_f40], 6 ), 1 ) * [_sal] * [_mult], "
                            f"[_base] * [_f40] * {peso!r} )", RS0,
                            t("Contratando gente inteira ou pagando hora extra.", "Whole hires or overtime."))],
+        # "Extra ou contratar": a mesma conta de src/custo.py (cobertura)
+        "virada": [
+            ("_j", "MIN ( SELECTEDVALUE ( p_limite[nova_jornada], 42 ), [_h] )", "#,0", t("Jornada nova.", "New weekly hours.")),
+            ("_contratar1", f"[_sal] * [_mult] + SELECTEDVALUE ( p_beneficios[beneficios], {info['beneficios']} )", RS0,
+             t("Uma pessoa a mais no mês, com benefícios.", "One more person a month, with benefits.")),
+            ("_hora_extra1", f"[_sal] * [_mult] * {peso!r} / [_j]", RS0,
+             t("Uma hora extra por semana, no mês.", "One weekly overtime hour, per month.")),
+            (t("Horas para cobrir", "Hours to cover"), "[_n] * ( [_h] - [_j] )", "#,0",
+             t("Horas por semana que a jornada menor deixa descobertas.", "Weekly hours left uncovered.")),
+            ("_virada", "ROUND ( [_contratar1] / [_hora_extra1], 6 )", "0.0",
+             t("Horas em que a extra custa o mesmo que contratar.", "Hours where overtime costs the same as hiring.")),
+            ("_cheias", f"IF ( {falta} = 0, 0, INT ( DIVIDE ( {falta} - 1, [_j] ) ) )", "#,0",
+             t("Contratações que enchem a jornada.", "Hires that fill a week.")),
+            ("_sobra", f"{falta} - [_cheias] * [_j]", "#,0", t("Última fatia de horas.", "Last slice of hours.")),
+            ("_contratacoes", "IF ( [_virada] >= [_j], 0, [_cheias] + IF ( [_sobra] > [_virada], 1, 0 ) )", "#,0",
+             t("Contratações na saída mais barata.", "Hires in the cheapest way.")),
+            (t("Extra compensa até", "Overtime pays up to"), "INT ( MIN ( [_virada], [_j] ) )", "#,0",
+             t("Horas por semana.", "Weekly hours.")),
+            (t("Equipe de até", "Team of up to"),
+             f'IF ( [_h] <= [_j], "-", IF ( [_virada] >= [_j], "{t("qualquer", "any")}", '
+             'FORMAT ( INT ( [_virada] / ( [_h] - [_j] ) + 0.000001 ), "0" ) ) )', None,
+             t("Equipes em que só a hora extra já é mais barata.", "Teams where overtime alone is cheaper.")),
+            (t("Saída mais barata", "Cheapest way"),
+             f'SWITCH ( TRUE (), {falta} = 0, "{t("Nada muda", "No change")}", [_contratacoes] = 0, '
+             f'"{t("Só hora extra", "Overtime only")}", [_contratacoes] * [_j] >= {falta}, '
+             f'"{t("Contratar", "Hire")} " & [_contratacoes], '
+             f'"{t("Contratar", "Hire")} " & [_contratacoes] & "{t(" + extra", " + overtime")}" )', None,
+             t("Sem demitir.", "Without layoffs.")),
+            (t("A mais por mês na saída", "Extra per month that way"),
+             f"[_contratacoes] * [_contratar1] + MAX ( 0, {falta} - [_contratacoes] * [_j] ) * [_hora_extra1]", RS0,
+             t("Custo da saída mais barata sem demitir.", "Cost of the cheapest way without layoffs.")),
+            (t("Custo das horas", "Cost of the hours"),
+             "IF ( MAX ( virada[hora] ) <= [_j], MIN ( MAX ( virada[hora] ) * [_hora_extra1], [_contratar1] ) )", RS0,
+             t("Hora extra ou uma contratação, o que for mais barato.", "Overtime or one hire, whichever is cheaper.")),
+            (t("Cor das horas", "Hours colour"),
+             f'SWITCH ( TRUE (), MAX ( virada[hora] ) = [_sobra], "{PRETO}", MAX ( virada[hora] ) <= [_virada], '
+             f'"{CINZA_CLARO}", "{VERMELHO}" )', None, "")],
+        "virada_opcao": [
+            ("_corte", "MAX ( 1, INT ( [_n] * 0.1 + 0.5 ) )", "#,0", t("Pessoas a cortar.", "People to cut.")),
+            (t("Equipe", "Team"),
+             "VAR cheias = [_cheias] VAR n = [_n] VAR corte = [_corte] "
+             f"VAR m = SWITCH ( SELECTEDVALUE ( virada_opcao[chave] ), \"tudo\", IF ( {falta} > 0, n + cheias + 1 ), "
+             "\"parte\", IF ( cheias > 0 && [_sobra] < [_j], n + cheias ), \"mesma\", n, \"corte\", n - corte, "
+             "\"corte_dobro\", n - 2 * corte ) RETURN IF ( m >= 1, m )", "#,0",
+             t("Pessoas em cada saída.", "People in each option.")),
+            ("_horas_extra_total", f"IF ( NOT ISBLANK ( {equipe} ), MAX ( 0, [_n] * [_h] - {equipe} * [_j] ) )", "#,0",
+             t("Horas extras da equipe na semana.", "Team overtime a week.")),
+            (t("Extra por pessoa", "Overtime per person"), f"DIVIDE ( [_horas_extra_total], {equipe} )", '0.0"h"',
+             t("Horas extras por pessoa na semana.", "Weekly overtime per person.")),
+            (t("A mais na saída", "Extra for the option"),
+             f"IF ( NOT ISBLANK ( {equipe} ), ( {equipe} - [_n] ) * [_contratar1] + [_horas_extra_total] * [_hora_extra1] )",
+             RS0, t("Custo a mais por mês, com benefícios.", "Extra monthly cost, with benefits.")),
+            (t("Dentro da lei", "Within the law"),
+             f'IF ( NOT ISBLANK ( {equipe} ), IF ( {por_pessoa} <= {info["limite_extra"]}, "{t("sim", "yes")}", '
+             f'"{t("não", "no")}" ) )', None, t("Até 10h extras por pessoa na semana.", "Up to 10h overtime per person a week.")),
+            (t("Cor da saída", "Option colour"),
+             f"VAR menor = MINX ( FILTER ( ALL ( virada_opcao ), NOT ISBLANK ( {equipe} ) && {por_pessoa} <= "
+             f"{info['limite_extra']} ), {saida} ) RETURN IF ( ABS ( {saida} - menor ) < 0.005 && {por_pessoa} <= "
+             f'{info["limite_extra"]}, "{VERMELHO}", "{CINZA_CLARO}" )', None, "")],
         "conf_faixas": [(t("Início da faixa", "Range start"), "SUM ( conf_faixas[minimo] )", "#,0", ""),
                         (t("Largura da faixa", "Range width"), "SUM ( conf_faixas[largura] )", "#,0", "")],
         "conf_pontos": [(t("Valor do indicador", "Indicator value"), "SUM ( conf_pontos[valor] )", PCT1, "")],
@@ -398,7 +465,8 @@ SEM_CAIXA = {"title": [{"properties": {"show": lit("false")}}], "background": [{
 
 def eixos(fonte_pt=11, mostrar_valor=True):
     tx = {"fontSize": lit(f"{fonte_pt}D"), "labelColor": cor(CINZA_TXT), "fontFamily": lit(f"'{CORPO}'")}
-    va = {**tx, "showAxisTitle": lit("false"), "gridlineColor": cor("#ECE9E6"), "show": lit(str(mostrar_valor).lower())}
+    va = {**tx, "showAxisTitle": lit("false"), "gridlineColor": cor("#ECE9E6"), "show": lit(str(mostrar_valor).lower()),
+          "labelDisplayUnits": lit("1D")}
     return {"categoryAxis": [{"properties": {**tx, "showAxisTitle": lit("false"), "axisType": lit("'Categorical'")}}],
             "valueAxis": [{"properties": va}]}
 
@@ -619,6 +687,22 @@ def report_json() -> dict:
                      "useDefaultAggregateDisplayName": True}, "linguisticSchemaSyncVersion": 2}
 
 
+def tabela(p, nome, x, y, w, h, cols, larg, titulo_):
+    """Tabela simples, ordenada pela primeira coluna; larg = proporção de cada coluna."""
+    util = w - 50
+    p.add(nome, x, y, w, h, {"visualType": "tableEx", "query": {"queryState": {"Values": {"projections": cols}},
+        "sortDefinition": {"sort": [{"field": cols[0]["field"], "direction": "Ascending"}]}},
+        "objects": {"total": [{"properties": {"totals": lit("false")}}],
+                    "columnHeaders": [{"properties": {"fontSize": lit("11D"), "autoSizeColumnWidth": lit("false"),
+                                                      "wordWrap": lit("true"), "fontFamily": lit(f"'{CORPO}'")}}],
+                    "values": [{"properties": {"fontSize": lit("11D"), "wordWrap": lit("false"), "urlIcon": lit("true"),
+                                               "fontFamily": lit(f"'{CORPO}'")}}],
+                    "grid": [{"properties": {"rowPadding": lit("4D")}}],
+                    "columnWidth": [{"properties": {"value": lit(f"{util * lw / sum(larg):.0f}D")},
+                                     "selector": {"metadata": c["queryRef"]}} for c, lw in zip(cols, larg)]},
+        "visualContainerObjects": titulo(titulo_), "drillFilterOtherVisuals": True})
+
+
 # ================================================================ páginas
 def paginas(pj, abas, info):
     L = pj.L
@@ -626,7 +710,8 @@ def paginas(pj, abas, info):
     PAG = [("p1setores", t("Setores", "Sectors")), ("p2setor", t("Seu setor", "Your sector")),
            ("p3ramo", t("Seu ramo", "Your industry")), ("p4quem", t("Quem faz 44h", "Who works 44h")),
            ("p5porte", t("Porte", "Firm size")), ("p6estados", t("Estados e países", "States and countries")),
-           ("p7empresa", t("Sua empresa", "Your firm")), ("p8conferencia", t("Conferência", "Checks"))]
+           ("p7empresa", t("Sua empresa", "Your firm")), ("p8virada", t("Extra ou contratar", "Overtime or hire")),
+           ("p9conferencia", t("Conferência", "Checks"))]
     marca = t("P   O   L   Í   T   I   C   A", "P   O   L   I   T   I   C   S")
     rodape = t("Empresa fictícia. Dados públicos: RAIS 2025 (MTE) e PNAD Contínua (IBGE). Setor privado com carteira e "
                "domésticos. Contrato de 44h não é o mesmo que escala 6x1.",
@@ -860,15 +945,22 @@ def paginas(pj, abas, info):
              largura=1180)
     EM = "empresa"
     p.cartao("aviso", 1230, 104, 658, 100, EM, t("Aviso", "Note"), "", cor_valor=VERMELHO, pt=12, com_rotulo=False)
-    for k, (tab, col, rot, ini) in enumerate((
-            ("p_pessoas", "pessoas", t("Pessoas com esse contrato", "People on this contract"), 10),
-            ("p_horas", "horas", t("Horas por semana no contrato", "Weekly hours in the contract"), 44),
-            ("p_salario", "salario", t("Salário médio por mês (R$)", "Average monthly salary (R$)"), 2800),
-            ("p_regime", "regime", t("Regime da empresa", "Tax regime"), info["regimes"]["geral"]))):
-        p.segmentacao(f"s{col}", 32 + k * 472, 220, 448, 100, tab, col, rot, ini)
-        if isinstance(ini, int):   # lista de números: o filtro inicial é um número, não texto
-            f = p.visuais[-1]["visual"]["objects"]["general"][0]["properties"]["filter"]["filter"]
-            f["Where"][0]["Condition"]["In"]["Values"] = [[{"Literal": {"Value": f"{ini}L"}}]]
+
+    def escolhas(p, campos, larg, passo):
+        """Linha de listas; a mesma lista em duas páginas fica sincronizada (syncGroup)."""
+        for k, (tab, col, rot, ini) in enumerate(campos):
+            p.segmentacao(f"s{col}", round(32 + k * passo), 220, larg, 100, tab, col, rot, ini)
+            v = p.visuais[-1]["visual"]
+            v["syncGroup"] = {"groupName": col, "fieldChanges": True, "filterChanges": True}
+            if isinstance(ini, int):   # lista de números: o filtro inicial é um número, não texto
+                f = v["objects"]["general"][0]["properties"]["filter"]["filter"]
+                f["Where"][0]["Condition"]["In"]["Values"] = [[{"Literal": {"Value": f"{ini}L"}}]]
+
+    c_pessoas = ("p_pessoas", "pessoas", t("Pessoas com esse contrato", "People on this contract"), 10)
+    c_horas = ("p_horas", "horas", t("Horas por semana no contrato", "Weekly hours in the contract"), 44)
+    c_sal = ("p_salario", "salario", t("Salário médio por mês (R$)", "Average monthly salary (R$)"), 2800)
+    c_reg = ("p_regime", "regime", t("Regime da empresa", "Tax regime"), info["regimes"]["geral"])
+    escolhas(p, (c_pessoas, c_horas, c_sal, c_reg), 448, 472)
     p.numeros(32, 344, 1856, 130, [
         (EM, t("Custo hoje", "Cost today"), t("Custo mensal hoje dessas pessoas", "Their monthly cost today")),
         (EM, t("A mais nas 42h", "Extra at 42h"), t("A mais nas 42h, contratando", "Extra at 42h, hiring")),
@@ -886,11 +978,51 @@ def paginas(pj, abas, info):
              cor_med=(CN, t("Cor da parte", "Part colour")))
     p.barras("opcao", 956, 822, 932, 198, C(OP, "opcao", t("Opção", "Option")),
              M(OP, t("A mais na opção", "Extra for option")),
-             t("Contratando gente inteira: ninguém contrata meia pessoa (a mais por mês nas 40h)",
-               "Hiring whole people: nobody hires half a person (extra per month at 40h)"))
+             t("Contratando gente inteira: ninguém contrata meia pessoa (a mais por mês nas 40h, sem benefícios)",
+               "Hiring whole people: nobody hires half a person (extra per month at 40h, without benefits)"))
 
-    # ---------- 8. Conferência
-    p = nova(7, t("Dá para confiar nesses números?", "Can you trust these numbers?"),
+    # ---------- 8. Extra ou contratar
+    p = nova(7, t("Até que ponto vale pagar hora extra, e quando contratar?",
+                  "How far does overtime pay off, and when should you hire?"),
+             t("A hora extra custa 75% a mais que a hora normal (50% e o reflexo no descanso), mas não gera benefícios. Cada "
+               "contratado traz salário, encargos e benefícios (vale-alimentação, plano de saúde, vale-transporte), mesmo "
+               "que falte pouca hora. Fora da conta: admissão, rescisão e adicional maior por convenção coletiva.",
+               "Overtime costs 75% more than a regular hour (50% plus weekly rest pay) but brings no benefits. Each hire "
+               "brings salary, payroll taxes and benefits (meal allowance, health plan, commuting), even if only a few "
+               "hours are missing. Not included: hiring and severance costs, and higher overtime set by union agreements."))
+    VI, VO = "virada", "virada_opcao"
+    c_h2 = (*c_horas[:2], t("Horas por semana hoje", "Weekly hours today"), 44)
+    escolhas(p, (c_pessoas, c_h2, ("p_limite", "limite", t("Nova jornada", "New weekly limit"), "42h"), c_sal, c_reg,
+                 ("p_beneficios", "beneficios", t("Benefícios por mês (R$)", "Monthly benefits (R$)"),
+                  info["beneficios"])), 290, 313.2)
+    p.numeros(32, 344, 1856, 130, [
+        (VI, t("Horas para cobrir", "Hours to cover"), t("Horas por semana para cobrir", "Weekly hours to cover")),
+        (VI, t("Extra compensa até", "Overtime pays up to"), t("Extra compensa até (horas por semana)",
+                                                               "Overtime pays up to (weekly hours)")),
+        (VI, t("Equipe de até", "Team of up to"), t("Só extra em equipes de até (pessoas)",
+                                                    "Overtime only, teams of up to (people)")),
+        (VI, t("Saída mais barata", "Cheapest way"), t("O mais barato sem demitir", "Cheapest without layoffs")),
+        (VI, t("A mais por mês na saída", "Extra per month that way"), t("A mais por mês nessa saída",
+                                                                         "Extra per month, cheapest way"))],
+        cores={3: VERMELHO})
+    p.barras("horas", 32, 498, 980, 522, C(VI, "hora", t("Horas por semana para cobrir", "Weekly hours to cover")),
+             M(VI, t("Custo das horas", "Cost of the hours")),
+             t("Quantas horas faltam? Custo por mês (cinza: extra; vermelho: contratar uma pessoa; preto: você)",
+               "How many hours are missing? Monthly cost (grey: overtime; red: hire one person; black: you)"),
+             cor_med=(VI, t("Cor das horas", "Hours colour")), tipo="clusteredColumnChart", mostrar_eixo=True, rot=False)
+    p.barras("saidas", 1036, 498, 852, 270, C(VO, "saida", t("Saída", "Option")),
+             M(VO, t("A mais na saída", "Extra for the option")),
+             t("E se mudar o tamanho da equipe? A mais por mês (vermelho: a mais barata dentro da lei)",
+               "What if the team size changes? Extra per month (red: cheapest within the law)"),
+             cor_med=(VO, t("Cor da saída", "Option colour")))
+    cols = [C(VO, "saida", t("Saída", "Option")), M(VO, t("Equipe", "Team"), t("Pessoas", "People")),
+            M(VO, t("Extra por pessoa", "Overtime per person"), t("Extra por pessoa na semana", "Weekly overtime each")),
+            M(VO, t("Dentro da lei", "Within the law"), t("Até 10h extras", "Up to 10h"))]
+    tabela(p, "equipe", 1036, 792, 852, 228, cols, [2.6, 0.8, 1.7, 1.0],
+           t("Pessoas e horas em cada saída", "People and hours in each option"))
+
+    # ---------- 9. Conferência
+    p = nova(8, t("Dá para confiar nesses números?", "Can you trust these numbers?"),
              t(f"Comparamos com estudos publicados e com os totais oficiais. Os {L.pct(c40[1])} são sobre toda a folha, com "
                f"domésticos; por vínculo CLT, como o Ipea mede, dá {L.pct(D.ESTUDOS['ipea'][1], 2)}. As contas têm teste "
                "automático.",
@@ -920,20 +1052,8 @@ def paginas(pj, abas, info):
              cores_serie=(CP, "quem", {t("Estudo", "Study"): CINZA_MED, t("Nosso", "Ours"): VERMELHO}))
     cols = [C(LK, "estudo", t("Fonte", "Source")), C(LK, "quem", t("Quem fez", "Made by")),
             C(LK, "ano", t("Ano", "Year")), C(LK, "url", "Link")]
-    larg = [2.2, 1.3, 0.5, 0.6]
-    util = 932 - 50
-    p.add("links", 956, 220, 932, 400, {"visualType": "tableEx", "query": {"queryState": {"Values": {"projections": cols}},
-        "sortDefinition": {"sort": [{"field": cols[0]["field"], "direction": "Ascending"}]}},
-        "objects": {"total": [{"properties": {"totals": lit("false")}}],
-                    "columnHeaders": [{"properties": {"fontSize": lit("11D"), "autoSizeColumnWidth": lit("false"),
-                                                      "wordWrap": lit("true"), "fontFamily": lit(f"'{CORPO}'")}}],
-                    "values": [{"properties": {"fontSize": lit("11D"), "wordWrap": lit("false"), "urlIcon": lit("true"),
-                                               "fontFamily": lit(f"'{CORPO}'")}}],
-                    "grid": [{"properties": {"rowPadding": lit("4D")}}],
-                    "columnWidth": [{"properties": {"value": lit(f"{util * lw / sum(larg):.0f}D")},
-                                     "selector": {"metadata": c["queryRef"]}} for c, lw in zip(cols, larg)]},
-        "visualContainerObjects": titulo(t("Leia os estudos (clique no ícone do link)", "Read the studies (click the link icon)")),
-        "drillFilterOtherVisuals": True})
+    tabela(p, "links", 956, 220, 932, 400, cols, [2.2, 1.3, 0.5, 0.6],
+           t("Leia os estudos (clique no ícone do link)", "Read the studies (click the link icon)"))
     textos = t(
         "Fora da conta: a segunda folga semanal (art. 7º, XV), que vale também para quem já faz 40h ou menos; admissão, "
         "benefícios e desoneração; e o reequilíbrio dos contratos com o poder público (art. 9º), que passa parte do custo "

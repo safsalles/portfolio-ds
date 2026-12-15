@@ -105,6 +105,7 @@ Extra cost per month for formal private and domestic workers, with payroll taxes
 - **Industry:** in finance, IT and business services, from 1.7% (banking) to 8.6% (security). In retail and wholesale, the jobs needed for 40h equal 8 weeks of normal hiring (CAGED).
 - **States:** São Paulo holds 34% of the reais, but has one of the lowest increases (5.8%).
 - **World:** Brazil worked 1,994 hours per worker in 2023, against 2,364 in 1950 (Penn World Table).
+- **Overtime or hire** (example: 10 people on 44h, salary of R$ 2,800 and R$ 1,000 in benefits each): at 42h, 20 weekly hours are missing. Overtime alone costs an extra R$ 3,521 a month; hiring one person, R$ 5,225; cutting one and working more overtime, R$ 5,689. Overtime wins in teams of up to 14 people. At 40h it flips: up to 7 people, and for these 10 hiring costs R$ 5,225, against R$ 7,394 of overtime.
 
 | Sector | Increase at 40h, hiring | Extra R$ bn per month | Increase with overtime |
 |---|---:|---:|---:|
@@ -138,15 +139,17 @@ Every number above comes from `scripts/atualizar_readme.py` and is checked by `t
 3. **Payroll taxes by regime:** general, Simples, Simples annex IV, rural and domestic, with 13th salary, vacation and FGTS. The assumptions are in `config/premissas.yaml`.
 4. **What the amendment already excludes:** graduates earning 2.5 times the social security cap or more (art. 8).
 5. **Turnover:** CAGED data from September 2025 to August 2026 shows how many weeks of normal hiring the jobs needed for 40h equal.
-6. **Checks:** against Ipea, Dieese, Unicamp/Cesit, CNI and FecomercioSP, using each study's own indicator.
+6. **Overtime or hire:** overtime costs 1.75 times a regular hour but brings no benefits. Each hire is a whole person, with salary, payroll taxes and benefits. The calculation (`cobertura`, in `src/custo.py`) compares every option, with up to 10 overtime hours per person a week (labour code, art. 59).
+7. **Checks:** against Ipea, Dieese, Unicamp/Cesit, CNI and FecomercioSP, using each study's own indicator.
 
 ## Limits
 
 - **Not included:**
   - The second weekly rest day (art. 7, XV), which also applies to those already on 40h or less.
-  - Hiring costs, benefits and payroll tax relief.
+  - Hiring costs, benefits (only on the Overtime or hire page) and payroll tax relief.
   - The rebalancing of government contracts (art. 9).
 - **No second-order effects:** productivity, prices and employment are not modelled. The jobs figure is a mechanical ceiling: the lost hours divided by a 40h contract. It is not a hiring forecast.
+- **Benefits per person:** the R$ 1,000 a month is a starting point, not a statistic. It adds an [average meal allowance of R$ 537 (Pluxee, 2025)](https://contadores.cnt.br/projetos/34/noticias/empresariais/2025/09/19/mesmo-recebendo-vale-alimentacao-custo-das-refeicoes-pesa-no-bolso-do-trabalhador-mostra-pesquisa.html) and an assumed R$ 460 or so for a health plan, for which we found no official average. Replace it with your firm's figure. Hiring and severance costs, and higher overtime set by union agreements, are not included.
 - **A 44h contract is not the same as a 6-day schedule:** RAIS records contract hours, not the pattern of days.
 - **Firm size:** this is the size of the workplace, not of the company. The art. 5 measures for small firms depend on a complementary law and are not included.
 - **Informal workers:** excluded, because the amendment covers formal contracts.
@@ -155,7 +158,7 @@ Every number above comes from `scripts/atualizar_readme.py` and is checked by `t
 
 Tableau Public: [English](https://public.tableau.com/app/profile/sergio.salles/viz/VascoPolitics-WhatendingBrazils6-dayweekcosts/Sectors) · [Portuguese](https://public.tableau.com/app/profile/sergio.salles/viz/VascoPoltica-Quantocustaofimdaescala6x1/Setores)
 
-Eight pages, the same in both tools:
+Nine pages, the same in both tools:
 
 - **Sectors:** ranking of the increase.
 - **Your sector:** where the increase comes from.
@@ -164,12 +167,15 @@ Eight pages, the same in both tools:
 - **Firm size:** size of the workplace.
 - **States and countries:** where the increase weighs and how Brazil compares.
 - **Your firm:** a simulator with headcount, hours, salary and tax regime.
+- **Overtime or hire:** how far overtime pays off, when to hire, and what happens when the team size changes, with the benefits each hire receives.
 - **Checks:** comparison with studies, with links.
 
 | | Portuguese | English |
 |---|---|---|
 | Tableau | `tableau/vasco-trabalho-jornada.twb` | `tableau/vasco-labour-hours.twb` |
 | Power BI | `powerbi/vasco-trabalho-jornada.pbip` | `powerbi/vasco-labour-hours.pbip` |
+
+![Overtime or hire](docs/painel-extra-ou-contratar-en.jpg)
 
 **Power BI:** set the `PastaDados` parameter (Transform data > Parameters) to this project's `powerbi/dados-pt` or `powerbi/dados-en` folder.
 
