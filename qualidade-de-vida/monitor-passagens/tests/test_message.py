@@ -126,3 +126,17 @@ def test_program_without_miles_for_the_whole_trip_shows_the_observation(tmp_path
     block = describe_offer(make_cfg(tmp_path), OFFER).split("Em milhas")[1]
 
     assert "TAP: sem total para a viagem (visto em 01/12)\nObservação: ida sem voos em milhas" in block
+
+
+def test_day_without_a_compliant_flight_says_so_clearly(tmp_path):
+    cfg, sent = make_cfg(tmp_path), []
+    short = Leg("MAD", "GIG", ("KLM",), (Layover("AMS", 90),), "2027-03-22 06:00", "2027-03-22 19:45")
+    offers = [Offer(19000.0, OUT, short, None)]
+    send = lambda text: sent.append(text) or True
+
+    run_cloud(cfg, "k", "2026-12-16", send, fetch=lambda c, k: offers, feed_fn=no_feeds)
+    run_cloud(cfg, "k", "2026-12-16", send, fetch=lambda c, k: offers, feed_fn=no_feeds)
+
+    (text,) = sent
+    assert text.startswith("⚠️ ATENÇÃO: FORA DAS SUAS REGRAS")
+    assert "Volta: escala em AMS de 1h30 (mínimo" in text and "R$ 19.000,00" in text

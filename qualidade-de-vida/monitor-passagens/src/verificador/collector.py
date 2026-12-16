@@ -84,6 +84,10 @@ def fetch_offers(cfg: Config, api_key: str, max_expand: int = MAX_EXPAND, get=re
         params["bags"] = str(cfg.baggage.carry_on)
     if cfg.rules.max_stops in (1, 2):  # a SerpApi conta assim: 2 = ate uma parada, 3 = ate duas
         params["stops"] = str(cfg.rules.max_stops + 1)
+    if cfg.rules.min_layover_minutes > 0:
+        # sem este filtro o Google devolve so poucas voltas, quase todas com conexao curta, e esconde as validas
+        upper = max(cfg.rules.max_layover_minutes or 2880, (cfg.rules.stopover_minutes or (0, 0))[1])
+        params["layover_duration"] = f"{cfg.rules.min_layover_minutes},{upper}"
     outbound_options = parse_leg_options(_call(get, params))
     rules = cfg.rules
     candidates = sorted(

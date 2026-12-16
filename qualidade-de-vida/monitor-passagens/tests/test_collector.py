@@ -149,3 +149,13 @@ def test_fetch_omits_bags_when_opted_in_but_no_carry_on():
     fetch_offers(cfg, "chave-falsa", max_expand=1, get=get)
 
     assert "bags" not in calls[0]
+
+def test_fetch_asks_the_api_for_layovers_inside_the_rules():
+    cfg = load_config(CONFIG)
+    cfg = replace(cfg, rules=replace(cfg.rules, min_layover_minutes=240, max_layover_minutes=420,
+                                     stopover_minutes=(1440, 2160)))
+    get, calls = make_get()
+
+    fetch_offers(cfg, "chave-falsa", max_expand=1, get=get)
+
+    assert calls[0]["layover_duration"] == "240,2160"  # cobre a escala curta e a parada longa
