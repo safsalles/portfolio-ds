@@ -96,6 +96,43 @@ def _summary(cfg: Config, state: dict, today: str) -> str:
     return "\n".join(lines)
 
 
+def _why_outside(cfg: Config, offer) -> list[str]:
+    r, reasons = cfg.rules, []
+    for title, leg in (("Ida", offer.outbound), ("Volta", offer.inbound)):
+        if r.max_stops is not None and len(leg.layovers) > r.max_stops:
+            reasons.append(f"{title}: {len(leg.layovers)} paradas (máximo {r.max_stops})")
+        for stop in leg.layovers:
+            minutes = stop.minutes
+            if stop.airport in r.avoid_airports:
+                reasons.append(f"{title}: escala em {stop.airport}, aeroporto que você evita")
+            elif minutes is None:
+                reasons.append(f"{title}: escala em {stop.airport} com duração não informada")
+            elif r.stopover_minutes and r.stopover_minutes[0] <= minutes <= r.stopover_minutes[1]:
+                continue
+            elif minutes < r.min_layover_minutes:
+                reasons.append(f"{title}: escala em {stop.airport} de {_hours(minutes)} "
+                               f"(mínimo {_hours(r.min_layover_minutes)})")
+            elif r.max_layover_minutes is not None and minutes > r.max_layover_minutes:
+                reasons.append(f"{title}: escala em {stop.airport} de {_hours(minutes)} "
+                               f"(máximo {_hours(r.max_layover_minutes)})")
+    return reasons
+
+
+def _hours(minutes: int) -> str:
+    return f"{minutes // 60}h{minutes % 60:02d}"
+
+
+def _outside_rules(cfg: Config, offer) -> str:
+    """Resumo do dia sem nenhum voo dentro das regras: avisa isso antes de mostrar o mais barato."""
+    lines = ["⚠️ ATENÇÃO: FORA DAS SUAS REGRAS ⚠️",
+             "Nenhum voo encontrado hoje cumpre suas regras. O preço abaixo é só o mais barato que apareceu.",
+             "", "Por que não vale:", *(f"❌ {reason}" for reason in _why_outside(cfg, offer))]
+    best = latest_ok(cfg.paths.history)
+    if best is not None:
+        lines += ["", f"Último preço dentro das regras: {format_brl(best.total_price_brl)} em {_day(best.date)}"]
+    return "\n".join(lines) + "\n\n" + describe_offer(cfg, offer) + "\n\n⚠️ Este voo está FORA DAS SUAS REGRAS."
+
+
 def run_cloud(cfg: Config, api_key: str, today: str, send_fn, fetch=fetch_offers, feed_fn=fetch_feed) -> int:
     state_path = os.path.join(os.path.dirname(cfg.paths.history) or "data", "cloud_state.json")
     state = _load_state(state_path)
@@ -163,6 +200,9 @@ def run_cloud(cfg: Config, api_key: str, today: str, send_fn, fetch=fetch_offers
         state["summary_day"] = today  # o aviso de preco do dia ja traz os detalhes
     if status.get(today) == "ok" and state["summary_day"] != today and deliver((hello if _cash(cfg) is not None else "") + _summary(cfg, state, today) + details):
         state["summary_day"] = today  # resumo todo dia, uma vez so
+    if (status.get(today) == "empty" and offers and state["summary_day"] != today
+            and deliver(hello + _outside_rules(cfg, min(offers, key=lambda o: o.total_price_brl)))):
+        state["summary_day"] = today
 
     _save_state(state_path, state)
     return 1 if failed else 0
