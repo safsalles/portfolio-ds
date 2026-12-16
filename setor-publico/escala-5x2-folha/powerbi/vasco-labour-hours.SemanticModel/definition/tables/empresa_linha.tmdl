@@ -1,0 +1,53 @@
+table empresa_linha
+	lineageTag: b42e9a85-8142-532a-8c18-93b64796e14f
+
+	column jornada
+		dataType: string
+		lineageTag: ddfcd3df-b4e8-58f8-af79-269488f12e59
+		summarizeBy: none
+		sourceColumn: jornada
+		sortByColumn: ordem
+
+	column ordem
+		dataType: int64
+		formatString: 0
+		lineageTag: fcdac322-5516-5647-be0d-282566e64db6
+		summarizeBy: none
+		sourceColumn: ordem
+
+	column modo
+		dataType: string
+		lineageTag: 0f12e311-6f01-5129-974d-fe813218481a
+		summarizeBy: none
+		sourceColumn: modo
+
+	column nova
+		dataType: int64
+		formatString: 0
+		lineageTag: ba38ec76-c803-5259-b541-0488d8d612d8
+		summarizeBy: none
+		sourceColumn: nova
+
+	column peso_modo
+		dataType: double
+		lineageTag: 29d3b89d-14ef-5f90-9c5f-bf65c9b35ce2
+		summarizeBy: none
+		sourceColumn: peso_modo
+
+	/// Hiring or overtime.
+	measure 'Extra per month' = MAX ( 0, [_h] / MAX ( empresa_linha[nova] ) - 1 ) * MAX ( empresa_linha[peso_modo] ) * [_base]
+		formatString: "R$ "#,0
+		lineageTag: 8a940019-4372-54f0-8e22-539c75dbcaf1
+
+	partition empresa_linha = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "empresa_linha.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"jornada", type text}, {"ordem", Int64.Type}, {"modo", type text}, {"nova", Int64.Type}, {"peso_modo", type number}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

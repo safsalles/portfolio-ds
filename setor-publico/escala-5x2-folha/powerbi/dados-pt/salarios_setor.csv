@@ -1,0 +1,23 @@
+setor,grupo,ordem,salario
+Agricultura,Contrato de 44h,1,2928.00090583081
+Agricultura,Abaixo de 44h,2,3277.651898428903
+Indústria,Contrato de 44h,1,3626.875191418448
+Indústria,Abaixo de 44h,2,7374.2885646348095
+Construção,Contrato de 44h,1,3258.90212036368
+Construção,Abaixo de 44h,2,3676.4714438349883
+Comércio,Contrato de 44h,1,2802.328568184101
+Comércio,Abaixo de 44h,2,3576.3385184708586
+Transporte,Contrato de 44h,1,3500.1610109790113
+Transporte,Abaixo de 44h,2,5491.823894185697
+Alojamento e alimentação,Contrato de 44h,1,2393.460554061854
+Alojamento e alimentação,Abaixo de 44h,2,2127.0706294572465
+"Finanças, TI e serviços às empresas",Contrato de 44h,1,3331.11882265296
+"Finanças, TI e serviços às empresas",Abaixo de 44h,2,6095.48492669827
+Administração pública,Contrato de 44h,1,3484.6445096665734
+Administração pública,Abaixo de 44h,2,8251.167927461143
+Educação e saúde,Contrato de 44h,1,3065.9737709854057
+Educação e saúde,Abaixo de 44h,2,4169.820278162938
+Outros serviços,Contrato de 44h,1,2875.1102857096316
+Outros serviços,Abaixo de 44h,2,3592.707516242265
+Serviços domésticos,Contrato de 44h,1,2020.13
+Serviços domésticos,Abaixo de 44h,2,1893.16

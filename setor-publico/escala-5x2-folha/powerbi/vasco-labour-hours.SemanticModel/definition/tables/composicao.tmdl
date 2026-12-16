@@ -1,0 +1,60 @@
+table composicao
+	lineageTag: 03234141-0559-583a-b7f0-c7e14afa52c7
+
+	column setor
+		dataType: string
+		lineageTag: 04b496d4-08bc-57a4-90ab-3d0516f2d3ec
+		summarizeBy: none
+		sourceColumn: setor
+
+	column medida
+		dataType: string
+		lineageTag: 56e4a48b-1b79-545e-b4da-d0f61dbb96a2
+		summarizeBy: none
+		sourceColumn: medida
+		sortByColumn: ordem_medida
+
+	column quem
+		dataType: string
+		lineageTag: 6226f9a6-e87e-59ab-b28c-1a659cffff95
+		summarizeBy: none
+		sourceColumn: quem
+		sortByColumn: ordem_quem
+
+	column valor
+		dataType: double
+		lineageTag: ac6af191-049c-55f3-8170-0267a1aa148f
+		summarizeBy: none
+		sourceColumn: valor
+
+	column ordem_medida
+		dataType: int64
+		formatString: 0
+		lineageTag: 8c237094-f1fc-5891-bae4-99f9d8ec6545
+		summarizeBy: none
+		sourceColumn: ordem_medida
+
+	column ordem_quem
+		dataType: int64
+		formatString: 0
+		lineageTag: c0a585e8-ae6f-518f-a63c-a68e2f3f4bb5
+		summarizeBy: none
+		sourceColumn: ordem_quem
+
+	/// Share of people or payroll.
+	measure 'Composition value' = SUM ( composicao[valor] )
+		formatString: 0%
+		lineageTag: 268e35d5-4f3c-5a2f-b1f8-dac2de2717d6
+
+	partition composicao = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "composicao.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"setor", type text}, {"medida", type text}, {"quem", type text}, {"valor", type number}, {"ordem_medida", Int64.Type}, {"ordem_quem", Int64.Type}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

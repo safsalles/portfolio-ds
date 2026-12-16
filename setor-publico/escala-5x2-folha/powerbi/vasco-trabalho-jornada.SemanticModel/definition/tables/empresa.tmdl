@@ -1,0 +1,81 @@
+table empresa
+	lineageTag: 5d7350e2-3371-53d2-9faf-acbf6d66f957
+
+	column um
+		dataType: int64
+		formatString: 0
+		lineageTag: ceaaa2b8-e05d-5b99-84e4-c0728063ff08
+		summarizeBy: none
+		sourceColumn: um
+
+	/// Pessoas escolhidas.
+	measure _n = SELECTEDVALUE ( p_pessoas[pessoas], 10 )
+		formatString: #,0
+		lineageTag: 05d99df7-0dd2-524e-8aa3-e207b89d36e9
+
+	/// Horas do contrato.
+	measure _h = SELECTEDVALUE ( p_horas[horas], 44 )
+		formatString: #,0
+		lineageTag: dc5fa3d0-92b6-5e13-ab1a-d8019b04f143
+
+	/// Salário escolhido.
+	measure _sal = SELECTEDVALUE ( p_salario[salario], 2800 )
+		formatString: "R$ "#,0
+		lineageTag: 7fcfc05b-1697-5b39-83ae-38c96ce8b47e
+
+	/// Custo por real de salário no regime.
+	measure _mult = SELECTEDVALUE ( p_regime[mult], 1.5088888888738 )
+		formatString: 0.000
+		lineageTag: 0ec4a1be-30d2-5183-abb2-3caea89300cf
+
+	/// Custo mensal hoje.
+	measure _base = [_n] * [_sal] * [_mult]
+		formatString: "R$ "#,0
+		lineageTag: dd89dc42-1742-5c1b-bf61-cdfc5b7be729
+
+	/// Acréscimo nas 40h.
+	measure _f40 = MAX ( 0, [_h] / 40 - 1 )
+		formatString: 0.000
+		lineageTag: 7f791453-2f6c-5acb-9fd7-eb7eb7f31e2d
+
+	/// Acréscimo nas 42h.
+	measure _f42 = MAX ( 0, [_h] / 42 - 1 )
+		formatString: 0.000
+		lineageTag: 5189b32e-e958-5c4d-9ddb-bf620fd85f12
+
+	/// Custo mensal hoje.
+	measure 'Custo hoje' = [_base]
+		formatString: "R$ "#,0
+		lineageTag: 68cbba30-6683-5de0-bc49-3ada3fa07205
+
+	/// Contratando.
+	measure 'A mais nas 42h' = [_base] * [_f42]
+		formatString: "R$ "#,0
+		lineageTag: f6c14614-1f71-5566-951d-82ede69a6484
+
+	/// Contratando.
+	measure 'A mais nas 40h' = [_base] * [_f40]
+		formatString: "R$ "#,0
+		lineageTag: ab80d4a5-8c50-55a4-85ee-12e49239b46a
+
+	/// Gente inteira para as 40h.
+	measure 'Pessoas a contratar' = CEILING ( ROUND ( [_n] * [_f40], 6 ), 1 )
+		formatString: #,0
+		lineageTag: 42f0583f-161b-55dc-ab9a-9c71b3221568
+
+	/// Art. 8º ou contrato de 40h ou menos.
+	measure Aviso = IF ( [_sal] >= 21188.88, "Com diploma superior e salário a partir de R$ 21.189, a emenda não vale (art. 8º).", IF ( [_h] <= 40, "Com 40h ou menos, as horas não mudam; a segunda folga semanal vale (art. 7º, XV).", " " ) )
+		lineageTag: 4c13dcb3-d562-53f3-842f-e05f18779bba
+
+	partition empresa = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "empresa.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"um", Int64.Type}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "vasco-labour-hours"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "42e37b24-14d2-50ec-b21e-216371ee8ea3"
+  }
+}

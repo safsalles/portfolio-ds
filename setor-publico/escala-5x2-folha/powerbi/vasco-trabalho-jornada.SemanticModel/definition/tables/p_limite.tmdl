@@ -1,0 +1,36 @@
+table p_limite
+	lineageTag: 655ef99b-b1c2-5fd2-942f-c6d570052a28
+
+	column limite
+		dataType: string
+		lineageTag: 01780ea0-e4e0-567e-9bdc-74ef10082e91
+		summarizeBy: none
+		sourceColumn: limite
+		sortByColumn: ordem
+
+	column nova_jornada
+		dataType: int64
+		formatString: 0
+		lineageTag: a2c691c2-b68c-5a75-9211-be43728f9bbc
+		summarizeBy: none
+		sourceColumn: nova_jornada
+
+	column ordem
+		dataType: int64
+		formatString: 0
+		lineageTag: a607093a-9126-57ef-8814-4a90fdf1414b
+		summarizeBy: none
+		sourceColumn: ordem
+
+	partition p_limite = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "p_limite.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"limite", type text}, {"nova_jornada", Int64.Type}, {"ordem", Int64.Type}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

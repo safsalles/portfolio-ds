@@ -1,0 +1,88 @@
+table virada
+	lineageTag: b807483a-6118-5604-9294-de8b2f5700e9
+
+	column hora
+		dataType: int64
+		formatString: 0
+		lineageTag: 8280f100-3f3d-55db-8a9c-b684f1d70948
+		summarizeBy: none
+		sourceColumn: hora
+
+	/// New weekly hours.
+	measure _j = MIN ( SELECTEDVALUE ( p_limite[nova_jornada], 42 ), [_h] )
+		formatString: #,0
+		lineageTag: 04dc4718-7bf4-5b55-9766-6b8cc061ef97
+
+	/// One more person a month, with benefits.
+	measure _contratar1 = [_sal] * [_mult] + SELECTEDVALUE ( p_beneficios[beneficios], 1000 )
+		formatString: "R$ "#,0
+		lineageTag: 2654e2bf-e245-50be-b818-b59485f718ec
+
+	/// One weekly overtime hour, per month.
+	measure _hora_extra1 = [_sal] * [_mult] * 1.75000000005 / [_j]
+		formatString: "R$ "#,0
+		lineageTag: cec42d09-bd3d-50ef-ac2f-f934bd4695f7
+
+	/// Weekly hours left uncovered.
+	measure 'Hours to cover' = [_n] * ( [_h] - [_j] )
+		formatString: #,0
+		lineageTag: 4146b911-ee42-57ba-a0c2-f3ac4340a90c
+
+	/// Hours where overtime costs the same as hiring.
+	measure _virada = ROUND ( [_contratar1] / [_hora_extra1], 6 )
+		formatString: 0.0
+		lineageTag: ec307db5-4e0c-587a-b166-f95106cdb045
+
+	/// Hires that fill a week.
+	measure _cheias = IF ( [Hours to cover] = 0, 0, INT ( DIVIDE ( [Hours to cover] - 1, [_j] ) ) )
+		formatString: #,0
+		lineageTag: 4a8ed5d0-68af-5948-a40e-9d4c1c3f92d4
+
+	/// Last slice of hours.
+	measure _sobra = [Hours to cover] - [_cheias] * [_j]
+		formatString: #,0
+		lineageTag: b9761484-7a6a-5915-a842-53d0b527ef46
+
+	/// Hires in the cheapest way.
+	measure _contratacoes = IF ( [_virada] >= [_j], 0, [_cheias] + IF ( [_sobra] > [_virada], 1, 0 ) )
+		formatString: #,0
+		lineageTag: 0243a139-aead-55fa-899d-fd532a0438b2
+
+	/// Weekly hours.
+	measure 'Overtime pays up to' = INT ( MIN ( [_virada], [_j] ) )
+		formatString: #,0
+		lineageTag: 7aaa8e83-4075-58d1-bf17-a4e5910a5e47
+
+	/// Teams where overtime alone is cheaper.
+	measure 'Team of up to' = IF ( [_h] <= [_j], "-", IF ( [_virada] >= [_j], "any", FORMAT ( INT ( [_virada] / ( [_h] - [_j] ) + 0.000001 ), "0" ) ) )
+		lineageTag: dec0e775-1b6c-506b-8c39-7cbf32394762
+
+	/// Without layoffs.
+	measure 'Cheapest way' = SWITCH ( TRUE (), [Hours to cover] = 0, "No change", [_contratacoes] = 0, "Overtime only", [_contratacoes] * [_j] >= [Hours to cover], "Hire " & [_contratacoes], "Hire " & [_contratacoes] & " + overtime" )
+		lineageTag: 046c2d23-c40f-5def-ac25-2fbe97e086b7
+
+	/// Cost of the cheapest way without layoffs.
+	measure 'Extra per month that way' = [_contratacoes] * [_contratar1] + MAX ( 0, [Hours to cover] - [_contratacoes] * [_j] ) * [_hora_extra1]
+		formatString: "R$ "#,0
+		lineageTag: 5fd751ef-da41-5818-b2da-2dd3dccee5c1
+
+	/// Overtime or one hire, whichever is cheaper.
+	measure 'Cost of the hours' = IF ( MAX ( virada[hora] ) <= [_j], MIN ( MAX ( virada[hora] ) * [_hora_extra1], [_contratar1] ) )
+		formatString: "R$ "#,0
+		lineageTag: 4fd10251-89c9-51c1-9934-25dbf0de040c
+
+	measure 'Hours colour' = SWITCH ( TRUE (), MAX ( virada[hora] ) = [_sobra], "#111111", MAX ( virada[hora] ) <= [_virada], "#C9C5C1", "#D62828" )
+		lineageTag: 3824c833-7981-5f74-8d70-3d9f54077693
+
+	partition virada = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "virada.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"hora", Int64.Type}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

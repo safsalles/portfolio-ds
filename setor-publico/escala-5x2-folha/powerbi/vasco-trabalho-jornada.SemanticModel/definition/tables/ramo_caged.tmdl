@@ -1,0 +1,51 @@
+table ramo_caged
+	lineageTag: ddb3b3eb-60e2-57f5-ab06-5b9122959a2c
+
+	column setor
+		dataType: string
+		lineageTag: 7d4dd0e5-51f8-5637-80ff-b1a90ce9ca58
+		summarizeBy: none
+		sourceColumn: setor
+
+	column mes
+		dataType: string
+		lineageTag: dc858dc6-2a27-547c-ab1b-bbb478707071
+		summarizeBy: none
+		sourceColumn: mes
+		sortByColumn: ordem
+
+	column ordem
+		dataType: int64
+		formatString: 0
+		lineageTag: 7a0c818d-2033-5ffc-a545-4fdc2635f774
+		summarizeBy: none
+		sourceColumn: ordem
+
+	column movimento
+		dataType: string
+		lineageTag: ab8ae75c-036b-5d74-9902-f0f6bd5b8abf
+		summarizeBy: none
+		sourceColumn: movimento
+
+	column mil
+		dataType: double
+		lineageTag: bb5c490b-6908-595a-b9c6-f4bdb0f2fc70
+		summarizeBy: none
+		sourceColumn: mil
+
+	measure 'Mil por mês' = SUM ( ramo_caged[mil] )
+		formatString: #,0
+		lineageTag: d11ed83a-5e23-5357-9b9f-84244a370fa7
+
+	partition ramo_caged = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "ramo_caged.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"setor", type text}, {"mes", type text}, {"ordem", Int64.Type}, {"movimento", type text}, {"mil", type number}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

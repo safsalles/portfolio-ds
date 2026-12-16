@@ -1,0 +1,22 @@
+table p_beneficios
+	lineageTag: 5061a91a-1150-5490-a659-10aad45a8f5f
+
+	column beneficios
+		dataType: int64
+		formatString: 0
+		lineageTag: ce497eb7-1ce3-5fac-b3de-36b244376a80
+		summarizeBy: none
+		sourceColumn: beneficios
+
+	partition p_beneficios = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "p_beneficios.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"beneficios", Int64.Type}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,100 @@
+setor,grupo,ordem,serie,valor
+All sectors,1-4,1,Observed,0.08399599655488604
+All sectors,1-4,1,With Brazil's sector mix,0.08220532023088936
+Agriculture,1-4,1,Observed,0.0950381396841907
+Construction,1-4,1,Observed,0.09151449362041324
+Retail and wholesale,1-4,1,Observed,0.08966972356456715
+Lodging and food,1-4,1,Observed,0.08280193875710141
+Industry,1-4,1,Observed,0.08796538410855549
+Transport,1-4,1,Observed,0.08936189134777621
+Other services,1-4,1,Observed,0.07086135201111808
+"Finance, IT and business services",1-4,1,Observed,0.07268671878785547
+Education and health,1-4,1,Observed,0.07284790455876759
+All sectors,5-9,2,Observed,0.08019905324452875
+All sectors,5-9,2,With Brazil's sector mix,0.07828869765253617
+Agriculture,5-9,2,Observed,0.09498240964541843
+Construction,5-9,2,Observed,0.09384555119588556
+Retail and wholesale,5-9,2,Observed,0.09082649482581875
+Lodging and food,5-9,2,Observed,0.08524381223329011
+Industry,5-9,2,Observed,0.08894301456537161
+Transport,5-9,2,Observed,0.08814701319246289
+Other services,5-9,2,Observed,0.06633077319264927
+"Finance, IT and business services",5-9,2,Observed,0.05773881873604295
+Education and health,5-9,2,Observed,0.0692528177211199
+All sectors,10-19,3,Observed,0.07787209971963312
+All sectors,10-19,3,With Brazil's sector mix,0.07480504673920134
+Agriculture,10-19,3,Observed,0.09547186438847995
+Construction,10-19,3,Observed,0.09463600065902099
+Retail and wholesale,10-19,3,Observed,0.0908603665986745
+Lodging and food,10-19,3,Observed,0.08715158060573555
+Industry,10-19,3,Observed,0.08929990135253128
+Transport,10-19,3,Observed,0.08748090731095108
+Other services,10-19,3,Observed,0.059256485913007306
+"Finance, IT and business services",10-19,3,Observed,0.049842940377940945
+Education and health,10-19,3,Observed,0.05764609045280244
+All sectors,20-49,4,Observed,0.07364983832198309
+All sectors,20-49,4,With Brazil's sector mix,0.07205107682822577
+Agriculture,20-49,4,Observed,0.0949457027823255
+Construction,20-49,4,Observed,0.0944462148276878
+Retail and wholesale,20-49,4,Observed,0.089277255837917
+Lodging and food,20-49,4,Observed,0.08815642717257437
+Industry,20-49,4,Observed,0.0857044476612811
+Transport,20-49,4,Observed,0.08600987161345372
+Other services,20-49,4,Observed,0.0509177153585807
+"Finance, IT and business services",20-49,4,Observed,0.05122340376057931
+Education and health,20-49,4,Observed,0.043186320690812616
+All sectors,50-99,5,Observed,0.07061176457410105
+All sectors,50-99,5,With Brazil's sector mix,0.06948131763636761
+Agriculture,50-99,5,Observed,0.09244746076396217
+Construction,50-99,5,Observed,0.09376788188993984
+Retail and wholesale,50-99,5,Observed,0.08727523980290285
+Lodging and food,50-99,5,Observed,0.08611489821127301
+Industry,50-99,5,Observed,0.08212918661340919
+Transport,50-99,5,Observed,0.08272769884695104
+Other services,50-99,5,Observed,0.04538561723252533
+"Finance, IT and business services",50-99,5,Observed,0.05080057583249996
+Education and health,50-99,5,Observed,0.03694575577782339
+All sectors,100-249,6,Observed,0.06503976398565872
+All sectors,100-249,6,With Brazil's sector mix,0.06421057854400171
+Agriculture,100-249,6,Observed,0.09395337544068631
+Construction,100-249,6,Observed,0.09113053393155084
+Retail and wholesale,100-249,6,Observed,0.08538919182926885
+Lodging and food,100-249,6,Observed,0.0865743513560231
+Industry,100-249,6,Observed,0.07553769860347975
+Transport,100-249,6,Observed,0.07665467808341685
+Other services,100-249,6,Observed,0.04301398558045126
+"Finance, IT and business services",100-249,6,Observed,0.04234768465892302
+Education and health,100-249,6,Observed,0.031670603031323866
+All sectors,250-499,7,Observed,0.05840971975994717
+All sectors,250-499,7,With Brazil's sector mix,0.05910872777170568
+Agriculture,250-499,7,Observed,0.08544461630950477
+Construction,250-499,7,Observed,0.08860940985490019
+Retail and wholesale,250-499,7,Observed,0.07922538119194318
+Lodging and food,250-499,7,Observed,0.08265626614347266
+Industry,250-499,7,Observed,0.069723918978255
+Transport,250-499,7,Observed,0.0707434500486346
+Other services,250-499,7,Observed,0.043204312106424364
+"Finance, IT and business services",250-499,7,Observed,0.03740472313897497
+Education and health,250-499,7,Observed,0.027369412313421892
+All sectors,500-999,8,Observed,0.05130911338761662
+All sectors,500-999,8,With Brazil's sector mix,0.05421136071985455
+Agriculture,500-999,8,Observed,0.0902685471086361
+Construction,500-999,8,Observed,0.08737528893684793
+Retail and wholesale,500-999,8,Observed,0.06850252865632274
+Lodging and food,500-999,8,Observed,0.07804554240886358
+Industry,500-999,8,Observed,0.06196613867584555
+Transport,500-999,8,Observed,0.05903234466203527
+Other services,500-999,8,Observed,0.04049225684061394
+"Finance, IT and business services",500-999,8,Observed,0.036434086947224276
+Education and health,500-999,8,Observed,0.0274488616081938
+All sectors,1000+,9,Observed,0.044707251419768466
+All sectors,1000+,9,With Brazil's sector mix,0.049415759644394756
+Agriculture,1000+,9,Observed,0.08155648740256483
+Construction,1000+,9,Observed,0.09011110080014627
+Retail and wholesale,1000+,9,Observed,0.057606038117209185
+Lodging and food,1000+,9,Observed,0.08702715317419066
+Industry,1000+,9,Observed,0.05507994710676007
+Transport,1000+,9,Observed,0.040485023077411475
+Other services,1000+,9,Observed,0.024417538594827284
+"Finance, IT and business services",1000+,9,Observed,0.04136552841884706
+Education and health,1000+,9,Observed,0.017821466139528883

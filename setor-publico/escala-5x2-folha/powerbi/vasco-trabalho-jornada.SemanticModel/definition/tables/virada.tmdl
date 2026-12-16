@@ -1,0 +1,88 @@
+table virada
+	lineageTag: b807483a-6118-5604-9294-de8b2f5700e9
+
+	column hora
+		dataType: int64
+		formatString: 0
+		lineageTag: 8280f100-3f3d-55db-8a9c-b684f1d70948
+		summarizeBy: none
+		sourceColumn: hora
+
+	/// Jornada nova.
+	measure _j = MIN ( SELECTEDVALUE ( p_limite[nova_jornada], 42 ), [_h] )
+		formatString: #,0
+		lineageTag: 04dc4718-7bf4-5b55-9766-6b8cc061ef97
+
+	/// Uma pessoa a mais no mês, com benefícios.
+	measure _contratar1 = [_sal] * [_mult] + SELECTEDVALUE ( p_beneficios[beneficios], 1000 )
+		formatString: "R$ "#,0
+		lineageTag: 2654e2bf-e245-50be-b818-b59485f718ec
+
+	/// Uma hora extra por semana, no mês.
+	measure _hora_extra1 = [_sal] * [_mult] * 1.75000000005 / [_j]
+		formatString: "R$ "#,0
+		lineageTag: cec42d09-bd3d-50ef-ac2f-f934bd4695f7
+
+	/// Horas por semana que a jornada menor deixa descobertas.
+	measure 'Horas para cobrir' = [_n] * ( [_h] - [_j] )
+		formatString: #,0
+		lineageTag: a6993f89-7701-51bf-a36e-ebcebb9e18b8
+
+	/// Horas em que a extra custa o mesmo que contratar.
+	measure _virada = ROUND ( [_contratar1] / [_hora_extra1], 6 )
+		formatString: 0.0
+		lineageTag: ec307db5-4e0c-587a-b166-f95106cdb045
+
+	/// Contratações que enchem a jornada.
+	measure _cheias = IF ( [Horas para cobrir] = 0, 0, INT ( DIVIDE ( [Horas para cobrir] - 1, [_j] ) ) )
+		formatString: #,0
+		lineageTag: 4a8ed5d0-68af-5948-a40e-9d4c1c3f92d4
+
+	/// Última fatia de horas.
+	measure _sobra = [Horas para cobrir] - [_cheias] * [_j]
+		formatString: #,0
+		lineageTag: b9761484-7a6a-5915-a842-53d0b527ef46
+
+	/// Contratações na saída mais barata.
+	measure _contratacoes = IF ( [_virada] >= [_j], 0, [_cheias] + IF ( [_sobra] > [_virada], 1, 0 ) )
+		formatString: #,0
+		lineageTag: 0243a139-aead-55fa-899d-fd532a0438b2
+
+	/// Horas por semana.
+	measure 'Extra compensa até' = INT ( MIN ( [_virada], [_j] ) )
+		formatString: #,0
+		lineageTag: ce6621da-335e-5354-accd-3cd4373fb629
+
+	/// Equipes em que só a hora extra já é mais barata.
+	measure 'Equipe de até' = IF ( [_h] <= [_j], "-", IF ( [_virada] >= [_j], "qualquer", FORMAT ( INT ( [_virada] / ( [_h] - [_j] ) + 0.000001 ), "0" ) ) )
+		lineageTag: 67919704-5ad4-5132-b7e2-64f02b4993bf
+
+	/// Sem demitir.
+	measure 'Saída mais barata' = SWITCH ( TRUE (), [Horas para cobrir] = 0, "Nada muda", [_contratacoes] = 0, "Só hora extra", [_contratacoes] * [_j] >= [Horas para cobrir], "Contratar " & [_contratacoes], "Contratar " & [_contratacoes] & " + extra" )
+		lineageTag: 7290de8a-0315-59da-9f65-cb61ac81e874
+
+	/// Custo da saída mais barata sem demitir.
+	measure 'A mais por mês na saída' = [_contratacoes] * [_contratar1] + MAX ( 0, [Horas para cobrir] - [_contratacoes] * [_j] ) * [_hora_extra1]
+		formatString: "R$ "#,0
+		lineageTag: cc255bde-4b23-5f1f-9953-3f30c353c386
+
+	/// Hora extra ou uma contratação, o que for mais barato.
+	measure 'Custo das horas' = IF ( MAX ( virada[hora] ) <= [_j], MIN ( MAX ( virada[hora] ) * [_hora_extra1], [_contratar1] ) )
+		formatString: "R$ "#,0
+		lineageTag: 29b6a25c-4624-52ee-b498-4a76d2ab9884
+
+	measure 'Cor das horas' = SWITCH ( TRUE (), MAX ( virada[hora] ) = [_sobra], "#111111", MAX ( virada[hora] ) <= [_virada], "#C9C5C1", "#D62828" )
+		lineageTag: 7f0dfc8f-6063-5919-9894-f76153fbdbb6
+
+	partition virada = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "virada.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"hora", Int64.Type}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

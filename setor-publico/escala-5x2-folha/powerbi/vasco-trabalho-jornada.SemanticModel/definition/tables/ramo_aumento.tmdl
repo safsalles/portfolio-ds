@@ -1,0 +1,61 @@
+table ramo_aumento
+	lineageTag: d1afd389-f0ce-57cd-a1f3-aea52a0d1fc5
+
+	column setor
+		dataType: string
+		lineageTag: 498d8f44-9aed-59cc-9715-fbc005916de5
+		summarizeBy: none
+		sourceColumn: setor
+
+	column ramo
+		dataType: string
+		lineageTag: ffe9ec6a-ed12-54df-acdf-9262242fb906
+		summarizeBy: none
+		sourceColumn: ramo
+		sortByColumn: ordem
+
+	column ordem
+		dataType: int64
+		formatString: 0
+		lineageTag: 6a9e4eaf-3cfe-55d3-8e10-820163177d03
+		summarizeBy: none
+		sourceColumn: ordem
+
+	column pct
+		dataType: double
+		lineageTag: e243fefc-a0cc-582f-844a-1fbda17165ff
+		summarizeBy: none
+		sourceColumn: pct
+
+	column tipo
+		dataType: string
+		lineageTag: 73fd40be-8b5f-5cd8-8cda-8b84a4305dca
+		summarizeBy: none
+		sourceColumn: tipo
+
+	column vinculos_mil
+		dataType: double
+		lineageTag: 2f90bbd4-3da9-501f-bdce-3cd45410adf4
+		summarizeBy: none
+		sourceColumn: vinculos_mil
+
+	/// Aumento da folha em 40h, contratando.
+	measure 'Aumento no ramo' = SUM ( ramo_aumento[pct] )
+		formatString: 0.0%
+		lineageTag: f2ea039e-24d2-5ea3-bd81-b0f96e47456e
+
+	measure 'Cor do ramo' = IF ( MAX ( ramo_aumento[tipo] ) = "setor", "#4A4745", "#C9C5C1" )
+		lineageTag: 8213df31-09c4-52de-874f-05b7fc3b5fe0
+
+	partition ramo_aumento = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "ramo_aumento.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"setor", type text}, {"ramo", type text}, {"ordem", Int64.Type}, {"pct", type number}, {"tipo", type text}, {"vinculos_mil", type number}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

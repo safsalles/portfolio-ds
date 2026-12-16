@@ -1,0 +1,6 @@
+chave,saida,ordem
+tudo,Hire for all the hours,1
+parte,"Hire fewer, top up with overtime",2
+mesma,"Keep the team, work overtime",3
+corte,"Cut people, work overtime",4
+corte_dobro,"Cut twice as many, work overtime",5

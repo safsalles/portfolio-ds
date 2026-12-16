@@ -1,0 +1,217 @@
+setor,mes,ordem,movimento,mil
+Agriculture,Sep 25,1,Hires,96.665
+Agriculture,Sep 25,1,Separations,93.495
+Agriculture,Oct 25,2,Hires,94.411
+Agriculture,Oct 25,2,Separations,104.328
+Agriculture,Nov 25,3,Hires,77.356
+Agriculture,Nov 25,3,Separations,93.922
+Agriculture,Dec 25,4,Hires,63.201
+Agriculture,Dec 25,4,Separations,107.034
+Agriculture,Jan 26,5,Hires,113.385
+Agriculture,Jan 26,5,Separations,90.3
+Agriculture,Feb 26,6,Hires,111.197
+Agriculture,Feb 26,6,Separations,103.069
+Agriculture,Mar 26,7,Hires,109.101
+Agriculture,Mar 26,7,Separations,127.195
+Agriculture,Apr 26,8,Hires,97.242
+Agriculture,Apr 26,8,Separations,105.611
+Agriculture,May 26,9,Hires,115.263
+Agriculture,May 26,9,Separations,105.057
+Agriculture,Jun 26,10,Hires,114.801
+Agriculture,Jun 26,10,Separations,91.901
+Agriculture,Jul 26,11,Hires,110.999
+Agriculture,Jul 26,11,Separations,98.471
+Agriculture,Aug 26,12,Hires,96.942
+Agriculture,Aug 26,12,Separations,95.478
+Construction,Sep 25,1,Hires,223.799
+Construction,Sep 25,1,Separations,199.937
+Construction,Oct 25,2,Hires,215.029
+Construction,Oct 25,2,Separations,217.88
+Construction,Nov 25,3,Hires,175.889
+Construction,Nov 25,3,Separations,199.679
+Construction,Dec 25,4,Hires,108.235
+Construction,Dec 25,4,Separations,212.253
+Construction,Jan 26,5,Hires,225.073
+Construction,Jan 26,5,Separations,174.387
+Construction,Feb 26,6,Hires,217.475
+Construction,Feb 26,6,Separations,186.312
+Construction,Mar 26,7,Hires,237.137
+Construction,Mar 26,7,Separations,198.746
+Construction,Apr 26,8,Hires,218.123
+Construction,Apr 26,8,Separations,194.465
+Construction,May 26,9,Hires,211.581
+Construction,May 26,9,Separations,199.431
+Construction,Jun 26,10,Hires,208.989
+Construction,Jun 26,10,Separations,194.76
+Construction,Jul 26,11,Hires,219.421
+Construction,Jul 26,11,Separations,206.664
+Construction,Aug 26,12,Hires,219.292
+Construction,Aug 26,12,Separations,198.18
+Retail and wholesale,Sep 25,1,Hires,531.103
+Retail and wholesale,Sep 25,1,Separations,494.808
+Retail and wholesale,Oct 25,2,Hires,547.183
+Retail and wholesale,Oct 25,2,Separations,521.573
+Retail and wholesale,Nov 25,3,Hires,517.891
+Retail and wholesale,Nov 25,3,Separations,439.621
+Retail and wholesale,Dec 25,4,Hires,424.222
+Retail and wholesale,Dec 25,4,Separations,478.503
+Retail and wholesale,Jan 26,5,Hires,483.703
+Retail and wholesale,Jan 26,5,Separations,540.309
+Retail and wholesale,Feb 26,6,Hires,522.059
+Retail and wholesale,Feb 26,6,Separations,515.85
+Retail and wholesale,Mar 26,7,Hires,579.427
+Retail and wholesale,Mar 26,7,Separations,552.044
+Retail and wholesale,Apr 26,8,Hires,517.595
+Retail and wholesale,Apr 26,8,Separations,525.539
+Retail and wholesale,May 26,9,Hires,502.78
+Retail and wholesale,May 26,9,Separations,502.682
+Retail and wholesale,Jun 26,10,Hires,507.66
+Retail and wholesale,Jun 26,10,Separations,488.328
+Retail and wholesale,Jul 26,11,Hires,512.969
+Retail and wholesale,Jul 26,11,Separations,514.952
+Retail and wholesale,Aug 26,12,Hires,522.34
+Retail and wholesale,Aug 26,12,Separations,505.522
+Lodging and food,Sep 25,1,Hires,147.115
+Lodging and food,Sep 25,1,Separations,131.741
+Lodging and food,Oct 25,2,Hires,148.816
+Lodging and food,Oct 25,2,Separations,138.497
+Lodging and food,Nov 25,3,Hires,134.454
+Lodging and food,Nov 25,3,Separations,120.148
+Lodging and food,Dec 25,4,Hires,114.003
+Lodging and food,Dec 25,4,Separations,134.681
+Lodging and food,Jan 26,5,Hires,134.389
+Lodging and food,Jan 26,5,Separations,142.017
+Lodging and food,Feb 26,6,Hires,155.612
+Lodging and food,Feb 26,6,Separations,138.673
+Lodging and food,Mar 26,7,Hires,159.297
+Lodging and food,Mar 26,7,Separations,149.321
+Lodging and food,Apr 26,8,Hires,143.846
+Lodging and food,Apr 26,8,Separations,139.545
+Lodging and food,May 26,9,Hires,140.329
+Lodging and food,May 26,9,Separations,137.445
+Lodging and food,Jun 26,10,Hires,136.947
+Lodging and food,Jun 26,10,Separations,130.32
+Lodging and food,Jul 26,11,Hires,137.886
+Lodging and food,Jul 26,11,Separations,139.68
+Lodging and food,Aug 26,12,Hires,148.529
+Lodging and food,Aug 26,12,Separations,136.753
+Industry,Sep 25,1,Hires,359.669
+Industry,Sep 25,1,Separations,316.57
+Industry,Oct 25,2,Hires,326.98
+Industry,Oct 25,2,Separations,337.062
+Industry,Nov 25,3,Hires,263.122
+Industry,Nov 25,3,Separations,290.251
+Industry,Dec 25,4,Hires,167.306
+Industry,Dec 25,4,Separations,302.365
+Industry,Jan 26,5,Hires,353.793
+Industry,Jan 26,5,Separations,298.626
+Industry,Feb 26,6,Hires,358.595
+Industry,Feb 26,6,Separations,326.515
+Industry,Mar 26,7,Hires,386.664
+Industry,Mar 26,7,Separations,358.189
+Industry,Apr 26,8,Hires,349.222
+Industry,Apr 26,8,Separations,339.798
+Industry,May 26,9,Hires,329.882
+Industry,May 26,9,Separations,324.863
+Industry,Jun 26,10,Hires,331.149
+Industry,Jun 26,10,Separations,316.593
+Industry,Jul 26,11,Hires,344.08
+Industry,Jul 26,11,Separations,332.725
+Industry,Aug 26,12,Hires,343.875
+Industry,Aug 26,12,Separations,327.097
+Transport,Sep 25,1,Hires,125.484
+Transport,Sep 25,1,Separations,111.378
+Transport,Oct 25,2,Hires,128.042
+Transport,Oct 25,2,Separations,117.882
+Transport,Nov 25,3,Hires,110.697
+Transport,Nov 25,3,Separations,104.282
+Transport,Dec 25,4,Hires,86.09
+Transport,Dec 25,4,Separations,116.716
+Transport,Jan 26,5,Hires,110.398
+Transport,Jan 26,5,Separations,114.707
+Transport,Feb 26,6,Hires,131.37
+Transport,Feb 26,6,Separations,113.462
+Transport,Mar 26,7,Hires,144.997
+Transport,Mar 26,7,Separations,119.571
+Transport,Apr 26,8,Hires,135.342
+Transport,Apr 26,8,Separations,123.082
+Transport,May 26,9,Hires,129.015
+Transport,May 26,9,Separations,122.776
+Transport,Jun 26,10,Hires,133.884
+Transport,Jun 26,10,Separations,117.627
+Transport,Jul 26,11,Hires,137.564
+Transport,Jul 26,11,Separations,122.314
+Transport,Aug 26,12,Hires,137.915
+Transport,Aug 26,12,Separations,121.034
+Other services,Sep 25,1,Hires,59.694
+Other services,Sep 25,1,Separations,52.431
+Other services,Oct 25,2,Hires,70.492
+Other services,Oct 25,2,Separations,56.787
+Other services,Nov 25,3,Hires,50.202
+Other services,Nov 25,3,Separations,46.318
+Other services,Dec 25,4,Hires,41.537
+Other services,Dec 25,4,Separations,57.752
+Other services,Jan 26,5,Hires,59.198
+Other services,Jan 26,5,Separations,53.124
+Other services,Feb 26,6,Hires,70.593
+Other services,Feb 26,6,Separations,55.4
+Other services,Mar 26,7,Hires,69.369
+Other services,Mar 26,7,Separations,59.448
+Other services,Apr 26,8,Hires,62.081
+Other services,Apr 26,8,Separations,54.996
+Other services,May 26,9,Hires,58.127
+Other services,May 26,9,Separations,54.586
+Other services,Jun 26,10,Hires,56.6
+Other services,Jun 26,10,Separations,52.338
+Other services,Jul 26,11,Hires,58.513
+Other services,Jul 26,11,Separations,58.325
+Other services,Aug 26,12,Hires,61.446
+Other services,Aug 26,12,Separations,52.858
+"Finance, IT and business services",Sep 25,1,Hires,568.936
+"Finance, IT and business services",Sep 25,1,Separations,516.046
+"Finance, IT and business services",Oct 25,2,Hires,578.884
+"Finance, IT and business services",Oct 25,2,Separations,543.357
+"Finance, IT and business services",Nov 25,3,Hires,518.118
+"Finance, IT and business services",Nov 25,3,Separations,472.375
+"Finance, IT and business services",Dec 25,4,Hires,418.258
+"Finance, IT and business services",Dec 25,4,Separations,508.532
+"Finance, IT and business services",Jan 26,5,Hires,552.297
+"Finance, IT and business services",Jan 26,5,Separations,513.616
+"Finance, IT and business services",Feb 26,6,Hires,560.459
+"Finance, IT and business services",Feb 26,6,Separations,512.231
+"Finance, IT and business services",Mar 26,7,Hires,616.102
+"Finance, IT and business services",Mar 26,7,Separations,559.0
+"Finance, IT and business services",Apr 26,8,Hires,554.407
+"Finance, IT and business services",Apr 26,8,Separations,537.307
+"Finance, IT and business services",May 26,9,Hires,542.296
+"Finance, IT and business services",May 26,9,Separations,530.074
+"Finance, IT and business services",Jun 26,10,Hires,554.137
+"Finance, IT and business services",Jun 26,10,Separations,520.39
+"Finance, IT and business services",Jul 26,11,Hires,566.603
+"Finance, IT and business services",Jul 26,11,Separations,556.809
+"Finance, IT and business services",Aug 26,12,Hires,556.164
+"Finance, IT and business services",Aug 26,12,Separations,529.006
+Education and health,Sep 25,1,Hires,172.057
+Education and health,Sep 25,1,Separations,157.598
+Education and health,Oct 25,2,Hires,155.914
+Education and health,Oct 25,2,Separations,143.914
+Education and health,Nov 25,3,Hires,127.745
+Education and health,Nov 25,3,Separations,123.342
+Education and health,Dec 25,4,Hires,97.56
+Education and health,Dec 25,4,Separations,195.927
+Education and health,Jan 26,5,Hires,167.275
+Education and health,Jan 26,5,Separations,159.604
+Education and health,Feb 26,6,Hires,231.858
+Education and health,Feb 26,6,Separations,167.708
+Education and health,Mar 26,7,Hires,211.733
+Education and health,Mar 26,7,Separations,167.503
+Education and health,Apr 26,8,Hires,183.06
+Education and health,Apr 26,8,Separations,156.128
+Education and health,May 26,9,Hires,170.76
+Education and health,May 26,9,Separations,151.284
+Education and health,Jun 26,10,Hires,169.085
+Education and health,Jun 26,10,Separations,156.258
+Education and health,Jul 26,11,Hires,169.041
+Education and health,Jul 26,11,Separations,168.608
+Education and health,Aug 26,12,Hires,200.611
+Education and health,Aug 26,12,Separations,155.967

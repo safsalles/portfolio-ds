@@ -41,3 +41,15 @@ O Tableau Public só garante a lista oficial de fontes, e Georgia e Trebuchet MS
 2. Confirme que títulos estão em Georgia e o resto em Trebuchet MS, sem troca por fonte padrão do navegador (serifa/sem serifa genérica).
 3. Confirme também que o fundo `#F5F2EF`, as cores da paleta e a ausência de bordas/sombras sobreviveram.
 4. Se alguma fonte foi trocada, volte ao passo 2, republique e confira de novo.
+
+## Parâmetro e filtro sem "(Tudo)"
+- `Parametro` + `Painel.parametro` + `Painel.acao`: clicar numa marca troca o parâmetro (a página de detalhe filtra por um `Calc` que usa `param.ref`).
+- `Painel.filtro(..., tudo=False)`: tira o "(Tudo)". Use sempre que somar as opções der número errado.
+
+## Link, eixo contínuo e planilhas lado a lado
+- `Painel.link(planilha, fonte.d("url"), "Abrir")`: clicar na marca abre o endereço. O campo da URL precisa estar na
+  planilha (ponha em `detalhe`). Gera `<action><link expression='<campo>' .../></action>`.
+- `fonte.continua("ano")`: dimensão contínua (eixo de anos numa linha), sem virar soma.
+- `Planilha(cabecalho=False)`: esconde os rótulos das linhas. Use para pôr duas planilhas lado a lado com a mesma
+  ordem (ex.: % e R$ do mesmo ranking); só a da esquerda mostra os nomes.
+- Os rótulos das linhas saem em cinza-texto (#4A4745) em todas as planilhas que não são KPI nem tabela.

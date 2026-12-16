@@ -1,0 +1,45 @@
+table conf_pontos
+	lineageTag: 39d29db7-a35d-502d-80d9-4708e8ffbfdf
+
+	column indicador
+		dataType: string
+		lineageTag: a9191e12-8ccc-568e-9bbd-8be52c54a244
+		summarizeBy: none
+		sourceColumn: indicador
+		sortByColumn: ordem
+
+	column ordem
+		dataType: int64
+		formatString: 0
+		lineageTag: 8146fa20-d042-5d75-8f60-3b6256f5be1a
+		summarizeBy: none
+		sourceColumn: ordem
+
+	column quem
+		dataType: string
+		lineageTag: ab6b8175-01e8-5d6c-944b-ea083d0caeaa
+		summarizeBy: none
+		sourceColumn: quem
+
+	column valor
+		dataType: double
+		lineageTag: 04aa5851-996f-5c2b-b5cb-ade27876fadf
+		summarizeBy: none
+		sourceColumn: valor
+
+	measure 'Indicator value' = SUM ( conf_pontos[valor] )
+		formatString: 0.0%
+		lineageTag: 22c7ece5-ff3c-54e8-a824-a641758e1e0e
+
+	partition conf_pontos = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "conf_pontos.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"indicador", type text}, {"ordem", Int64.Type}, {"quem", type text}, {"valor", type number}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

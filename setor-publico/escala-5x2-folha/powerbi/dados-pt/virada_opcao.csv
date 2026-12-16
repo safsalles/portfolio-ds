@@ -1,0 +1,6 @@
+chave,saida,ordem
+tudo,Contratar para todas as horas,1
+parte,Contratar menos e completar com extra,2
+mesma,Manter a equipe e fazer extra,3
+corte,Cortar gente e fazer extra,4
+corte_dobro,Cortar o dobro e fazer extra,5

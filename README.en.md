@@ -45,6 +45,7 @@ Data analyst with a master's degree, focused on retail, operations and data-driv
 | Project | What it does | Technologies | Data |
 | --- | --- | --- | --- |
 | [How Brazil's Congress Really Votes](setor-publico/votacao-camara-kmeans/README.en.md) | Redoes the ENMC 2019 paper: clusters 498 deputies by 195 votes in 2016 and shows votes split into 2 blocs, not 25 parties; a decision tree singles out PEC 241 as the key vote | Python, scikit-learn, k-means, decision tree | Real (2016 votes) |
+| [What ending Brazil's 6-day week costs](setor-publico/escala-5x2-folha/README.en.md) | Measures how much payroll rises when the work week drops from 44h to 40h (Amendment 141/2026), by sector, industry, firm size and state, from RAIS, CAGED and PNAD Contínua microdata; checked against Ipea, Dieese, Unicamp and CNI studies. Tableau and Power BI dashboards with a firm simulator | Python, pandas, public microdata, Tableau, Power BI, pytest | Real public data, fictional brand |
 
 ### Group Formation Method
 

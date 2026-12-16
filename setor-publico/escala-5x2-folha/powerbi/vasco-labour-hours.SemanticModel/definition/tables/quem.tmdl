@@ -1,0 +1,81 @@
+table quem
+	lineageTag: f13a5119-f696-5e09-8a9a-726bada35cae
+
+	column bloco
+		dataType: string
+		lineageTag: 28274c30-cb21-5a60-9ae4-67c31bd453da
+		summarizeBy: none
+		sourceColumn: bloco
+
+	column grupo
+		dataType: string
+		lineageTag: fc23c5aa-a0e6-59a2-a8bd-7b3a8250c1a1
+		summarizeBy: none
+		sourceColumn: grupo
+		sortByColumn: ordem_geral
+
+	column ordem_bloco
+		dataType: int64
+		formatString: 0
+		lineageTag: c4dbe048-7f3b-5764-a6a5-0209e83840c3
+		summarizeBy: none
+		sourceColumn: ordem_bloco
+
+	column ordem
+		dataType: int64
+		formatString: 0
+		lineageTag: 2627c954-a81c-5e62-9a1c-4826dee0cbf9
+		summarizeBy: none
+		sourceColumn: ordem
+
+	column pct44
+		dataType: double
+		lineageTag: 25e108c2-13f3-5a76-b8f3-6d4880fbecfa
+		summarizeBy: none
+		sourceColumn: pct44
+
+	column salh44
+		dataType: double
+		lineageTag: 85328dde-683f-570a-b516-6b9d4f73e488
+		summarizeBy: none
+		sourceColumn: salh44
+
+	column salh_menos
+		dataType: double
+		lineageTag: 05c49a19-6590-5ce9-add8-ff34c025af2b
+		summarizeBy: none
+		sourceColumn: salh_menos
+
+	column destaque
+		dataType: string
+		lineageTag: bcde7e27-dcb4-501f-9088-76143a094f43
+		summarizeBy: none
+		sourceColumn: destaque
+
+	column ordem_geral
+		dataType: int64
+		formatString: 0
+		lineageTag: 2001bee5-4692-5a34-ae69-77f0e065fd9e
+		summarizeBy: none
+		sourceColumn: ordem_geral
+
+	/// Share of the group on 44h.
+	measure 'Group on 44h' = SUM ( quem[pct44] )
+		formatString: 0%
+		lineageTag: 336cc059-4b5a-52b7-afa2-5b536cd9c01e
+
+	measure 'Group colour' = IF ( MAX ( quem[destaque] ) = "sim", "#D62828", "#C9C5C1" )
+		lineageTag: d6bfca9d-edce-5465-96cd-749c80059c2c
+
+	partition quem = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "quem.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"bloco", type text}, {"grupo", type text}, {"ordem_bloco", Int64.Type}, {"ordem", Int64.Type}, {"pct44", type number}, {"salh44", type number}, {"salh_menos", type number}, {"destaque", type text}, {"ordem_geral", Int64.Type}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

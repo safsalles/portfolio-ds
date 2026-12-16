@@ -1,0 +1,6 @@
+expression PastaDados = "C:\caminho\para\escala-5x2-folha\powerbi\dados-pt\"
+	lineageTag: ab26465a-0be1-5319-a289-e1fb3cd981bd
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Text

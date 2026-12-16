@@ -1,0 +1,22 @@
+table p_pessoas
+	lineageTag: 8e00a006-ba1c-5d77-b8f0-b914703b543a
+
+	column pessoas
+		dataType: int64
+		formatString: 0
+		lineageTag: db43aae8-5b63-58d5-b2e8-d9d672d9e105
+		summarizeBy: none
+		sourceColumn: pessoas
+
+	partition p_pessoas = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "p_pessoas.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"pessoas", Int64.Type}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

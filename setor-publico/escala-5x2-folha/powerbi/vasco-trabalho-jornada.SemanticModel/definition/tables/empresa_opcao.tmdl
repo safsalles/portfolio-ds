@@ -1,0 +1,34 @@
+table empresa_opcao
+	lineageTag: 7ef54023-e29d-5d94-8b9c-d128c695d460
+
+	column opcao
+		dataType: string
+		lineageTag: d04fee12-3cad-5049-b405-8f0335e4a6c3
+		summarizeBy: none
+		sourceColumn: opcao
+		sortByColumn: ordem
+
+	column ordem
+		dataType: int64
+		formatString: 0
+		lineageTag: b215cbe8-fb7e-5777-81c6-2d6980ef6145
+		summarizeBy: none
+		sourceColumn: ordem
+
+	/// Contratando gente inteira ou pagando hora extra.
+	measure 'A mais na opção' = IF ( MAX ( empresa_opcao[ordem] ) = 1, CEILING ( ROUND ( [_n] * [_f40], 6 ), 1 ) * [_sal] * [_mult], [_base] * [_f40] * 1.75000000005 )
+		formatString: "R$ "#,0
+		lineageTag: 031826b6-9643-5dbe-be78-e8245ebbf47e
+
+	partition empresa_opcao = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "empresa_opcao.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"opcao", type text}, {"ordem", Int64.Type}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

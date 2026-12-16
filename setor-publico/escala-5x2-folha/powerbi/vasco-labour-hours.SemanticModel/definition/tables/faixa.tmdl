@@ -1,0 +1,49 @@
+table faixa
+	lineageTag: 21e1ff86-ee01-5562-af08-b7aa7a82ffb9
+
+	column grupo
+		dataType: string
+		lineageTag: 13277930-bfd3-5f20-8621-313672546592
+		summarizeBy: none
+		sourceColumn: grupo
+		sortByColumn: ordem
+
+	column ordem
+		dataType: int64
+		formatString: 0
+		lineageTag: e6ede806-0cad-55e4-bd45-c09ad23b582a
+		summarizeBy: none
+		sourceColumn: ordem
+
+	column pct44
+		dataType: double
+		lineageTag: 6709e391-7363-5ed1-a476-fc1541f1a2c3
+		summarizeBy: none
+		sourceColumn: pct44
+
+	column destaque
+		dataType: string
+		lineageTag: 7b1a1ce7-4878-5c78-8ed2-8f423919b510
+		summarizeBy: none
+		sourceColumn: destaque
+
+	/// Share of the pay band on 44h.
+	measure 'Band on 44h' = SUM ( faixa[pct44] )
+		formatString: 0%
+		lineageTag: 804eae12-6fc5-5b2d-a501-08d8d8013481
+
+	measure 'Band colour' = IF ( MAX ( faixa[destaque] ) = "sim", "#D62828", "#C9C5C1" )
+		lineageTag: 4e62af13-77ca-55fd-b5a7-be0351ae9e77
+
+	partition faixa = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "faixa.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"grupo", type text}, {"ordem", Int64.Type}, {"pct44", type number}, {"destaque", type text}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

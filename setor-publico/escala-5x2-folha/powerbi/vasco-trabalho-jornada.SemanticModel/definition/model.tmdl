@@ -1,0 +1,48 @@
+model Model
+	culture: pt-BR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: pt-BR
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["PastaDados","setores","composicao","indicadores","salarios_setor","quem","faixa","sexo_setor","porte","porte_fatia","simples","ramo_aumento","ramo_horas","ramo_caged","ramo_kpi","estados","paises_mapa","paises_serie","empresa_linha","empresa_conta","empresa_opcao","empresa","virada","virada_opcao","conf_faixas","conf_pontos","links","dim_setor","dim_setor_porte","p_pessoas","p_salario","p_horas","p_limite","p_beneficios","p_regime","resumo"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table setores
+ref table composicao
+ref table indicadores
+ref table salarios_setor
+ref table quem
+ref table faixa
+ref table sexo_setor
+ref table porte
+ref table porte_fatia
+ref table simples
+ref table ramo_aumento
+ref table ramo_horas
+ref table ramo_caged
+ref table ramo_kpi
+ref table estados
+ref table paises_mapa
+ref table paises_serie
+ref table empresa_linha
+ref table empresa_conta
+ref table empresa_opcao
+ref table empresa
+ref table virada
+ref table virada_opcao
+ref table conf_faixas
+ref table conf_pontos
+ref table links
+ref table dim_setor
+ref table dim_setor_porte
+ref table p_pessoas
+ref table p_salario
+ref table p_horas
+ref table p_limite
+ref table p_beneficios
+ref table p_regime
+ref table resumo

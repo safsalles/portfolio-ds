@@ -1,0 +1,67 @@
+table empresa_conta
+	lineageTag: 178d569c-8741-5344-91f2-84a5302ca23a
+
+	column componente
+		dataType: string
+		lineageTag: 5091aee6-4b11-543e-8d44-bcaeb1f0d790
+		summarizeBy: none
+		sourceColumn: componente
+		sortByColumn: ordem
+
+	column ordem
+		dataType: int64
+		formatString: 0
+		lineageTag: 19a6e0b8-984c-5a14-9b14-2f7ba6714904
+		summarizeBy: none
+		sourceColumn: ordem
+
+	column destaque
+		dataType: string
+		lineageTag: 8bfcc90a-3f84-5ca2-89a1-63107e05f1e1
+		summarizeBy: none
+		sourceColumn: destaque
+
+	column c_geral
+		dataType: double
+		lineageTag: 0fa8c14e-d1e2-5bee-b76f-00e0836d0b10
+		summarizeBy: none
+		sourceColumn: c_geral
+
+	column c_simples
+		dataType: double
+		lineageTag: 65843871-428f-5c26-b280-065cf89e395c
+		summarizeBy: none
+		sourceColumn: c_simples
+
+	column c_simples_anexo_iv
+		dataType: double
+		lineageTag: e655be2f-fe7b-5672-98c9-9dcdc960f8e0
+		summarizeBy: none
+		sourceColumn: c_simples_anexo_iv
+
+	column c_domestico
+		dataType: double
+		lineageTag: a7184ed4-7c4b-52d5-9b89-da9c19bbc7f7
+		summarizeBy: none
+		sourceColumn: c_domestico
+
+	/// Partes do custo mensal.
+	measure 'Parte do custo' = ( SWITCH ( SELECTEDVALUE ( p_regime[chave], "geral" ), "geral", SUM ( empresa_conta[c_geral] ), "simples", SUM ( empresa_conta[c_simples] ), "simples_anexo_iv", SUM ( empresa_conta[c_simples_anexo_iv] ), "domestico", SUM ( empresa_conta[c_domestico] ) ) ) * [_n] * [_sal] * IF ( MAX ( empresa_conta[ordem] ) = 4, [_f40], 1 )
+		formatString: "R$ "#,0
+		lineageTag: 18ae2801-4f0c-5c3e-8103-adcb48510dd5
+
+	measure 'Cor da parte' = IF ( MAX ( empresa_conta[destaque] ) = "sim", "#D62828", "#C9C5C1" )
+		lineageTag: 70551cd8-463e-5a80-84a5-56efebc7e3c9
+
+	partition empresa_conta = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "empresa_conta.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"componente", type text}, {"ordem", Int64.Type}, {"destaque", type text}, {"c_geral", type number}, {"c_simples", type number}, {"c_simples_anexo_iv", type number}, {"c_domestico", type number}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,326 @@
+setor,ramo,ordem,faixa,ordem_faixa,parcela
+Agricultura,Todo o setor,0,30h ou menos,1,0.009619534426329917
+Agricultura,Todo o setor,0,31 a 36h,2,0.008513645254572851
+Agricultura,Todo o setor,0,37 a 40h,3,0.024432210978700575
+Agricultura,Todo o setor,0,41 a 43h,4,0.009838443770072598
+Agricultura,Todo o setor,0,44h,5,0.9475961655703241
+Agricultura,Agricultura e pecuária,1,30h ou menos,1,0.009880367741618688
+Agricultura,Agricultura e pecuária,1,31 a 36h,2,0.005773700047300955
+Agricultura,Agricultura e pecuária,1,37 a 40h,3,0.020339410770570478
+Agricultura,Agricultura e pecuária,1,41 a 43h,4,0.008156773142505161
+Agricultura,Agricultura e pecuária,1,44h,5,0.9558497482980047
+Agricultura,Pesca e aquicultura,2,30h ou menos,1,0.013140009062075216
+Agricultura,Pesca e aquicultura,2,31 a 36h,2,0.03544278306398832
+Agricultura,Pesca e aquicultura,2,37 a 40h,3,0.045310376076121435
+Agricultura,Pesca e aquicultura,2,41 a 43h,4,0.010723455671348739
+Agricultura,Pesca e aquicultura,2,44h,5,0.8953833761264663
+Agricultura,Produção florestal,3,30h ou menos,1,0.005981705640636959
+Agricultura,Produção florestal,3,31 a 36h,2,0.037294634298579994
+Agricultura,Produção florestal,3,37 a 40h,3,0.07027946825980666
+Agricultura,Produção florestal,3,41 a 43h,4,0.029811929230106185
+Agricultura,Produção florestal,3,44h,5,0.8566322625708702
+Construção,Todo o setor,0,30h ou menos,1,0.008873386914195156
+Construção,Todo o setor,0,31 a 36h,2,0.010314551731944758
+Construção,Todo o setor,0,37 a 40h,3,0.02739840389404573
+Construção,Todo o setor,0,41 a 43h,4,0.014068867443966493
+Construção,Todo o setor,0,44h,5,0.9393447900158478
+Construção,Edifícios,1,30h ou menos,1,0.009642678696858005
+Construção,Edifícios,1,31 a 36h,2,0.007779857636299123
+Construção,Edifícios,1,37 a 40h,3,0.020714606399849383
+Construção,Edifícios,1,41 a 43h,4,0.01420559461827556
+Construção,Edifícios,1,44h,5,0.947657262648718
+Construção,Serviços de obra (acabamento etc.),2,30h ou menos,1,0.010195857558521364
+Construção,Serviços de obra (acabamento etc.),2,31 a 36h,2,0.01254333213192513
+Construção,Serviços de obra (acabamento etc.),2,37 a 40h,3,0.03422437191394835
+Construção,Serviços de obra (acabamento etc.),2,41 a 43h,4,0.01173842366136681
+Construção,Serviços de obra (acabamento etc.),2,44h,5,0.9312980147342383
+Construção,Infraestrutura,3,30h ou menos,1,0.006136729128566293
+Construção,Infraestrutura,3,31 a 36h,2,0.011196155977794593
+Construção,Infraestrutura,3,37 a 40h,3,0.028551106311563608
+Construção,Infraestrutura,3,41 a 43h,4,0.016751401466429054
+Construção,Infraestrutura,3,44h,5,0.9373646071156464
+Comércio,Todo o setor,0,30h ou menos,1,0.016428659393991234
+Comércio,Todo o setor,0,31 a 36h,2,0.01955665032433218
+Comércio,Todo o setor,0,37 a 40h,3,0.026115066349402832
+Comércio,Todo o setor,0,41 a 43h,4,0.019589814136139132
+Comércio,Todo o setor,0,44h,5,0.9183098097961346
+Comércio,Veículos e peças,1,30h ou menos,1,0.012529413916831676
+Comércio,Veículos e peças,1,31 a 36h,2,0.005860028572881819
+Comércio,Veículos e peças,1,37 a 40h,3,0.018304669729789058
+Comércio,Veículos e peças,1,41 a 43h,4,0.016902795984091275
+Comércio,Veículos e peças,1,44h,5,0.9464030917964061
+Comércio,Varejo,2,30h ou menos,1,0.018182353456483932
+Comércio,Varejo,2,31 a 36h,2,0.024785841175651163
+Comércio,Varejo,2,37 a 40h,3,0.02119745120481841
+Comércio,Varejo,2,41 a 43h,4,0.017752815120438758
+Comércio,Varejo,2,44h,5,0.9180815390426077
+Comércio,Atacado,3,30h ou menos,1,0.012541643142617943
+Comércio,Atacado,3,31 a 36h,2,0.009116012925297866
+Comércio,Atacado,3,37 a 40h,3,0.04742696061690093
+Comércio,Atacado,3,41 a 43h,4,0.02742288614426508
+Comércio,Atacado,3,44h,5,0.9034924971709182
+Alojamento e alimentação,Todo o setor,0,30h ou menos,1,0.028379273591260003
+Alojamento e alimentação,Todo o setor,0,31 a 36h,2,0.05902579883496296
+Alojamento e alimentação,Todo o setor,0,37 a 40h,3,0.024054332620297107
+Alojamento e alimentação,Todo o setor,0,41 a 43h,4,0.036851513289860326
+Alojamento e alimentação,Todo o setor,0,44h,5,0.8516890816636196
+Alojamento e alimentação,Hotéis,1,30h ou menos,1,0.01609929250838674
+Alojamento e alimentação,Hotéis,1,31 a 36h,2,0.05047748238039926
+Alojamento e alimentação,Hotéis,1,37 a 40h,3,0.019250919901552258
+Alojamento e alimentação,Hotéis,1,41 a 43h,4,0.024747314753894183
+Alojamento e alimentação,Hotéis,1,44h,5,0.8894249904557675
+Alojamento e alimentação,Restaurantes e bares,2,30h ou menos,1,0.03090974521777701
+Alojamento e alimentação,Restaurantes e bares,2,31 a 36h,2,0.06078730580283042
+Alojamento e alimentação,Restaurantes e bares,2,37 a 40h,3,0.02504414681571041
+Alojamento e alimentação,Restaurantes e bares,2,41 a 43h,4,0.03934576232414503
+Alojamento e alimentação,Restaurantes e bares,2,44h,5,0.8439130398395371
+Indústria,Todo o setor,0,30h ou menos,1,0.008414579532425633
+Indústria,Todo o setor,0,31 a 36h,2,0.027891679115924706
+Indústria,Todo o setor,0,37 a 40h,3,0.07213216872293361
+Indústria,Todo o setor,0,41 a 43h,4,0.039001333443898105
+Indústria,Todo o setor,0,44h,5,0.8525602391848179
+Indústria,Móveis,1,30h ou menos,1,0.009751324358065932
+Indústria,Móveis,1,31 a 36h,2,0.004382659813371424
+Indústria,Móveis,1,37 a 40h,3,0.009320181604825799
+Indústria,Móveis,1,41 a 43h,4,0.016214716589248425
+Indústria,Móveis,1,44h,5,0.9603311176344884
+Indústria,Couro e calçados,2,30h ou menos,1,0.006364509877367555
+Indústria,Couro e calçados,2,31 a 36h,2,0.00947836424930378
+Indústria,Couro e calçados,2,37 a 40h,3,0.004416722309984854
+Indústria,Couro e calçados,2,41 a 43h,4,0.029614188231845348
+Indústria,Couro e calçados,2,44h,5,0.9501262153314984
+Indústria,Vestuário,3,30h ou menos,1,0.014454693222098192
+Indústria,Vestuário,3,31 a 36h,2,0.005219043142784404
+Indústria,Vestuário,3,37 a 40h,3,0.013338425082740928
+Indústria,Vestuário,3,41 a 43h,4,0.037146270293558936
+Indústria,Vestuário,3,44h,5,0.9298415682588176
+Indústria,Alimentos,4,30h ou menos,1,0.007312142788161857
+Indústria,Alimentos,4,31 a 36h,2,0.020185486773833874
+Indústria,Alimentos,4,37 a 40h,3,0.01692174481795914
+Indústria,Alimentos,4,41 a 43h,4,0.02161488283890679
+Indústria,Alimentos,4,44h,5,0.9339657427811383
+Indústria,Resíduos e reciclagem,5,30h ou menos,1,0.010849524620513737
+Indústria,Resíduos e reciclagem,5,31 a 36h,2,0.02693373578708473
+Indústria,Resíduos e reciclagem,5,37 a 40h,3,0.033358296617031546
+Indústria,Resíduos e reciclagem,5,41 a 43h,4,0.016460561179686223
+Indústria,Resíduos e reciclagem,5,44h,5,0.9123978817956837
+Indústria,Produtos de metal,6,30h ou menos,1,0.008175232636902938
+Indústria,Produtos de metal,6,31 a 36h,2,0.008034684224807185
+Indústria,Produtos de metal,6,37 a 40h,3,0.024459327827219154
+Indústria,Produtos de metal,6,41 a 43h,4,0.02630597779725501
+Indústria,Produtos de metal,6,44h,5,0.9330247775138157
+Indústria,Têxteis,7,30h ou menos,1,0.007862805743800702
+Indústria,Têxteis,7,31 a 36h,2,0.01141238861984543
+Indústria,Têxteis,7,37 a 40h,3,0.028684467025334427
+Indústria,Têxteis,7,41 a 43h,4,0.05189298295432742
+Indústria,Têxteis,7,44h,5,0.900147355656692
+Indústria,"Cimento, vidro e cerâmica",8,30h ou menos,1,0.008372560557026577
+Indústria,"Cimento, vidro e cerâmica",8,31 a 36h,2,0.02556143963910954
+Indústria,"Cimento, vidro e cerâmica",8,37 a 40h,3,0.034215945866431306
+Indústria,"Cimento, vidro e cerâmica",8,41 a 43h,4,0.02070216730410905
+Indústria,"Cimento, vidro e cerâmica",8,44h,5,0.9111478866333236
+Indústria,Borracha e plástico,9,30h ou menos,1,0.005264777416676151
+Indústria,Borracha e plástico,9,31 a 36h,2,0.03022294161534668
+Indústria,Borracha e plástico,9,37 a 40h,3,0.029736086698112014
+Indústria,Borracha e plástico,9,41 a 43h,4,0.04308560637674562
+Indústria,Borracha e plástico,9,44h,5,0.8916905878931195
+Indústria,Máquinas,10,30h ou menos,1,0.008181096509634783
+Indústria,Máquinas,10,31 a 36h,2,0.0034610386655407966
+Indústria,Máquinas,10,37 a 40h,3,0.031336431160977486
+Indústria,Máquinas,10,41 a 43h,4,0.05019390917870488
+Indústria,Máquinas,10,44h,5,0.906827524485142
+Indústria,Manutenção de máquinas,11,30h ou menos,1,0.015166764656057239
+Indústria,Manutenção de máquinas,11,31 a 36h,2,0.012565893713067135
+Indústria,Manutenção de máquinas,11,37 a 40h,3,0.05060570730070785
+Indústria,Manutenção de máquinas,11,41 a 43h,4,0.05051602209577716
+Indústria,Manutenção de máquinas,11,44h,5,0.8711456122343906
+Indústria,Metalurgia,12,30h ou menos,1,0.00314690250977999
+Indústria,Metalurgia,12,31 a 36h,2,0.09107800766004345
+Indústria,Metalurgia,12,37 a 40h,3,0.10044584913995291
+Indústria,Metalurgia,12,41 a 43h,4,0.08249803033960133
+Indústria,Metalurgia,12,44h,5,0.7228312103506224
+Indústria,Veículos,13,30h ou menos,1,0.003286942843953564
+Indústria,Veículos,13,31 a 36h,2,0.016387696831882917
+Indústria,Veículos,13,37 a 40h,3,0.16802518422267435
+Indústria,Veículos,13,41 a 43h,4,0.09478919112995605
+Indústria,Veículos,13,44h,5,0.7175109849715331
+Indústria,Químicos,14,30h ou menos,1,0.005651393234274488
+Indústria,Químicos,14,31 a 36h,2,0.06298177967858498
+Indústria,Químicos,14,37 a 40h,3,0.11784047890135894
+Indústria,Químicos,14,41 a 43h,4,0.04265015898530064
+Indústria,Químicos,14,44h,5,0.770876189200481
+Transporte,Todo o setor,0,30h ou menos,1,0.020618649375088022
+Transporte,Todo o setor,0,31 a 36h,2,0.04628184114560704
+Transporte,Todo o setor,0,37 a 40h,3,0.06127051452234911
+Transporte,Todo o setor,0,41 a 43h,4,0.06323020013364217
+Transporte,Todo o setor,0,44h,5,0.8085987948233136
+Transporte,Correio e entregas,1,30h ou menos,1,0.02063064119095065
+Transporte,Correio e entregas,1,31 a 36h,2,0.015748791604321955
+Transporte,Correio e entregas,1,37 a 40h,3,0.0646776117550525
+Transporte,Correio e entregas,1,41 a 43h,4,0.008274321333268978
+Transporte,Correio e entregas,1,44h,5,0.890668634116406
+Transporte,Transporte terrestre,2,30h ou menos,1,0.015073666030437647
+Transporte,Transporte terrestre,2,31 a 36h,2,0.020954913602351233
+Transporte,Transporte terrestre,2,37 a 40h,3,0.047992711517997395
+Transporte,Transporte terrestre,2,41 a 43h,4,0.06762642940391535
+Transporte,Transporte terrestre,2,44h,5,0.8483522794452983
+Transporte,Armazéns e apoio,3,30h ou menos,1,0.02759507880541241
+Transporte,Armazéns e apoio,3,31 a 36h,2,0.09727119308079438
+Transporte,Armazéns e apoio,3,37 a 40h,3,0.1046488412741464
+Transporte,Armazéns e apoio,3,41 a 43h,4,0.05098431425730043
+Transporte,Armazéns e apoio,3,44h,5,0.7195005725823463
+Transporte,Transporte aquaviário,4,30h ou menos,1,0.005252413558457024
+Transporte,Transporte aquaviário,4,31 a 36h,2,0.05764896014970442
+Transporte,Transporte aquaviário,4,37 a 40h,3,0.13822140943307956
+Transporte,Transporte aquaviário,4,41 a 43h,4,0.04918555692595585
+Transporte,Transporte aquaviário,4,44h,5,0.7496916599328032
+Transporte,Transporte aéreo,5,30h ou menos,1,0.16433252450371616
+Transporte,Transporte aéreo,5,31 a 36h,2,0.5201857123750931
+Transporte,Transporte aéreo,5,37 a 40h,3,0.023271365520930856
+Transporte,Transporte aéreo,5,41 a 43h,4,0.1932211161848717
+Transporte,Transporte aéreo,5,44h,5,0.09898928141538814
+Outros serviços,Todo o setor,0,30h ou menos,1,0.13577730051704345
+Outros serviços,Todo o setor,0,31 a 36h,2,0.07248249082640926
+Outros serviços,Todo o setor,0,37 a 40h,3,0.17646962851777911
+Outros serviços,Todo o setor,0,41 a 43h,4,0.024148717477136476
+Outros serviços,Todo o setor,0,44h,5,0.5911218626616317
+Outros serviços,"Salões, lavanderias e outros",1,30h ou menos,1,0.033237977288981146
+Outros serviços,"Salões, lavanderias e outros",1,31 a 36h,2,0.05167977812276509
+Outros serviços,"Salões, lavanderias e outros",1,37 a 40h,3,0.04160198154511678
+Outros serviços,"Salões, lavanderias e outros",1,41 a 43h,4,0.022109229185926844
+Outros serviços,"Salões, lavanderias e outros",1,44h,5,0.8513710338572101
+Outros serviços,"Reparos (computadores, objetos)",2,30h ou menos,1,0.01976071522482251
+Outros serviços,"Reparos (computadores, objetos)",2,31 a 36h,2,0.013108072574283461
+Outros serviços,"Reparos (computadores, objetos)",2,37 a 40h,3,0.114265053904812
+Outros serviços,"Reparos (computadores, objetos)",2,41 a 43h,4,0.026847225874309755
+Outros serviços,"Reparos (computadores, objetos)",2,44h,5,0.8260189324217723
+Outros serviços,Artes e espetáculos,3,30h ou menos,1,0.10187313261319236
+Outros serviços,Artes e espetáculos,3,31 a 36h,2,0.025166628361296253
+Outros serviços,Artes e espetáculos,3,37 a 40h,3,0.10773385428637094
+Outros serviços,Artes e espetáculos,3,41 a 43h,4,0.009767869455297633
+Outros serviços,Artes e espetáculos,3,44h,5,0.7554585152838428
+Outros serviços,Esportes e academias,4,30h ou menos,1,0.19128543788675867
+Outros serviços,Esportes e academias,4,31 a 36h,2,0.08530676857640832
+Outros serviços,Esportes e academias,4,37 a 40h,3,0.05571563344473049
+Outros serviços,Esportes e academias,4,41 a 43h,4,0.03156750187882761
+Outros serviços,Esportes e academias,4,44h,5,0.6361246582132749
+Outros serviços,Museus e bibliotecas,5,30h ou menos,1,0.03234649122807018
+Outros serviços,Museus e bibliotecas,5,31 a 36h,2,0.02280701754385965
+Outros serviços,Museus e bibliotecas,5,37 a 40h,3,0.22905701754385965
+Outros serviços,Museus e bibliotecas,5,41 a 43h,4,0.008662280701754385
+Outros serviços,Museus e bibliotecas,5,44h,5,0.7071271929824562
+Outros serviços,Associações,6,30h ou menos,1,0.16068006182380215
+Outros serviços,Associações,6,31 a 36h,2,0.08077639193415047
+Outros serviços,Associações,6,37 a 40h,3,0.28111714172747204
+Outros serviços,Associações,6,41 a 43h,4,0.021941698716796663
+Outros serviços,Associações,6,44h,5,0.45548470579777867
+Outros serviços,Loterias e apostas,7,30h ou menos,1,0.030365626936583352
+Outros serviços,Loterias e apostas,7,31 a 36h,2,0.13406321008056188
+Outros serviços,Loterias e apostas,7,37 a 40h,3,0.3614955587688494
+Outros serviços,Loterias e apostas,7,41 a 43h,4,0.011154720099153068
+Outros serviços,Loterias e apostas,7,44h,5,0.4629208841148523
+Outros serviços,Organismos internacionais,8,30h ou menos,1,0.05064748201438849
+Outros serviços,Organismos internacionais,8,31 a 36h,2,0.21237410071942445
+Outros serviços,Organismos internacionais,8,37 a 40h,3,0.3070503597122302
+Outros serviços,Organismos internacionais,8,41 a 43h,4,0.00460431654676259
+Outros serviços,Organismos internacionais,8,44h,5,0.4253237410071942
+"Finanças, TI e serviços às empresas",Todo o setor,0,30h ou menos,1,0.046365390169546467
+"Finanças, TI e serviços às empresas",Todo o setor,0,31 a 36h,2,0.0839297620731805
+"Finanças, TI e serviços às empresas",Todo o setor,0,37 a 40h,3,0.1759392741589059
+"Finanças, TI e serviços às empresas",Todo o setor,0,41 a 43h,4,0.025213168256324723
+"Finanças, TI e serviços às empresas",Todo o setor,0,44h,5,0.6685524053420424
+"Finanças, TI e serviços às empresas",Vigilância,1,30h ou menos,1,0.03463814075447807
+"Finanças, TI e serviços às empresas",Vigilância,1,31 a 36h,2,0.060848213535334296
+"Finanças, TI e serviços às empresas",Vigilância,1,37 a 40h,3,0.03745216577674935
+"Finanças, TI e serviços às empresas",Vigilância,1,41 a 43h,4,0.02251780301544702
+"Finanças, TI e serviços às empresas",Vigilância,1,44h,5,0.8445436769179913
+"Finanças, TI e serviços às empresas",Limpeza e conservação,2,30h ou menos,1,0.04063249464288248
+"Finanças, TI e serviços às empresas",Limpeza e conservação,2,31 a 36h,2,0.09827886339232075
+"Finanças, TI e serviços às empresas",Limpeza e conservação,2,37 a 40h,3,0.05338018741633199
+"Finanças, TI e serviços às empresas",Limpeza e conservação,2,41 a 43h,4,0.021281829319634248
+"Finanças, TI e serviços às empresas",Limpeza e conservação,2,44h,5,0.7864266252288306
+"Finanças, TI e serviços às empresas",Aluguel de bens,3,30h ou menos,1,0.014611694504595475
+"Finanças, TI e serviços às empresas",Aluguel de bens,3,31 a 36h,2,0.019008361390571053
+"Finanças, TI e serviços às empresas",Aluguel de bens,3,37 a 40h,3,0.05118956013307283
+"Finanças, TI e serviços às empresas",Aluguel de bens,3,41 a 43h,4,0.03840575771705146
+"Finanças, TI e serviços às empresas",Aluguel de bens,3,44h,5,0.8767846262547092
+"Finanças, TI e serviços às empresas",Imobiliárias,4,30h ou menos,1,0.026375804649140105
+"Finanças, TI e serviços às empresas",Imobiliárias,4,31 a 36h,2,0.04487831024944756
+"Finanças, TI e serviços às empresas",Imobiliárias,4,37 a 40h,3,0.07236659132167256
+"Finanças, TI e serviços às empresas",Imobiliárias,4,41 a 43h,4,0.03376871615164065
+"Finanças, TI e serviços às empresas",Imobiliárias,4,44h,5,0.8226105776280991
+"Finanças, TI e serviços às empresas",Agências de emprego,5,30h ou menos,1,0.046046507938186855
+"Finanças, TI e serviços às empresas",Agências de emprego,5,31 a 36h,2,0.04691648244714045
+"Finanças, TI e serviços às empresas",Agências de emprego,5,37 a 40h,3,0.1204584157473319
+"Finanças, TI e serviços às empresas",Agências de emprego,5,41 a 43h,4,0.02122182498968723
+"Finanças, TI e serviços às empresas",Agências de emprego,5,44h,5,0.7653567688776536
+"Finanças, TI e serviços às empresas",Arquitetura e engenharia,6,30h ou menos,1,0.0198414103571926
+"Finanças, TI e serviços às empresas",Arquitetura e engenharia,6,31 a 36h,2,0.012499734424905986
+"Finanças, TI e serviços às empresas",Arquitetura e engenharia,6,37 a 40h,3,0.13935020266330508
+"Finanças, TI e serviços às empresas",Arquitetura e engenharia,6,41 a 43h,4,0.02521901092752987
+"Finanças, TI e serviços às empresas",Arquitetura e engenharia,6,44h,5,0.8030896416270664
+"Finanças, TI e serviços às empresas",Jurídico e contabilidade,7,30h ou menos,1,0.0418793358955908
+"Finanças, TI e serviços às empresas",Jurídico e contabilidade,7,31 a 36h,2,0.022682858348812864
+"Finanças, TI e serviços às empresas",Jurídico e contabilidade,7,37 a 40h,3,0.18824225047275323
+"Finanças, TI e serviços às empresas",Jurídico e contabilidade,7,41 a 43h,4,0.04940434021870299
+"Finanças, TI e serviços às empresas",Jurídico e contabilidade,7,44h,5,0.6977912150641401
+"Finanças, TI e serviços às empresas",Escritório e call center,8,30h ou menos,1,0.027859688768854838
+"Finanças, TI e serviços às empresas",Escritório e call center,8,31 a 36h,2,0.16877997023645483
+"Finanças, TI e serviços às empresas",Escritório e call center,8,37 a 40h,3,0.0890706241158206
+"Finanças, TI e serviços às empresas",Escritório e call center,8,41 a 43h,4,0.02696127064616289
+"Finanças, TI e serviços às empresas",Escritório e call center,8,44h,5,0.6873284462327068
+"Finanças, TI e serviços às empresas",Telecomunicações,9,30h ou menos,1,0.00819681210469766
+"Finanças, TI e serviços às empresas",Telecomunicações,9,31 a 36h,2,0.06981320868271322
+"Finanças, TI e serviços às empresas",Telecomunicações,9,37 a 40h,3,0.20613874766003168
+"Finanças, TI e serviços às empresas",Telecomunicações,9,41 a 43h,4,0.008189427589288022
+"Finanças, TI e serviços às empresas",Telecomunicações,9,44h,5,0.7076618039632694
+"Finanças, TI e serviços às empresas",Publicidade,10,30h ou menos,1,0.026281113148406705
+"Finanças, TI e serviços às empresas",Publicidade,10,31 a 36h,2,0.028406255432009465
+"Finanças, TI e serviços às empresas",Publicidade,10,37 a 40h,3,0.16426957345758966
+"Finanças, TI e serviços às empresas",Publicidade,10,41 a 43h,4,0.016681525840945156
+"Finanças, TI e serviços às empresas",Publicidade,10,44h,5,0.764361532121049
+"Finanças, TI e serviços às empresas",Sedes e consultoria,11,30h ou menos,1,0.02591374365181696
+"Finanças, TI e serviços às empresas",Sedes e consultoria,11,31 a 36h,2,0.030850196037154963
+"Finanças, TI e serviços às empresas",Sedes e consultoria,11,37 a 40h,3,0.30279714759361104
+"Finanças, TI e serviços às empresas",Sedes e consultoria,11,41 a 43h,4,0.01745125384838039
+"Finanças, TI e serviços às empresas",Sedes e consultoria,11,44h,5,0.6229876588690366
+"Finanças, TI e serviços às empresas",Seguros e previdência,12,30h ou menos,1,0.05038822432723599
+"Finanças, TI e serviços às empresas",Seguros e previdência,12,31 a 36h,2,0.16419293437306376
+"Finanças, TI e serviços às empresas",Seguros e previdência,12,37 a 40h,3,0.4177695661153565
+"Finanças, TI e serviços às empresas",Seguros e previdência,12,41 a 43h,4,0.02352231941009997
+"Finanças, TI e serviços às empresas",Seguros e previdência,12,44h,5,0.3441269557742438
+"Finanças, TI e serviços às empresas",TI,13,30h ou menos,1,0.023487152956277155
+"Finanças, TI e serviços às empresas",TI,13,31 a 36h,2,0.02762269933628246
+"Finanças, TI e serviços às empresas",TI,13,37 a 40h,3,0.6055039112511093
+"Finanças, TI e serviços às empresas",TI,13,41 a 43h,4,0.020880743677984027
+"Finanças, TI e serviços às empresas",TI,13,44h,5,0.32250549277834717
+"Finanças, TI e serviços às empresas",Bancos,14,30h ou menos,1,0.21160545123150346
+"Finanças, TI e serviços às empresas",Bancos,14,31 a 36h,2,0.06513658056934551
+"Finanças, TI e serviços às empresas",Bancos,14,37 a 40h,3,0.4620056598796076
+"Finanças, TI e serviços às empresas",Bancos,14,41 a 43h,4,0.015612634002446219
+"Finanças, TI e serviços às empresas",Bancos,14,44h,5,0.24563967431709716
+Educação e saúde,Todo o setor,0,30h ou menos,1,0.20095132790198164
+Educação e saúde,Todo o setor,0,31 a 36h,2,0.17459073521916205
+Educação e saúde,Todo o setor,0,37 a 40h,3,0.168565957051828
+Educação e saúde,Todo o setor,0,41 a 43h,4,0.03370093748626014
+Educação e saúde,Todo o setor,0,44h,5,0.4221910423407682
+Educação e saúde,Casas de repouso,1,30h ou menos,1,0.08195966302700006
+Educação e saúde,Casas de repouso,1,31 a 36h,2,0.23797278885456047
+Educação e saúde,Casas de repouso,1,37 a 40h,3,0.10184669903347342
+Educação e saúde,Casas de repouso,1,41 a 43h,4,0.030614137770016567
+Educação e saúde,Casas de repouso,1,44h,5,0.5476067113149495
+Educação e saúde,Educação,2,30h ou menos,1,0.3374443446824981
+Educação e saúde,Educação,2,31 a 36h,2,0.03757362563291056
+Educação e saúde,Educação,2,37 a 40h,3,0.1766778218661218
+Educação e saúde,Educação,2,41 a 43h,4,0.018937684475490595
+Educação e saúde,Educação,2,44h,5,0.4293665233429789
+Educação e saúde,Saúde,3,30h ou menos,1,0.11096582379196228
+Educação e saúde,Saúde,3,31 a 36h,2,0.27277608418824384
+Educação e saúde,Saúde,3,37 a 40h,3,0.15387507373086443
+Educação e saúde,Saúde,3,41 a 43h,4,0.04494964250866854
+Educação e saúde,Saúde,3,44h,5,0.4174333757802609
+Educação e saúde,Assistência social,4,30h ou menos,1,0.2322008667659072
+Educação e saúde,Assistência social,4,31 a 36h,2,0.05077400288921969
+Educação e saúde,Assistência social,4,37 a 40h,3,0.4252286076747648
+Educação e saúde,Assistência social,4,41 a 43h,4,0.01836927747508598
+Educação e saúde,Assistência social,4,44h,5,0.2734272451950223

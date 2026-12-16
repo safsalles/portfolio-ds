@@ -1,0 +1,60 @@
+table simples
+	lineageTag: 79f886c1-cab4-500d-864f-c578d22f0b88
+
+	column setor
+		dataType: string
+		lineageTag: ad9fa40f-55b6-5b2a-8e97-ec85cbb58ccd
+		summarizeBy: none
+		sourceColumn: setor
+
+	column medida
+		dataType: string
+		lineageTag: e8707474-5cda-5cb5-9cc3-21f3525ec5d8
+		summarizeBy: none
+		sourceColumn: medida
+		sortByColumn: ordem_medida
+
+	column ordem_medida
+		dataType: int64
+		formatString: 0
+		lineageTag: 41f8fb89-25ab-5727-a039-307dce791866
+		summarizeBy: none
+		sourceColumn: ordem_medida
+
+	column grupo
+		dataType: string
+		lineageTag: 71759ce7-814e-5d0f-82a7-4c4b296f38ca
+		summarizeBy: none
+		sourceColumn: grupo
+		sortByColumn: ordem
+
+	column ordem
+		dataType: int64
+		formatString: 0
+		lineageTag: 893fcdcb-fcc6-54d2-98b3-6fd78e8ed200
+		summarizeBy: none
+		sourceColumn: ordem
+
+	column valor
+		dataType: double
+		lineageTag: 2ac706da-098f-54f8-8911-a9afa603fc99
+		summarizeBy: none
+		sourceColumn: valor
+
+	/// Simples contra as demais empresas.
+	measure 'Valor do Simples' = SUM ( simples[valor] )
+		formatString: 0.0%
+		lineageTag: 7aeac437-bc71-52d0-bfde-d937a87ab570
+
+	partition simples = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "simples.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"setor", type text}, {"medida", type text}, {"ordem_medida", Int64.Type}, {"grupo", type text}, {"ordem", Int64.Type}, {"valor", type number}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
