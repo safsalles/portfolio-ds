@@ -2,11 +2,15 @@
 
 *Read in: [Português](README.md)*
 
+![Dashboard: how much is left to buy over the next 3 months](docs/dashboard-1-summary.jpg)
+
+**Dashboard:** [open on Tableau Public](https://public.tableau.com/app/profile/sergio.salles/viz/VascoMarkets-Howmuchtobuyopentobuy/Summary) ([in Portuguese](https://public.tableau.com/app/profile/sergio.salles/viz/VascoMercados-Quantocompraropentobuy/Resumo)) · [what each page answers](#dashboard)
+
 **The question:** how much should be bought, by category and by month, to cover forecast sales without overstocking? Open to buy (OTB) is the purchasing budget left after subtracting the stock already on hand and the orders already on the way. It only makes sense if the demand forecast and the way sales react to price (elasticity) come from real data.
 
-**Where it stands.** All 3 steps are done: **demand forecasting**, **price elasticity** and **open to buy** with scenarios. This README only holds what the script reproduces and the test checks.
+**Where it stands.** All 3 steps are done: **demand forecasting**, **price elasticity** and **open to buy** with scenarios. There is also a 5-page dashboard in Power BI and Tableau. This README only holds what the script reproduces and the test checks.
 
-> **What is real and what will be an assumption.** Daily sales and prices are **real** (M5 data, Walmart, 10 stores in the US). M5 **has no stock, cost, orders or lead times**. When OTB is added (step 3), those items will be assumptions written down here, with a sensitivity analysis. No stock or margin figure describes a real operation.
+> **What is real and what is an assumption.** Daily sales and prices are **real** (M5 data, Walmart, 10 stores in the US). M5 **has no stock, cost, orders or lead times**. In step 3 those items are assumptions written down here, with a sensitivity analysis. No stock or margin figure describes a real operation.
 
 ## Data
 
@@ -219,6 +223,33 @@ Alerts by department: `FOODS_1` 1, `FOODS_2` 1, `FOODS_3` 2, `HOUSEHOLD_1` 1.
 - The data is a closed slice of M5; the cycle is replayed on it. For real use, automatic loading of the new month is missing (the loader only reads the M5 format).
 - The forecast from 2016-05 on is the cycle's production forecast, but has no actuals to check yet.
 
+## Dashboard
+
+Built for three readers: the commercial director, the finance director and the category manager. It has 5 pages in **Power BI** and **Tableau**, in Portuguese and in English, with the same numbers. The "Vasco Markets" brand is fictional.
+
+- Tableau Public: [English](https://public.tableau.com/app/profile/sergio.salles/viz/VascoMarkets-Howmuchtobuyopentobuy/Summary) · [Portuguese](https://public.tableau.com/app/profile/sergio.salles/viz/VascoMercados-Quantocompraropentobuy/Resumo)
+- Power BI: open `powerbi-en/open-to-buy.pbip` (English) or `powerbi/open-to-buy.pbip` (Portuguese)
+
+| Page | Question it answers | Answer in this data |
+|---|---|---|
+| Summary | How much is left to buy? | $4.92M of a $9.20M budget; 47% is already bought |
+| Category | Where is it missing, and who went over budget? | In June $289K is left, and `HOUSEHOLD_2` went over by $3K |
+| Scenarios | What changes if the price rises or falls by 10%? | With +10%, margin rises by $1.07M and the purchase budget falls by $485K |
+| Accuracy | Can the forecast be trusted? | Average error of 4.9% on the 1-month forecast, with 5 alerts in 84 forecasts |
+| Methods | What about machine learning? | It misses by 6.3% and 6.4%, against 5.4% for the chosen method, and ties up 17% to 27% more capital |
+
+| | |
+|---|---|
+| ![Category](docs/dashboard-2-category.jpg) | ![Scenarios](docs/dashboard-3-scenarios.jpg) |
+| ![Accuracy](docs/dashboard-4-accuracy.jpg) | ![Methods](docs/dashboard-5-methods.jpg) |
+
+**The purchase orders are fictional.** M5 has no purchase orders. "Bought" is the OTB budget times a fraction drawn with a fixed seed: 60% to 110% in the first arrival month, 25% to 55% in the second and 0% to 20% in the third (`src/pedidos.py`). It shows how the dashboard works; it does not describe a company.
+
+**How to read it, with caveats:**
+- The price scenario has the same limits as step 3 and is not a recommendation to raise prices.
+- On the Accuracy page, the "Error by months ahead" chart covers all categories together: it does not change with the filter.
+- In Power BI the forecast line is smoothed; in Tableau it is straight. The values are the same.
+
 ## How to run
 
 ```powershell
@@ -226,7 +257,12 @@ pip install -r requirements.txt
 py src/baixar_m5.py          # only if M5 is not on disk yet (48 MB)
 py src/rodar_tudo.py         # rebuilds everything and writes data/
 py -m pytest -q
+py gerar_pbip.py             # rebuilds the Power BI dashboard in Portuguese
+py traduzir_en.py            # rebuilds the Power BI dashboard in English
+py tableau/gerar_tableau.py  # rebuilds both Tableau files (.twb)
 ```
+
+When opening the `.twb` in Tableau Public, choose to regenerate the extract for each source. In Power BI, set the `PastaDados` parameter to the `powerbi-en/dados/` folder (or `data/`) on your computer.
 
 The script looks for M5 in the `M5_RAW` environment variable, in `data/raw/`, or in `../gestao-estoque-varejo/data/raw/`.
 
@@ -240,7 +276,11 @@ The script looks for M5 in the `M5_RAW` environment variable, in `data/raw/`, or
 | `src/ciclo.py` | monthly cycle: refit, re-selection, forecast vs actual comparison and alert |
 | `src/elasticidade.py` | price elasticity with fixed effects and item-clustered errors |
 | `src/otb.py` | OTB formula, backtest against real demand, sensitivity and a plan with price scenarios |
+| `src/pedidos.py` | simulated purchase orders, for the dashboard only |
+| `src/tabelas_painel.py` | tables that feed the dashboard (`data/painel_*.csv`) |
 | `src/rodar_tudo.py` | rebuilds everything and writes `data/resultados.json` |
+| `gerar_pbip.py`, `traduzir_en.py` | build the Power BI projects in `powerbi/` and `powerbi-en/` |
+| `tableau/gerar_tableau.py` | builds the Tableau dashboard in both languages |
 | `tests/` | function tests and `test_readme.py`, which checks every number in this text |
 | `data/` | generated tables (raw M5 stays out of git) |
 

@@ -122,6 +122,18 @@
     "q_min_principal": 1,
     "q_min_robustez": 5
   },
+  "metodos": {
+    "floresta_global": {
+      "capital_medio": 202176.6389459758,
+      "cobertura": 0.04742793391450732,
+      "departamentos_sem_atingir": 0
+    },
+    "gbm_global": {
+      "capital_medio": 219007.11022829686,
+      "cobertura": 0.0546050266662937,
+      "departamentos_sem_atingir": 0
+    }
+  },
   "ml": {
     "ganho_pp_sobre_ingenuo": {
       "floresta_global": 3.313173580433175,
@@ -306,6 +318,13 @@
       "2016-08"
     ],
     "prazo_meses": 1
+  },
+  "pedidos": {
+    "comprado_total": 4282894.146449673,
+    "departamentos_estourados_1o_mes": 1,
+    "orcamento_total": 9203680.9392917,
+    "saldo_total": 4920786.792842027,
+    "semente": 42
   },
   "previsao": {
     "ganho_pp_sobre_ingenuo": 4.271123216027807,

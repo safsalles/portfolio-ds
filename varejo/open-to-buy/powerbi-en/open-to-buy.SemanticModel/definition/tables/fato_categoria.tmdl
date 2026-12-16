@@ -1,0 +1,173 @@
+table fato_categoria
+	lineageTag: c200f9a9-4e25-5d82-8aaf-c0ec53696864
+
+	column cat_id
+		dataType: string
+		lineageTag: 35e72b0c-c6f5-53e1-aa51-6083bd9de813
+		summarizeBy: none
+		sourceColumn: cat_id
+
+	column dept_id
+		dataType: string
+		lineageTag: 948a8a74-91fe-5a01-a3f5-828713c7bdd5
+		summarizeBy: none
+		sourceColumn: dept_id
+
+	column mes_chegada
+		dataType: string
+		lineageTag: 3fa3c26f-2d30-5242-9c0f-0cfee58df9c1
+		summarizeBy: none
+		sourceColumn: mes_chegada
+
+	column vendas_previstas
+		dataType: double
+		formatString: #,0
+		lineageTag: 86dd5945-ac3e-58c5-a8bb-9f73afa73ff3
+		summarizeBy: sum
+		sourceColumn: vendas_previstas
+
+	column orcamento
+		dataType: double
+		formatString: "$"#,0
+		lineageTag: 46f49117-bf8e-5d93-8604-d7ca6faf041e
+		summarizeBy: sum
+		sourceColumn: orcamento
+
+	column comprado
+		dataType: double
+		formatString: "$"#,0
+		lineageTag: ae920086-ea88-5bbf-ad97-f4dcbe366aaa
+		summarizeBy: sum
+		sourceColumn: comprado
+
+	column saldo
+		dataType: double
+		formatString: "$"#,0
+		lineageTag: 4d748046-b0a9-5e9d-902e-153b7da2ef76
+		summarizeBy: sum
+		sourceColumn: saldo
+
+	column wape
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 9e995c2f-b030-567d-8aec-b2b06435d85c
+		summarizeBy: sum
+		sourceColumn: wape
+
+	column alerta_ultimo_mes
+		dataType: boolean
+		lineageTag: ff563f6c-c916-50fa-b120-25647538f7a8
+		summarizeBy: none
+		sourceColumn: alerta_ultimo_mes
+
+	/// Purchase budget (open to buy) at cost, from the calculated plan.
+	measure 'Budget' = SUM ( fato_categoria[orcamento] )
+		lineageTag: f46dbe06-7e0d-5e9b-93aa-60a7f34bc695
+
+		formatStringDefinition = """" & "$" & FORMAT ( [Budget] / 1000000, "0.00" ) & "M" & """"
+
+	/// Already bought, at cost. SIMULATED ORDERS: the dataset has no purchase orders.
+	measure 'Bought value' = SUM ( fato_categoria[comprado] )
+		lineageTag: 64065220-6805-59df-a0e4-d43cb800d63c
+
+		formatStringDefinition = """" & "$" & FORMAT ( [Bought value] / 1000000, "0.00" ) & "M" & """"
+
+	/// How much is left to buy. Negative = over budget.
+	measure 'Balance to buy' = [Budget] - [Bought value]
+		lineageTag: be796464-09d2-5830-9f5f-f119c5e3bafe
+
+		formatStringDefinition = """" & "$" & IF ( ABS ( [Balance to buy] ) >= 1000000, FORMAT ( ABS ( [Balance to buy] ) / 1000000, "0.00" ) & "M", FORMAT ( ABS ( [Balance to buy] ) / 1000, "#,0" ) & "K" ) & """"
+
+	/// Sum of bought ÷ sum of budget.
+	measure 'Pct used' = DIVIDE ( [Bought value], [Budget] )
+		formatString: 0%
+		lineageTag: 3dbd26ad-a754-537c-ba46-acda03e4db31
+
+	/// Forecast sales, in units, in the arrival month.
+	measure 'Forecast sales' = SUM ( fato_categoria[vendas_previstas] )
+		lineageTag: 5030c4de-4924-5bd9-aaa4-08ae1a4bfbe0
+
+		formatStringDefinition = """" & FORMAT ( [Forecast sales] / 1000000, "0.00" ) & "M units" & """"
+
+	/// WAPE of the chosen model in the department, in the rolling-origin test.
+	measure 'Historical error' = MAX ( fato_categoria[wape] )
+		formatString: 0.0%
+		lineageTag: 9d7bd468-c6f8-5bff-926f-d68136ce5309
+
+	/// Black part of the bars: bought up to each department's budget.
+	measure 'Bought within budget' = SUMX ( SUMMARIZE ( fato_categoria, dim_departamento[dept_id], dim_mes[mes_chegada], dim_mes[nome] ), MIN ( [Bought value], [Budget] ) )
+		lineageTag: b3cefc00-0910-593b-b9e3-dea6724884a5
+
+		formatStringDefinition = """" & "$" & FORMAT ( [Bought within budget] / 1000000, "0.00" ) & "M" & """"
+
+	/// Grey part of the bars: what is left to buy in each department.
+	measure 'Left to buy' = SUMX ( SUMMARIZE ( fato_categoria, dim_departamento[dept_id], dim_mes[mes_chegada], dim_mes[nome] ), MAX ( [Budget] - [Bought value], 0 ) )
+		lineageTag: d12d3fce-fc73-5bbf-9bd0-5a8aa440a633
+
+		formatStringDefinition = """" & "$" & FORMAT ( [Left to buy] / 1000000, "0.00" ) & "M" & """"
+
+	/// Red part of the bars: bought beyond the budget.
+	measure 'Over budget' = SUMX ( SUMMARIZE ( fato_categoria, dim_departamento[dept_id], dim_mes[mes_chegada], dim_mes[nome] ), MAX ( [Bought value] - [Budget], 0 ) )
+		lineageTag: bac55328-e20c-593e-b86f-80fde59902c9
+
+		formatStringDefinition = """" & "$" & FORMAT ( [Over budget] / 1000000, "0.00" ) & "M" & """"
+
+	/// Number column next to the bars: balance in thousand dollars.
+	measure 'Balance label' = IF ( NOT ISBLANK ( [Budget] ), 1 )
+		lineageTag: 58a4f5f5-c95a-5fb4-b829-041e4bb8c598
+
+		formatStringDefinition = """" & FORMAT ( [Balance to buy] / 1000, "#,0" ) & """"
+
+	/// Number column next to the bars: % of the budget bought.
+	measure 'Pct label' = IF ( NOT ISBLANK ( [Budget] ), 1 )
+		lineageTag: bc4cf2f9-56ab-5122-ba59-39641329b445
+
+		formatStringDefinition = """" & FORMAT ( [Pct used], "0%" ) & """"
+
+	/// Label on top of the columns: % bought and budget in million dollars.
+	measure 'Month top label' = [Budget]
+		lineageTag: e5d00bbb-7bc5-5b10-8c76-bf90ede7eeb0
+
+		formatStringDefinition = """" & FORMAT ( [Pct used], "0%" ) & " of " & FORMAT ( [Budget] / 1000000, "0.00" ) & """"
+
+	/// End of the axis: columns and line on the same scale, with room for the label.
+	measure 'Months axis end' = 1.15 * MAXX ( VALUES ( dim_mes[mes_chegada] ), MAX ( [Budget], [Bought value] ) )
+		formatString: #,0
+		lineageTag: 70a7ac36-ce52-540f-9c0c-23b371e6133c
+
+	/// Red when over budget.
+	measure 'Balance color' = IF ( [Balance to buy] < 0, "#D62828", "#111111" )
+		lineageTag: 18cd3dbe-02bc-5c26-ba37-9680187c2469
+
+	/// Caption of the progress bar.
+	measure 'Pct text' = FORMAT ( [Pct used], "0%" ) & " of the budget already bought"
+		lineageTag: 6bcdcf83-d607-5800-9121-60804d1ff0d0
+
+	/// Answer of the page, follows the filters.
+	measure 'Category title' = VAR s = [Balance to buy] VAR quando = IF ( HASONEVALUE ( dim_mes[nome] ), VALUES ( dim_mes[nome] ), "the 3 months" ) VAR v = "$" & IF ( ABS ( s ) >= 1000000, FORMAT ( ABS ( s ) / 1000000, "0.00" ) & "M", FORMAT ( ABS ( s ) / 1000, "#,0" ) & "K" ) RETURN IF ( s >= 0, "" & v & " left to buy for " & quando, "Purchases are " & v & " over the budget for " & quando )
+		lineageTag: 2229ce0d-433b-5caa-b32c-6ae49b894875
+
+	/// Answer of the Summary page.
+	measure 'Summary title' = VAR s = [Balance to buy] VAR v = "$" & IF ( ABS ( s ) >= 1000000, FORMAT ( ABS ( s ) / 1000000, "0.00" ) & "M", FORMAT ( ABS ( s ) / 1000, "#,0" ) & "K" ) RETURN IF ( s >= 0, "" & v & " left to buy over the next 3 months", "Purchases are " & v & " over the 3-month budget" )
+		lineageTag: 072444be-9627-5a67-b3a9-3ed69365317f
+
+	/// Who went over budget and by how much.
+	measure 'Over budget notice' = VAR d = FILTER ( SUMMARIZE ( fato_categoria, dim_departamento[dept_id], dim_mes[mes_chegada], dim_mes[nome] ), [Balance to buy] < 0 ) VAR n = COUNTROWS ( d ) VAR q = " by $" & FORMAT ( [Over budget] / 1000, "#,0" ) & "K" RETURN SWITCH ( TRUE (), n = 1, MAXX ( d, dim_departamento[dept_id] & " went over budget in " & dim_mes[nome] ) & q, n > 1, CONCATENATEX ( d, dim_departamento[dept_id] & " (" & dim_mes[nome] & ")", ", " ) & " went over budget" & q, "No department went over budget" )
+		lineageTag: 7fa7930a-616c-51f6-9596-86703fb9f516
+
+	/// Red only when someone is over budget.
+	measure 'Notice color' = IF ( [Over budget] > 0, "#D62828", "#4A4745" )
+		lineageTag: 9c30abe5-d72e-5ed3-8676-648894a1937c
+
+	partition fato_categoria = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "painel_categoria.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"cat_id", type text}, {"dept_id", type text}, {"mes_chegada", type text}, {"vendas_previstas", type number}, {"orcamento", type number}, {"comprado", type number}, {"saldo", type number}, {"wape", type number}, {"alerta_ultimo_mes", type logical}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

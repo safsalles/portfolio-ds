@@ -1,0 +1,173 @@
+table fato_categoria
+	lineageTag: c200f9a9-4e25-5d82-8aaf-c0ec53696864
+
+	column cat_id
+		dataType: string
+		lineageTag: 35e72b0c-c6f5-53e1-aa51-6083bd9de813
+		summarizeBy: none
+		sourceColumn: cat_id
+
+	column dept_id
+		dataType: string
+		lineageTag: 948a8a74-91fe-5a01-a3f5-828713c7bdd5
+		summarizeBy: none
+		sourceColumn: dept_id
+
+	column mes_chegada
+		dataType: string
+		lineageTag: 3fa3c26f-2d30-5242-9c0f-0cfee58df9c1
+		summarizeBy: none
+		sourceColumn: mes_chegada
+
+	column vendas_previstas
+		dataType: double
+		formatString: #,0
+		lineageTag: 86dd5945-ac3e-58c5-a8bb-9f73afa73ff3
+		summarizeBy: sum
+		sourceColumn: vendas_previstas
+
+	column orcamento
+		dataType: double
+		formatString: "US$ "#,0
+		lineageTag: 46f49117-bf8e-5d93-8604-d7ca6faf041e
+		summarizeBy: sum
+		sourceColumn: orcamento
+
+	column comprado
+		dataType: double
+		formatString: "US$ "#,0
+		lineageTag: ae920086-ea88-5bbf-ad97-f4dcbe366aaa
+		summarizeBy: sum
+		sourceColumn: comprado
+
+	column saldo
+		dataType: double
+		formatString: "US$ "#,0
+		lineageTag: 4d748046-b0a9-5e9d-902e-153b7da2ef76
+		summarizeBy: sum
+		sourceColumn: saldo
+
+	column wape
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 9e995c2f-b030-567d-8aec-b2b06435d85c
+		summarizeBy: sum
+		sourceColumn: wape
+
+	column alerta_ultimo_mes
+		dataType: boolean
+		lineageTag: ff563f6c-c916-50fa-b120-25647538f7a8
+		summarizeBy: none
+		sourceColumn: alerta_ultimo_mes
+
+	/// Orçamento de compra (OTB) a custo, do plano calculado.
+	measure Orçamento = SUM ( fato_categoria[orcamento] )
+		lineageTag: f46dbe06-7e0d-5e9b-93aa-60a7f34bc695
+
+		formatStringDefinition = """" & "US$ " & FORMAT ( [Orçamento] / 1000000, "0.00" ) & " mi" & """"
+
+	/// Já comprado, a custo. PEDIDOS FICTÍCIOS: a base não tem pedidos.
+	measure 'Valor comprado' = SUM ( fato_categoria[comprado] )
+		lineageTag: 64065220-6805-59df-a0e4-d43cb800d63c
+
+		formatStringDefinition = """" & "US$ " & FORMAT ( [Valor comprado] / 1000000, "0.00" ) & " mi" & """"
+
+	/// Quanto falta comprar. Negativo = passou do orçamento.
+	measure 'Saldo a comprar' = [Orçamento] - [Valor comprado]
+		lineageTag: be796464-09d2-5830-9f5f-f119c5e3bafe
+
+		formatStringDefinition = """" & "US$ " & IF ( ABS ( [Saldo a comprar] ) >= 1000000, FORMAT ( ABS ( [Saldo a comprar] ) / 1000000, "0.00" ) & " mi", FORMAT ( ABS ( [Saldo a comprar] ) / 1000, "#,0" ) & " mil" ) & """"
+
+	/// Soma do comprado ÷ soma do orçamento.
+	measure 'Pct usado' = DIVIDE ( [Valor comprado], [Orçamento] )
+		formatString: 0%
+		lineageTag: 3dbd26ad-a754-537c-ba46-acda03e4db31
+
+	/// Vendas previstas, em unidades, no mês de chegada.
+	measure 'Venda prevista' = SUM ( fato_categoria[vendas_previstas] )
+		lineageTag: 5030c4de-4924-5bd9-aaa4-08ae1a4bfbe0
+
+		formatStringDefinition = """" & FORMAT ( [Venda prevista] / 1000000, "0.00" ) & " mi un" & """"
+
+	/// WAPE do modelo escolhido no departamento, no teste de origem móvel.
+	measure 'Erro histórico' = MAX ( fato_categoria[wape] )
+		formatString: 0.0%
+		lineageTag: 9d7bd468-c6f8-5bff-926f-d68136ce5309
+
+	/// Parte preta das barras: comprado até o limite do orçamento de cada departamento.
+	measure 'Comprado no orçamento' = SUMX ( SUMMARIZE ( fato_categoria, dim_departamento[dept_id], dim_mes[mes_chegada], dim_mes[nome] ), MIN ( [Valor comprado], [Orçamento] ) )
+		lineageTag: b3cefc00-0910-593b-b9e3-dea6724884a5
+
+		formatStringDefinition = """" & "US$ " & FORMAT ( [Comprado no orçamento] / 1000000, "0.00" ) & " mi" & """"
+
+	/// Parte cinza das barras: o que falta em cada departamento.
+	measure 'Falta comprar' = SUMX ( SUMMARIZE ( fato_categoria, dim_departamento[dept_id], dim_mes[mes_chegada], dim_mes[nome] ), MAX ( [Orçamento] - [Valor comprado], 0 ) )
+		lineageTag: d12d3fce-fc73-5bbf-9bd0-5a8aa440a633
+
+		formatStringDefinition = """" & "US$ " & FORMAT ( [Falta comprar] / 1000000, "0.00" ) & " mi" & """"
+
+	/// Parte vermelha das barras: comprado além do orçamento.
+	measure 'Acima do orçamento' = SUMX ( SUMMARIZE ( fato_categoria, dim_departamento[dept_id], dim_mes[mes_chegada], dim_mes[nome] ), MAX ( [Valor comprado] - [Orçamento], 0 ) )
+		lineageTag: bac55328-e20c-593e-b86f-80fde59902c9
+
+		formatStringDefinition = """" & "US$ " & FORMAT ( [Acima do orçamento] / 1000000, "0.00" ) & " mi" & """"
+
+	/// Coluna de números ao lado das barras: saldo em US$ mil.
+	measure 'Rótulo do saldo' = IF ( NOT ISBLANK ( [Orçamento] ), 1 )
+		lineageTag: 58a4f5f5-c95a-5fb4-b829-041e4bb8c598
+
+		formatStringDefinition = """" & FORMAT ( [Saldo a comprar] / 1000, "#,0" ) & """"
+
+	/// Coluna de números ao lado das barras: % do orçamento comprado.
+	measure 'Rótulo do percentual' = IF ( NOT ISBLANK ( [Orçamento] ), 1 )
+		lineageTag: bc4cf2f9-56ab-5122-ba59-39641329b445
+
+		formatStringDefinition = """" & FORMAT ( [Pct usado], "0%" ) & """"
+
+	/// Rótulo em cima das colunas: % comprado e orçamento em US$ mi.
+	measure 'Topo do mês' = [Orçamento]
+		lineageTag: e5d00bbb-7bc5-5b10-8c76-bf90ede7eeb0
+
+		formatStringDefinition = """" & FORMAT ( [Pct usado], "0%" ) & " de " & FORMAT ( [Orçamento] / 1000000, "0.00" ) & """"
+
+	/// Fim do eixo: colunas e linha na mesma escala, com folga para o rótulo.
+	measure 'Teto dos meses' = 1.15 * MAXX ( VALUES ( dim_mes[mes_chegada] ), MAX ( [Orçamento], [Valor comprado] ) )
+		formatString: #,0
+		lineageTag: 70a7ac36-ce52-540f-9c0c-23b371e6133c
+
+	/// Vermelho quando passou do orçamento.
+	measure 'Cor do saldo' = IF ( [Saldo a comprar] < 0, "#D62828", "#111111" )
+		lineageTag: 18cd3dbe-02bc-5c26-ba37-9680187c2469
+
+	/// Legenda da barra de progresso.
+	measure 'Texto do percentual' = FORMAT ( [Pct usado], "0%" ) & " do orçamento já comprado"
+		lineageTag: 6bcdcf83-d607-5800-9121-60804d1ff0d0
+
+	/// Resposta da página, que acompanha os filtros.
+	measure 'Título da categoria' = VAR s = [Saldo a comprar] VAR quando = IF ( HASONEVALUE ( dim_mes[nome] ), VALUES ( dim_mes[nome] ), "os 3 meses" ) VAR v = "US$ " & IF ( ABS ( s ) >= 1000000, FORMAT ( ABS ( s ) / 1000000, "0.00" ) & " mi", FORMAT ( ABS ( s ) / 1000, "#,0" ) & " mil" ) RETURN IF ( s >= 0, "Faltam " & v & " para fechar " & quando, "Compra passou " & v & " do orçamento de " & quando )
+		lineageTag: 2229ce0d-433b-5caa-b32c-6ae49b894875
+
+	/// Resposta da página Resumo.
+	measure 'Título do resumo' = VAR s = [Saldo a comprar] VAR v = "US$ " & IF ( ABS ( s ) >= 1000000, FORMAT ( ABS ( s ) / 1000000, "0.00" ) & " mi", FORMAT ( ABS ( s ) / 1000, "#,0" ) & " mil" ) RETURN IF ( s >= 0, "Faltam " & v & " para comprar nos próximos 3 meses", "A compra passou " & v & " do orçamento dos 3 meses" )
+		lineageTag: 072444be-9627-5a67-b3a9-3ed69365317f
+
+	/// Quem passou do orçamento e em quanto.
+	measure 'Aviso de estouro' = VAR d = FILTER ( SUMMARIZE ( fato_categoria, dim_departamento[dept_id], dim_mes[mes_chegada], dim_mes[nome] ), [Saldo a comprar] < 0 ) VAR n = COUNTROWS ( d ) VAR q = " em US$ " & FORMAT ( [Acima do orçamento] / 1000, "#,0" ) & " mil" RETURN SWITCH ( TRUE (), n = 1, MAXX ( d, dim_departamento[dept_id] & " passou do orçamento de " & dim_mes[nome] ) & q, n > 1, CONCATENATEX ( d, dim_departamento[dept_id] & " (" & dim_mes[nome] & ")", ", " ) & " passaram do orçamento" & q, "Nenhum departamento passou do orçamento" )
+		lineageTag: 7fa7930a-616c-51f6-9596-86703fb9f516
+
+	/// Vermelho só quando há estouro.
+	measure 'Cor do aviso' = IF ( [Acima do orçamento] > 0, "#D62828", "#4A4745" )
+		lineageTag: 9c30abe5-d72e-5ed3-8676-648894a1937c
+
+	partition fato_categoria = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "painel_categoria.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"cat_id", type text}, {"dept_id", type text}, {"mes_chegada", type text}, {"vendas_previstas", type number}, {"orcamento", type number}, {"comprado", type number}, {"saldo", type number}, {"wape", type number}, {"alerta_ultimo_mes", type logical}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

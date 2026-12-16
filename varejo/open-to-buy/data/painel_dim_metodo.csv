@@ -1,0 +1,8 @@
+modelo,nome,grupo,erro,capital,sem_atingir
+nivel_x_sazonal,Nível x sazonal,escolhido,0.05443974745882458,172775.574083859,0
+gbm_global,ML: gradient boosting,ml,0.06342574835239957,219007.11022829686,0
+floresta_global,ML: floresta aleatória,ml,0.06401924381477091,202176.6389459758,0
+media_3m,Média de 3 meses,estatistico,0.07193233431332291,259114.30107584852,1
+sazonal_ingenuo,Igual ao ano anterior,estatistico,0.09715097961910266,338547.0627819062,1
+sazonal_com_crescimento,Ano anterior + crescimento,estatistico,0.09825286825955382,435128.61387758603,0
+regressao_log,Regressão,estatistico,0.1413010817640331,602958.5239591835,0

@@ -2,11 +2,15 @@
 
 *Leia em: [English](README.en.md)*
 
+![Painel: quanto falta comprar nos próximos 3 meses](docs/painel-1-resumo.jpg)
+
+**Painel:** [abrir no Tableau Public](https://public.tableau.com/app/profile/sergio.salles/viz/VascoMercados-Quantocompraropentobuy/Resumo) ([em inglês](https://public.tableau.com/app/profile/sergio.salles/viz/VascoMarkets-Howmuchtobuyopentobuy/Summary)) · [o que cada página responde](#painel)
+
 **A pergunta:** quanto comprar, por categoria e por mês, para cobrir a venda prevista sem encher o estoque? O open to buy (OTB) é o orçamento de compra que sobra depois de descontar o estoque que já existe e os pedidos que já estão a caminho. Ele só faz sentido se a previsão de demanda e a reação das vendas ao preço (elasticidade) vierem de dados reais.
 
-**Em que pé está.** As 3 etapas estão prontas: **previsão de demanda**, **elasticidade-preço** e **open to buy** com cenários. Este README só tem o que o script refaz e o teste confere.
+**Em que pé está.** As 3 etapas estão prontas: **previsão de demanda**, **elasticidade-preço** e **open to buy** com cenários. Há também um painel de 5 páginas em Power BI e Tableau. Este README só tem o que o script refaz e o teste confere.
 
-> **O que é real e o que será premissa.** Vendas diárias e preços são **reais** (base M5, Walmart, 10 lojas nos EUA). A M5 **não tem estoque, custo, pedidos nem prazo de entrega**. Quando o OTB entrar (etapa 3), esses itens serão premissas escritas aqui, com análise de sensibilidade. Nenhum número de estoque ou margem descreve uma operação de verdade.
+> **O que é real e o que é premissa.** Vendas diárias e preços são **reais** (base M5, Walmart, 10 lojas nos EUA). A M5 **não tem estoque, custo, pedidos nem prazo de entrega**. Na etapa 3 esses itens são premissas escritas aqui, com análise de sensibilidade. Nenhum número de estoque ou margem descreve uma operação de verdade.
 
 ## Base
 
@@ -217,6 +221,33 @@ Alertas por departamento: `FOODS_1` 1, `FOODS_2` 1, `FOODS_3` 2, `HOUSEHOLD_1` 1
 - A base é um recorte fechado da M5; o ciclo é reproduzido sobre ela. Para uso real falta a carga automática do mês novo (hoje o carregador só lê o formato da M5).
 - A previsão de 2016-05 em diante é de produção do ciclo, mas ainda sem realizado para conferir.
 
+## Painel
+
+Feito para três leitores: o diretor comercial, o diretor financeiro e o gestor de categoria. São 5 páginas em **Power BI** e **Tableau**, em português e em inglês, com os mesmos números. A marca "Vasco Mercados" é fictícia.
+
+- Tableau Public: [português](https://public.tableau.com/app/profile/sergio.salles/viz/VascoMercados-Quantocompraropentobuy/Resumo) · [inglês](https://public.tableau.com/app/profile/sergio.salles/viz/VascoMarkets-Howmuchtobuyopentobuy/Summary)
+- Power BI: abra `powerbi/open-to-buy.pbip` (português) ou `powerbi-en/open-to-buy.pbip` (inglês)
+
+| Página | Pergunta que responde | Resposta na base |
+|---|---|---|
+| Resumo | Quanto falta comprar? | US$ 4,92 mi de um orçamento de US$ 9,20 mi; 47% já foi comprado |
+| Categoria | Onde falta, e quem passou do orçamento? | Em junho faltam US$ 289 mil, e `HOUSEHOLD_2` passou US$ 3 mil |
+| Cenários | O que muda se o preço subir ou cair 10%? | Com +10%, a margem sobe US$ 1,07 mi e o orçamento de compra cai US$ 485 mil |
+| Confiança | Dá para confiar na previsão? | Erro médio de 4,9% na previsão de 1 mês, com 5 alertas em 84 previsões |
+| Métodos | E o machine learning? | Erra 6,3% e 6,4%, contra 5,4% do método escolhido, e prende de 17% a 27% mais capital |
+
+| | |
+|---|---|
+| ![Categoria](docs/painel-2-categoria.jpg) | ![Cenários](docs/painel-3-cenarios.jpg) |
+| ![Confiança](docs/painel-4-confianca.jpg) | ![Métodos](docs/painel-5-metodos.jpg) |
+
+**Os pedidos são fictícios.** A M5 não tem pedidos de compra. O "comprado" é o orçamento do OTB vezes uma fração sorteada com semente fixa: de 60% a 110% no primeiro mês de chegada, de 25% a 55% no segundo e de 0% a 20% no terceiro (`src/pedidos.py`). Ele serve para mostrar como o painel funciona, não para descrever uma empresa.
+
+**Como ler, com as ressalvas:**
+- O cenário de preço tem as mesmas limitações da etapa 3 e não é recomendação de aumento.
+- Na página Confiança, o gráfico "Erro por antecedência" vale para todas as categorias juntas: ele não muda com o filtro.
+- No Power BI, a linha do previsto é suavizada; no Tableau, é reta. Os valores são os mesmos.
+
 ## Como rodar
 
 ```powershell
@@ -224,7 +255,12 @@ pip install -r requirements.txt
 py src/baixar_m5.py          # só se o M5 ainda não estiver no disco (48 MB)
 py src/rodar_tudo.py         # refaz tudo e grava data/
 py -m pytest -q
+py gerar_pbip.py             # refaz o painel Power BI em português
+py traduzir_en.py            # refaz o painel Power BI em inglês
+py tableau/gerar_tableau.py  # refaz os dois arquivos do Tableau (.twb)
 ```
+
+Ao abrir o `.twb` no Tableau Public, escolha "Gerar novamente a extração" em cada fonte. No Power BI, ajuste o parâmetro `PastaDados` para a pasta `data/` (ou `powerbi-en/dados/`) do seu computador.
 
 O script procura o M5 na variável `M5_RAW`, em `data/raw/` ou em `../gestao-estoque-varejo/data/raw/`.
 
@@ -238,7 +274,11 @@ O script procura o M5 na variável `M5_RAW`, em `data/raw/` ou em `../gestao-est
 | `src/ciclo.py` | ciclo mensal: reajuste, reescolha, comparação previsto × realizado e alerta |
 | `src/elasticidade.py` | elasticidade-preço com efeitos fixos e erro agrupado por item |
 | `src/otb.py` | fórmula do OTB, backtest contra a demanda real, sensibilidade e plano com cenários de preço |
+| `src/pedidos.py` | pedidos de compra simulados, só para o painel |
+| `src/tabelas_painel.py` | tabelas que alimentam o painel (`data/painel_*.csv`) |
 | `src/rodar_tudo.py` | refaz tudo e grava `data/resultados.json` |
+| `gerar_pbip.py`, `traduzir_en.py` | geram os projetos Power BI em `powerbi/` e `powerbi-en/` |
+| `tableau/gerar_tableau.py` | gera o painel do Tableau nos dois idiomas |
 | `tests/` | testes das funções e `test_readme.py`, que confere cada número deste texto |
 | `data/` | tabelas geradas (o M5 bruto fica fora do git) |
 

@@ -1,0 +1,119 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "p5metodosv13l_met",
+  "position": {
+    "x": 52,
+    "y": 294,
+    "z": 1011,
+    "height": 40,
+    "width": 880,
+    "tabOrder": 1011
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "■ ",
+                    "textStyle": {
+                      "fontSize": "15pt",
+                      "color": "#111111",
+                      "fontFamily": "Trebuchet MS"
+                    }
+                  },
+                  {
+                    "value": "Escolhido     ",
+                    "textStyle": {
+                      "fontSize": "15pt",
+                      "color": "#4A4745",
+                      "fontFamily": "Trebuchet MS"
+                    }
+                  },
+                  {
+                    "value": "■ ",
+                    "textStyle": {
+                      "fontSize": "15pt",
+                      "color": "#8A8683",
+                      "fontFamily": "Trebuchet MS"
+                    }
+                  },
+                  {
+                    "value": "Machine learning     ",
+                    "textStyle": {
+                      "fontSize": "15pt",
+                      "color": "#4A4745",
+                      "fontFamily": "Trebuchet MS"
+                    }
+                  },
+                  {
+                    "value": "■ ",
+                    "textStyle": {
+                      "fontSize": "15pt",
+                      "color": "#C9C5C1",
+                      "fontFamily": "Trebuchet MS"
+                    }
+                  },
+                  {
+                    "value": "Outros métodos estatísticos     ",
+                    "textStyle": {
+                      "fontSize": "15pt",
+                      "color": "#4A4745",
+                      "fontFamily": "Trebuchet MS"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

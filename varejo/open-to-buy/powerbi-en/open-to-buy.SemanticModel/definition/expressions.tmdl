@@ -1,0 +1,6 @@
+expression PastaDados = "C:\path\to\open-to-buy\powerbi-en\dados\"
+	lineageTag: a18e6fca-9006-5f5e-b924-27bd9217714f
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Text

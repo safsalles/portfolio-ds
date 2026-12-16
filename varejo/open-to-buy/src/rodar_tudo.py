@@ -5,7 +5,7 @@ Uso, na pasta do projeto:  py src/rodar_tudo.py            (grava em data/)
 
 Gera painel_mensal.csv, previsao_backtest.csv, previsao_avaliacao.csv,
 previsao_por_departamento.csv, previsao_ml_backtest.csv, ciclo_replay.csv, ciclo_proximos_meses.csv, elasticidades.csv, otb_backtest.csv, otb_sensibilidade.csv,
-otb_plano.csv e resultados.json.
+otb_plano.csv, pedidos_simulados.csv, painel_*.csv e resultados.json.
 Todo número do README sai de resultados.json (um teste confere).
 """
 import json
@@ -17,7 +17,9 @@ import ciclo
 import elasticidade
 import ml
 import otb
+import pedidos
 import previsao
+import tabelas_painel
 
 PROJ = Path(__file__).resolve().parent.parent
 
@@ -106,6 +108,41 @@ def rodar(saida: Path, raw: Path | None = None) -> dict:
     prox = ciclo.proximos_meses(painel, bt)
     prox.assign(mes=prox["mes"].astype(str)).to_csv(saida / "ciclo_proximos_meses.csv", index=False)
     res["ciclo"] = ciclo.resumo(rp, bt, painel)
+
+    # --- painel: pedidos simulados, capital do ML e tabelas que o Power BI e o Tableau leem
+    ped = pedidos.simular(pl)
+    ped.to_csv(saida / "pedidos_simulados.csv", index=False)
+    mes1 = sorted(ped["mes_chegada"].unique())[0]
+    res["pedidos"] = {
+        "semente": pedidos.SEMENTE,
+        "orcamento_total": float(ped["orcamento"].sum()),
+        "comprado_total": float(ped["comprado"].sum()),
+        "saldo_total": float(ped["saldo"].sum()),
+        "departamentos_estourados_1o_mes": int((ped[ped["mes_chegada"] == mes1]["saldo"] < 0).sum()),
+    }
+    F_ml = tabelas_painel.previsoes_ml_para_otb(painel, bt_ml)
+    bt_otb_ml = otb.backtest(painel, F_ml, list(ml.MODELOS_ML))
+    wape_dept = previsao.avaliar_por_departamento(__import__("pandas").concat([bt, bt_ml], ignore_index=True))
+    met = tabelas_painel.metodos(bt_otb, bt_otb_ml, wape_dept, ml.MODELOS_ML)
+    met.to_csv(saida / "painel_metodos.csv", index=False)
+    pv = __import__("pandas").concat([bt, bt_ml], ignore_index=True)
+    previsao.avaliar(pv).query("horizonte != 'todos'").rename(columns={"horizonte": "h"}).assign(
+        rotulo=lambda d: [f"{h} mês" if int(h) == 1 else f"{h} meses" for h in d["h"]])[["modelo", "h", "rotulo", "wape"]].to_csv(saida / "painel_horizonte.csv", index=False)
+    todos = previsao.avaliar(pv).query("horizonte == 'todos'").set_index("modelo")["wape"]
+    tabelas_painel.dim_metodo(met, todos, escolhido).to_csv(saida / "painel_dim_metodo.csv", index=False)
+    cat_dept = painel.drop_duplicates("dept_id").set_index("dept_id")["cat_id"].to_dict()
+    tabelas_painel.categoria(ped, pl, wape_dept[wape_dept["modelo"] == escolhido].set_index("dept_id")["wape"].to_dict(),
+                             rp).to_csv(saida / "painel_categoria.csv", index=False)
+    tabelas_painel.serie(rp, prox, cat_dept).to_csv(saida / "painel_serie.csv", index=False)
+    tabelas_painel.dim_departamento(painel).to_csv(saida / "painel_dim_departamento.csv", index=False)
+    tabelas_painel.dim_mes(ped).to_csv(saida / "painel_dim_mes.csv", index=False)
+    tabelas_painel.cenarios(pl).to_csv(saida / "painel_cenarios.csv", index=False)
+    r_ml = otb.resumo(bt_otb_ml).set_index("modelo")
+    res["metodos"] = {
+        m: {"capital_medio": float(r_ml.loc[m, "capital_medio"]), "cobertura": float(r_ml.loc[m, "cobertura_necessaria"]),
+            "departamentos_sem_atingir": int(r_ml.loc[m, "sem_atingir"])}
+        for m in r_ml.index
+    }
     res["elasticidade"] = {
         "q_min_principal": elasticidade.Q_MIN_PRINCIPAL,
         "q_min_robustez": elasticidade.Q_MIN_ROBUSTEZ,
@@ -157,4 +194,4 @@ def rodar(saida: Path, raw: Path | None = None) -> dict:
 if __name__ == "__main__":
     destino = Path(sys.argv[1]) if len(sys.argv) > 1 else PROJ / "data"
     r = rodar(destino)
-    print(json.dumps({k: r[k] for k in ("previsao", "ml", "ciclo", "elasticidade", "otb")}, indent=2, ensure_ascii=False))
+    print(json.dumps({k: r[k] for k in ("previsao", "ml", "ciclo", "metodos", "pedidos", "elasticidade", "otb")}, indent=2, ensure_ascii=False))

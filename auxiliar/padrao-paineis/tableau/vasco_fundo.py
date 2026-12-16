@@ -33,6 +33,8 @@ class Marca:
     rodape: str          # texto do rodapé
     sub: str = ""        # linha pequena embaixo do nome (ex.: "M O D A")
     x_menu: int = 520    # onde começa o menu no topo
+    tam_menu: float = 13     # letra do menu
+    tam_rodape: float = 10.5
 
 
 def fonte(tam, peso="r"):
@@ -60,7 +62,7 @@ class Pagina:
         i = chaves.index(chave)
         if proximo is None:
             proximo = "Voltar ao início »" if i == len(menu) - 1 else f"Próximo: {menu[i + 1][1]} »"
-        self.texto(24, 776, marca.rodape, 10.5, "r", CINZA_TXT, "lm")
+        self.texto(24, 776, marca.rodape, marca.tam_rodape, "r", CINZA_TXT, "lm")
         self.texto(1380, 776, proximo, 13, "r", PRETO, "rm")
 
     # ---------- desenho básico
@@ -106,7 +108,7 @@ class Pagina:
         for (c, nome), (x0, _, x1, _) in zip(self.menu, menu_caixas(self.menu, m.x_menu)):
             cx = (x0 + x1) / 2
             ativo = c == self.chave
-            self.texto(cx, 36, nome, 13, "b" if ativo else "r", "white" if ativo else CINZA_CLARO, "mm")
+            self.texto(cx, 36, nome, m.tam_menu, "b" if ativo else "r", "white" if ativo else CINZA_CLARO, "mm")
             if ativo:
                 meio = min(60, (x1 - x0) / 2 - 6)
                 self.d.rectangle(z(cx - meio, 68, cx + meio, 72), fill=VERMELHO)

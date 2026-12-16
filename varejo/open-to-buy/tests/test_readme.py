@@ -181,3 +181,35 @@ def test_afirmacoes_do_texto_sobre_ciclo():
     assert 0 < c["alertas"] < 0.1 * c["previsoes"]
     assert c["previsoes"] == c["meses"] * r["base"]["departamentos"]
     assert c["proximo_mes"] > r["base"]["ultimo_mes"]
+
+
+@pytest.mark.parametrize("arquivo,locale", [("README.md", "pt"), ("README.en.md", "en")])
+def test_numeros_da_secao_do_painel(arquivo, locale):
+    """Cada número da tabela do painel sai das tabelas que alimentam o painel."""
+    pt = locale == "pt"
+    n = lambda v, c: f"{v:.{c}f}".replace(".", ",") if pt else f"{v:.{c}f}"
+    mi = lambda v: f"US$ {n(v / 1e6, 2)} mi" if pt else f"${n(v / 1e6, 2)}M"
+    mil = lambda v: f"US$ {v / 1e3:.0f} mil" if pt else f"${v / 1e3:.0f}K"
+    texto = (PROJ / arquivo).read_text(encoding="utf-8")
+    texto = texto[texto.index("## Painel" if pt else "## Dashboard"):texto.index("## Como rodar" if pt else "## How to run")]
+
+    c = pd.read_csv(JSON.parent / "painel_categoria.csv")
+    orc, comp = c["orcamento"].sum(), c["comprado"].sum()
+    jun = c[c["mes_chegada"] == c["mes_chegada"].min()]
+    acima = jun[jun["saldo"] < 0]
+    v = pd.read_csv(JSON.parent / "painel_cenarios.csv")
+    v = v[v["estimativa"] == "Principal"].groupby("preco")[["margem", "orcamento"]].sum()
+    muda = v.loc["+10%"] - v.loc["Atual"]
+    r = json.loads(JSON.read_text(encoding="utf-8"))
+    ml, cic = r["ml"], r["ciclo"]
+    ref = r["otb"]["backtest"][ml["referencia"]]["capital_medio"]
+    mais = sorted(m["capital_medio"] / ref - 1 for m in r["metodos"].values())
+    erros = sorted(m["wape"] for m in ml["modelos"].values())
+
+    assert len(acima) == 1 and muda["margem"] > 0 > muda["orcamento"]
+    esperados = [mi(orc - comp), mi(orc), f"{comp / orc:.0%}", mil(jun["saldo"].sum()), f"`{acima['dept_id'].iloc[0]}`",
+                 mil(-acima["saldo"].iloc[0]), mi(muda["margem"]), mil(-muda["orcamento"]), n(cic["wape_1_mes"] * 100, 1) + "%",
+                 f"{cic['alertas']} alertas em {cic['previsoes']}" if pt else f"{cic['alertas']} alerts in {cic['previsoes']}",
+                 *(n(e * 100, 1) + "%" for e in erros), n(ml["wape_referencia"] * 100, 1) + "%", f"{mais[0]:.0%}", f"{mais[-1]:.0%}"]
+    faltam = [e for e in esperados if e not in texto]
+    assert not faltam, f"{arquivo}: faltam na seção do painel: {faltam}"

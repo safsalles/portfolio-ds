@@ -17,6 +17,7 @@ jobs:
           - varejo/fotos-por-codigo-de-barras
           - varejo/gestao-estoque-varejo
           - varejo/thelook-bigquery-ml
+          - varejo/open-to-buy
           - operacoes/dimensionamento-equipe
           - setor-publico/escala-5x2-folha
           - futebol-analytics/escalacao-e-contratacoes

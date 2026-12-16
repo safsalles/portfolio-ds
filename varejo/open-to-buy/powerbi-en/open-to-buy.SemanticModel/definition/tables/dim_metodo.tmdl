@@ -1,0 +1,75 @@
+table dim_metodo
+	lineageTag: 8b145f3a-c63b-5526-b5cb-6c6bdaa184ff
+
+	column modelo
+		dataType: string
+		lineageTag: 8a0b51a3-5023-5d53-823e-9ef93206cabb
+		summarizeBy: none
+		sourceColumn: modelo
+
+	column nome
+		dataType: string
+		lineageTag: 17da7bf0-e8fc-5a8e-a59a-4bf7d3b6df1d
+		summarizeBy: none
+		sourceColumn: nome
+
+	column grupo
+		dataType: string
+		lineageTag: e81f9019-19de-5f8c-9087-62fcaf83e384
+		summarizeBy: none
+		sourceColumn: grupo
+
+	column erro
+		dataType: double
+		lineageTag: 2e2d1cd2-938d-567a-8341-7f1b04a9e0ba
+		summarizeBy: sum
+		sourceColumn: erro
+
+	column capital
+		dataType: double
+		lineageTag: bc68d4eb-666a-57ce-8411-12f6475f43d2
+		summarizeBy: sum
+		sourceColumn: capital
+
+	column sem_atingir
+		dataType: int64
+		formatString: 0
+		lineageTag: 38bf789f-df59-5529-9c28-b51c9c525652
+		summarizeBy: sum
+		sourceColumn: sem_atingir
+
+	/// WAPE over the whole test (1 to 3 months ahead).
+	measure 'Method error' = SUM ( dim_metodo[erro] )
+		formatString: 0.0%
+		lineageTag: 3a6a7f39-c4b5-5281-8c96-bcc047131ff1
+
+	/// Average capital in stock to serve 98% of demand. The asterisk marks methods that miss the target in some department.
+	measure 'Method capital' = SUM ( dim_metodo[capital] )
+		lineageTag: b8a32b73-3968-5535-912f-7f7aa4fe6722
+
+		formatStringDefinition = """" & FORMAT ( [Method capital] / 1000, "#,0" ) & IF ( SUM ( dim_metodo[sem_atingir] ) > 0, " *", "" ) & """"
+
+	/// Black for the chosen one, dark grey for ML.
+	measure 'Method color' = SWITCH ( SELECTEDVALUE ( dim_metodo[grupo] ), "chosen", "#111111", "ml", "#8A8683", "#C9C5C1" )
+		lineageTag: 82e707b5-c571-55ae-9c0f-277d2c256c4f
+
+	/// Answer of the Methods page.
+	measure 'Methods title' = IF ( CALCULATE ( MIN ( dim_metodo[erro] ), dim_metodo[grupo] = "ml" ) > CALCULATE ( MIN ( dim_metodo[erro] ), dim_metodo[grupo] = "chosen" ), "We tested machine learning, and the simple method was more accurate", "Machine learning was more accurate than the chosen method" )
+		lineageTag: add78983-5807-56dd-8f3b-403e8a155c4f
+
+	/// Numbers behind the answer.
+	measure 'Methods notice' = VAR c = CALCULATE ( MIN ( dim_metodo[capital] ), dim_metodo[grupo] = "chosen" ) RETURN "The two machine learning models miss by " & FORMAT ( CALCULATE ( MIN ( dim_metodo[erro] ), dim_metodo[grupo] = "ml" ), "0.0%" ) & " and " & FORMAT ( CALCULATE ( MAX ( dim_metodo[erro] ), dim_metodo[grupo] = "ml" ), "0.0%" ) & ", against " & FORMAT ( CALCULATE ( MIN ( dim_metodo[erro] ), dim_metodo[grupo] = "chosen" ), "0.0%" ) & " for the chosen one, and tie up " & FORMAT ( CALCULATE ( MIN ( dim_metodo[capital] ), dim_metodo[grupo] = "ml" ) / c - 1, "0%" ) & " to " & FORMAT ( CALCULATE ( MAX ( dim_metodo[capital] ), dim_metodo[grupo] = "ml" ) / c - 1, "0%" ) & " more capital in stock"
+		lineageTag: e4bb421f-bdc9-56a2-ad2f-42cb329047b6
+
+	partition dim_metodo = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "painel_dim_metodo.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"modelo", type text}, {"nome", type text}, {"grupo", type text}, {"erro", type number}, {"capital", type number}, {"sem_atingir", Int64.Type}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

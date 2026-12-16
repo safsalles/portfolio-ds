@@ -53,3 +53,13 @@ O Tableau Public só garante a lista oficial de fontes, e Georgia e Trebuchet MS
 - `Planilha(cabecalho=False)`: esconde os rótulos das linhas. Use para pôr duas planilhas lado a lado com a mesma
   ordem (ex.: % e R$ do mesmo ranking); só a da esquerda mostra os nomes.
 - Os rótulos das linhas saem em cinza-texto (#4A4745) em todas as planilhas que não são KPI nem tabela.
+
+## Texto que muda com o filtro, linha sobre colunas e cabeçalho escondido
+Exemplo completo: `varejo/open-to-buy/tableau/gerar_tableau.py`.
+- Título, aviso e número grande que acompanham o filtro: `Calc(tipo="string", papel="measure")` com `fonte.texto("nome")`
+  num `kpi(...)`. O `STR` do Tableau corta o zero final e não troca o ponto: monte o número com `INT` e `RIGHT`.
+- `kpi(..., letra="Georgia", alinha="left", cor_campo=...)`: título à esquerda, com cor por valor (vermelho só no alerta).
+- `camada2={"escopo": "rows", "marca": "Line", "texto": ...}`: linha sobre colunas. O Tableau não suaviza linhas.
+- `cabecalho=False` esconde os rótulos campo a campo (elemento `label`) e tira a moldura. Nomes longos ou muitos meses:
+  esconda e escreva no fundo da página, centrados em cada coluna.
+- Linha zerada numa barra empilhada desenha um fio colorido, e vazia mostra o aviso "nulos": não grave a linha.

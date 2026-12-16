@@ -1,0 +1,122 @@
+table fato_serie
+	lineageTag: c19e0a1a-3d3b-52fb-91cb-23476ccf742c
+
+	column cat_id
+		dataType: string
+		lineageTag: 20e092a3-8b9b-53d8-9b3a-56931b3fdc1c
+		summarizeBy: none
+		sourceColumn: cat_id
+
+	column dept_id
+		dataType: string
+		lineageTag: ee6e2a45-adb2-5f9d-a031-44cc0c1b0c45
+		summarizeBy: none
+		sourceColumn: dept_id
+
+	column mes
+		dataType: dateTime
+		formatString: mm/dd/yyyy
+		lineageTag: 18534d05-58c2-55d8-b32e-c1688c0726da
+		summarizeBy: none
+		sourceColumn: mes
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column rotulo
+		dataType: string
+		lineageTag: 8b65681f-b882-5dcc-8785-90b268a6024f
+		summarizeBy: none
+		sourceColumn: rotulo
+		sortByColumn: mes
+
+	column real
+		dataType: double
+		formatString: #,0
+		lineageTag: 38f0146c-0563-5387-b7fa-3df8d022ebb1
+		summarizeBy: sum
+		sourceColumn: real
+
+	column previsto
+		dataType: double
+		formatString: #,0
+		lineageTag: b3cf5c2b-9ada-55d7-b591-40087e56126e
+		summarizeBy: sum
+		sourceColumn: previsto
+
+	column alerta
+		dataType: int64
+		formatString: 0
+		lineageTag: 51f66947-8b63-5f54-bd13-eb78381fc8d4
+		summarizeBy: sum
+		sourceColumn: alerta
+
+	/// Units actually sold, in thousands.
+	measure 'Actual sales' = SUM ( fato_serie[real] )
+		formatString: #,0,
+		lineageTag: 4e8cebd0-f369-5291-b5bb-1e0766a91a51
+
+	/// Forecast made 1 month ahead; the last 3 months are the forward forecast.
+	measure 'Model forecast' = SUM ( fato_serie[previsto] )
+		formatString: #,0,
+		lineageTag: c9dbd166-e074-50fe-911f-9fa4852024e5
+
+	/// Only the months without actual sales yet: used to show their labels.
+	measure 'Forward forecast' = IF ( ISBLANK ( [Actual sales] ), [Model forecast] )
+		formatString: #,0,
+		lineageTag: 716c89f1-1e35-56fa-89f5-956f87ed6e18
+
+	/// End of the axis: bars and line on the same scale, with room for the label.
+	measure 'Series axis end' = 1.15 * MAXX ( VALUES ( fato_serie[mes] ), MAX ( [Actual sales], [Model forecast] ) )
+		formatString: #,0
+		lineageTag: 7f14442a-797b-5005-ac71-05b00261f963
+
+	/// WAPE: sum of errors, without sign, divided by actual sales. Forecast made 1 month before.
+	measure 'Forecast error' = DIVIDE ( SUMX ( FILTER ( fato_serie, NOT ISBLANK ( fato_serie[real] ) ), ABS ( fato_serie[real] - fato_serie[previsto] ) ), [Actual sales] )
+		formatString: 0.0%
+		lineageTag: 2bf5df39-e596-5f96-b09b-ae6aedf5d660
+
+	/// One per department and closed month.
+	measure 'Forecasts checked' = COUNT ( fato_serie[real] )
+		formatString: #,0
+		lineageTag: 71c200a0-b188-568d-b589-92f9904d6783
+
+	/// Error above twice the department's usual error.
+	measure 'Error alerts' = SUM ( fato_serie[alerta] ) + 0
+		formatString: #,0
+		lineageTag: 6f99cc9d-9a20-5112-9837-9fd4722b177c
+
+	/// Months with at least one alert.
+	measure 'Months with alert' = COUNTROWS ( FILTER ( VALUES ( fato_serie[mes] ), [Error alerts] > 0 ) ) + 0
+		formatString: #,0
+		lineageTag: 744bb6c4-fd8f-521a-ad1b-a8a15b50b08c
+
+	/// Number column next to the bars.
+	measure 'Alerts label' = IF ( NOT ISBLANK ( [Actual sales] ), 1 )
+		lineageTag: fdbaf940-f733-546c-a4c2-67fea178c6e8
+
+		formatStringDefinition = """" & FORMAT ( [Error alerts], "0" ) & """"
+
+	/// Red in the months with an alert.
+	measure 'Error color' = IF ( [Error alerts] > 0, "#D62828", "#C9C5C1" )
+		lineageTag: b9c6cd8d-0038-5f21-a5cc-21bdbb4301ae
+
+	/// Answer of the Accuracy page.
+	measure 'Accuracy title' = "The average error of the 1-month forecast is " & FORMAT ( [Forecast error], "0.0%" )
+		lineageTag: 72a283b1-8d87-54e0-b5a1-59de5b2de553
+
+	/// Summary of the alerts.
+	measure 'Accuracy notice' = VAR n = [Error alerts] RETURN IF ( n = 0, "No alerts", n & IF ( n = 1, " alert", " alerts" ) ) & " in " & [Forecasts checked] & " forecasts (alert = error above twice the usual)"
+		lineageTag: 865ca364-f8d3-54c6-8074-cd9a7379c77b
+
+	partition fato_serie = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "painel_serie.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"cat_id", type text}, {"dept_id", type text}, {"mes", type date}, {"rotulo", type text}, {"real", type number}, {"previsto", type number}, {"alerta", Int64.Type}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

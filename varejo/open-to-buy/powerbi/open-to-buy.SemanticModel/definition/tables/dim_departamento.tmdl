@@ -1,0 +1,33 @@
+table dim_departamento
+	lineageTag: 38560cde-3db8-5825-8524-c59929a37a4f
+
+	column dept_id
+		dataType: string
+		lineageTag: e2fb01eb-fe9b-5550-b67a-277752296bdf
+		summarizeBy: none
+		sourceColumn: dept_id
+
+	column cat_id
+		dataType: string
+		lineageTag: 182a99e6-d2a3-5671-be59-51aeb662cd60
+		summarizeBy: none
+		sourceColumn: cat_id
+
+	column categoria
+		dataType: string
+		lineageTag: c70149b7-ce4b-597c-b35b-d5c0ce8280ee
+		summarizeBy: none
+		sourceColumn: categoria
+
+	partition dim_departamento = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "painel_dim_departamento.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"dept_id", type text}, {"cat_id", type text}, {"categoria", type text}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

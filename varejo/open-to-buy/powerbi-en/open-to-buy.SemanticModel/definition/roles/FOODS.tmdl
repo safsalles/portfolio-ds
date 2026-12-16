@@ -1,0 +1,4 @@
+role FOODS
+	modelPermission: read
+
+	tablePermission dim_departamento = dim_departamento[cat_id] = "FOODS"

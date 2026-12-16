@@ -1,0 +1,20 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "p1resumo",
+  "displayName": "Resumo",
+  "displayOption": "FitToPage",
+  "height": 1080,
+  "width": 1920,
+  "visualInteractions": [
+    {
+      "source": "p1resumov23dept",
+      "target": "p1resumov24n_saldo",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p1resumov23dept",
+      "target": "p1resumov25n_pct",
+      "type": "NoFilter"
+    }
+  ]
+}

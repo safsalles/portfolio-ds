@@ -1,0 +1,25 @@
+model Model
+	culture: pt-BR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: pt-BR
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["PastaDados","dim_departamento","dim_mes","fato_categoria","fato_serie","fato_cenarios","dim_metodo","fato_metodos","fato_horizonte"]
+
+annotation PBI_ProTooling = ["DevMode","MCP-PBIModeling"]
+
+ref table dim_departamento
+ref table dim_mes
+ref table fato_categoria
+ref table fato_serie
+ref table fato_cenarios
+ref table dim_metodo
+ref table fato_metodos
+ref table fato_horizonte
+
+ref role FOODS
+ref role HOBBIES
+ref role HOUSEHOLD
