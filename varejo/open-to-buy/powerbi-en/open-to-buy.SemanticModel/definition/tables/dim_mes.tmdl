@@ -1,0 +1,35 @@
+table dim_mes
+	lineageTag: 8fbf4384-a7f6-5c7b-8259-60df7e95c065
+
+	column mes_chegada
+		dataType: string
+		lineageTag: 095fbee9-b65f-5a8a-b6bd-30496865c73f
+		summarizeBy: none
+		sourceColumn: mes_chegada
+
+	column rotulo
+		dataType: string
+		lineageTag: 484f2034-c10b-5873-bd55-ef35b1847108
+		summarizeBy: none
+		sourceColumn: rotulo
+		sortByColumn: mes_chegada
+
+	column nome
+		dataType: string
+		lineageTag: e2749600-589b-5c58-b9a1-1aa28eceb880
+		summarizeBy: none
+		sourceColumn: nome
+		sortByColumn: mes_chegada
+
+	partition dim_mes = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "painel_dim_mes.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"mes_chegada", type text}, {"rotulo", type text}, {"nome", type text}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

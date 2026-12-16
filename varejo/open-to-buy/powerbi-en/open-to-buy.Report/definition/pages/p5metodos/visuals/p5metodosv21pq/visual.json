@@ -1,0 +1,127 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "p5metodosv21pq",
+  "position": {
+    "x": 1176,
+    "y": 738,
+    "z": 1017,
+    "height": 270,
+    "width": 696,
+    "tabOrder": 1017
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "The rule was set before the test: machine learning would only be adopted if its error were at least 1 point lower. It was 0.9 and 1.0 points higher.",
+                    "textStyle": {
+                      "fontSize": "15pt",
+                      "color": "#111111",
+                      "fontFamily": "Trebuchet MS"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": " ",
+                    "textStyle": {
+                      "fontSize": "12pt",
+                      "color": "#111111",
+                      "fontFamily": "Trebuchet MS"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Each machine learning model wins in 2 of the 7 departments, but loses overall.",
+                    "textStyle": {
+                      "fontSize": "15pt",
+                      "color": "#111111",
+                      "fontFamily": "Trebuchet MS"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": " ",
+                    "textStyle": {
+                      "fontSize": "12pt",
+                      "color": "#111111",
+                      "fontFamily": "Trebuchet MS"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "With more history, the gap fell from 1.2 to between 0.6 and 0.7 points. The test is worth repeating when there are more months.",
+                    "textStyle": {
+                      "fontSize": "15pt",
+                      "color": "#111111",
+                      "fontFamily": "Trebuchet MS"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

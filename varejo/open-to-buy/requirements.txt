@@ -1,0 +1,4 @@
+pandas<4
+numpy<3
+pytest<10
+scikit-learn<2

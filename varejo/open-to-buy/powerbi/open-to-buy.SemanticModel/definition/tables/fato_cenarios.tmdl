@@ -1,0 +1,158 @@
+table fato_cenarios
+	lineageTag: fcf99a63-230f-5518-8354-89007985d3a1
+
+	column cat_id
+		dataType: string
+		lineageTag: 7bc644e2-6130-5e02-b9fb-d8fff51def23
+		summarizeBy: none
+		sourceColumn: cat_id
+
+	column dept_id
+		dataType: string
+		lineageTag: ffc7ad89-d1c8-593e-a726-717bd35d0951
+		summarizeBy: none
+		sourceColumn: dept_id
+
+	column mes_chegada
+		dataType: string
+		lineageTag: c1d10db8-2a91-5cee-a3df-bdd2285df5be
+		summarizeBy: none
+		sourceColumn: mes_chegada
+
+	column estimativa
+		dataType: string
+		lineageTag: 21bdb2a6-4c55-51e1-a782-c86b0e0a102d
+		summarizeBy: none
+		sourceColumn: estimativa
+
+	column preco
+		dataType: string
+		lineageTag: 24d1664f-e3d8-58e5-b429-be88961602bb
+		summarizeBy: none
+		sourceColumn: preco
+		sortByColumn: ordem
+
+	column ordem
+		dataType: int64
+		formatString: 0
+		lineageTag: f3d7a323-7db4-517d-89f9-37007bbe619b
+		summarizeBy: sum
+		sourceColumn: ordem
+
+	column vendas_previstas
+		dataType: double
+		formatString: #,0
+		lineageTag: 5e808d1b-9fa6-5de5-8c1d-12c9f985a3a4
+		summarizeBy: sum
+		sourceColumn: vendas_previstas
+
+	column receita
+		dataType: double
+		lineageTag: ed95bf23-3b02-5dc3-b88f-7e9df8d8afd1
+		summarizeBy: sum
+		sourceColumn: receita
+
+	column margem
+		dataType: double
+		lineageTag: 3aeb7776-9e48-5f5e-b591-5218aad2f968
+		summarizeBy: sum
+		sourceColumn: margem
+
+	column orcamento
+		dataType: double
+		formatString: "US$ "#,0
+		lineageTag: 6e321fd5-0c9e-563e-a923-8a2bb6587606
+		summarizeBy: sum
+		sourceColumn: orcamento
+
+	/// Unidades previstas no preço simulado.
+	measure 'Venda do cenário' = VAR e = SELECTEDVALUE ( fato_cenarios[estimativa], "Principal" ) RETURN CALCULATE ( SUM ( fato_cenarios[vendas_previstas] ), fato_cenarios[estimativa] = e )
+		lineageTag: ebaa0fbf-8b9e-53d1-b975-9f744e443d32
+
+		formatStringDefinition = """" & FORMAT ( [Venda do cenário] / 1000000, "0.00" ) & IF ( SELECTEDVALUE ( fato_cenarios[preco] ) = "Atual", "", " (" & FORMAT ( DIVIDE ( [Venda do cenário], CALCULATE ( [Venda do cenário], REMOVEFILTERS ( fato_cenarios[preco], fato_cenarios[ordem] ), fato_cenarios[preco] = "Atual" ) ) - 1, "+0%;-0%;0%" ) & ")" ) & """"
+
+	/// Venda prevista x preço simulado.
+	measure 'Receita do cenário' = VAR e = SELECTEDVALUE ( fato_cenarios[estimativa], "Principal" ) RETURN CALCULATE ( SUM ( fato_cenarios[receita] ), fato_cenarios[estimativa] = e )
+		lineageTag: 6414e70d-2e46-556c-98bd-5cacb071855d
+
+		formatStringDefinition = """" & FORMAT ( [Receita do cenário] / 1000000, "0.00" ) & IF ( SELECTEDVALUE ( fato_cenarios[preco] ) = "Atual", "", " (" & FORMAT ( DIVIDE ( [Receita do cenário], CALCULATE ( [Receita do cenário], REMOVEFILTERS ( fato_cenarios[preco], fato_cenarios[ordem] ), fato_cenarios[preco] = "Atual" ) ) - 1, "+0%;-0%;0%" ) & ")" ) & """"
+
+	/// Receita menos custo. A margem de cada categoria é premissa.
+	measure 'Margem do cenário' = VAR e = SELECTEDVALUE ( fato_cenarios[estimativa], "Principal" ) RETURN CALCULATE ( SUM ( fato_cenarios[margem] ), fato_cenarios[estimativa] = e )
+		lineageTag: 69a58346-0d00-5409-b58a-124c47668d88
+
+		formatStringDefinition = """" & FORMAT ( [Margem do cenário] / 1000000, "0.00" ) & IF ( SELECTEDVALUE ( fato_cenarios[preco] ) = "Atual", "", " (" & FORMAT ( DIVIDE ( [Margem do cenário], CALCULATE ( [Margem do cenário], REMOVEFILTERS ( fato_cenarios[preco], fato_cenarios[ordem] ), fato_cenarios[preco] = "Atual" ) ) - 1, "+0%;-0%;0%" ) & ")" ) & """"
+
+	/// Orçamento de compra (OTB) a custo no preço simulado.
+	measure 'Compra do cenário' = VAR e = SELECTEDVALUE ( fato_cenarios[estimativa], "Principal" ) RETURN CALCULATE ( SUM ( fato_cenarios[orcamento] ), fato_cenarios[estimativa] = e )
+		lineageTag: 0577e7a9-734a-50c7-ba02-bbe574d1e62d
+
+		formatStringDefinition = """" & FORMAT ( [Compra do cenário] / 1000000, "0.00" ) & IF ( SELECTEDVALUE ( fato_cenarios[preco] ) = "Atual", "", " (" & FORMAT ( DIVIDE ( [Compra do cenário], CALCULATE ( [Compra do cenário], REMOVEFILTERS ( fato_cenarios[preco], fato_cenarios[ordem] ), fato_cenarios[preco] = "Atual" ) ) - 1, "+0%;-0%;0%" ) & ")" ) & """"
+
+	/// Margem no preço atual.
+	measure 'Margem prevista' = CALCULATE ( [Margem do cenário], REMOVEFILTERS ( fato_cenarios[preco], fato_cenarios[ordem] ), fato_cenarios[preco] = "Atual" )
+		lineageTag: 827c7781-86a7-52f4-8557-e9afe1359e5f
+
+		formatStringDefinition = """" & "US$ " & FORMAT ( [Margem prevista] / 1000000, "0.00" ) & " mi" & """"
+
+	/// Contra o preço atual, em US$ mil.
+	measure 'Mudança na margem' = VAR p = SELECTEDVALUE ( fato_cenarios[preco], "+10%" ) RETURN CALCULATE ( [Margem do cenário], REMOVEFILTERS ( fato_cenarios[preco], fato_cenarios[ordem] ), fato_cenarios[preco] = p ) - CALCULATE ( [Margem do cenário], REMOVEFILTERS ( fato_cenarios[preco], fato_cenarios[ordem] ), fato_cenarios[preco] = "Atual" )
+		lineageTag: 0c0a608f-24db-5139-8e70-0b12ba159391
+
+		formatStringDefinition = """" & IF ( [Mudança na margem] > 0, "+", "" ) & FORMAT ( ABS ( [Mudança na margem] ) / 1000, "#,0" ) & """"
+
+	/// Contra o preço atual, em US$ mil.
+	measure 'Mudança na compra' = VAR p = SELECTEDVALUE ( fato_cenarios[preco], "+10%" ) RETURN CALCULATE ( [Compra do cenário], REMOVEFILTERS ( fato_cenarios[preco], fato_cenarios[ordem] ), fato_cenarios[preco] = p ) - CALCULATE ( [Compra do cenário], REMOVEFILTERS ( fato_cenarios[preco], fato_cenarios[ordem] ), fato_cenarios[preco] = "Atual" )
+		lineageTag: 696f1803-2466-5bdc-a2ed-7b1c77985131
+
+		formatStringDefinition = """" & IF ( [Mudança na compra] > 0, "+", "" ) & FORMAT ( ABS ( [Mudança na compra] ) / 1000, "#,0" ) & """"
+
+	/// Fim do eixo, com folga para o rótulo.
+	measure 'Fim da margem' = 1.2 * MAX ( 0, MAXX ( VALUES ( dim_departamento[dept_id] ), [Mudança na margem] ) )
+		formatString: #,0
+		lineageTag: 422a854c-f8f4-57f4-ba7d-fed5c08c9cb7
+
+	/// Início do eixo, com folga para o rótulo.
+	measure 'Início da margem' = 1.2 * MIN ( 0, MINX ( VALUES ( dim_departamento[dept_id] ), [Mudança na margem] ) )
+		formatString: #,0
+		lineageTag: 11b4fc09-e364-5bab-9e32-d6eed4894b56
+
+	/// Fim do eixo, com folga para o rótulo.
+	measure 'Fim da compra' = 1.2 * MAX ( 0, MAXX ( VALUES ( dim_departamento[dept_id] ), [Mudança na compra] ) )
+		formatString: #,0
+		lineageTag: 1732d3bf-917b-50c8-bf44-2eeee4f1eb2a
+
+	/// Início do eixo, com folga para o rótulo.
+	measure 'Início da compra' = 1.2 * MIN ( 0, MINX ( VALUES ( dim_departamento[dept_id] ), [Mudança na compra] ) )
+		formatString: #,0
+		lineageTag: 6f2f4d88-4595-5220-91c9-08ffd97f29d7
+
+	/// Variação das unidades contra o preço atual.
+	measure 'Mudança na venda' = VAR p = SELECTEDVALUE ( fato_cenarios[preco], "+10%" ) RETURN DIVIDE ( CALCULATE ( [Venda do cenário], REMOVEFILTERS ( fato_cenarios[preco], fato_cenarios[ordem] ), fato_cenarios[preco] = p ), CALCULATE ( [Venda do cenário], REMOVEFILTERS ( fato_cenarios[preco], fato_cenarios[ordem] ), fato_cenarios[preco] = "Atual" ) ) - 1
+		formatString: 0.0%
+		lineageTag: 9a67c7f6-81da-5fb7-88d8-d651ee6584fb
+
+	/// Preço atual em preto.
+	measure 'Cor do preço' = IF ( SELECTEDVALUE ( fato_cenarios[preco] ) = "Atual", "#111111", "#C9C5C1" )
+		lineageTag: 0106cc21-bfde-53de-9f5b-b6d29da563d4
+
+	/// Resposta da página Cenários.
+	measure 'Título dos cenários' = VAR m = [Mudança na margem] RETURN "Preço " & SELECTEDVALUE ( fato_cenarios[preco], "+10%" ) & ": a margem " & IF ( m >= 0, "sobe ", "cai " ) & "US$ " & IF ( ABS ( m ) >= 1000000, FORMAT ( ABS ( m ) / 1000000, "0.00" ) & " mi", FORMAT ( ABS ( m ) / 1000, "#,0" ) & " mil" )
+		lineageTag: f6e810e2-122e-5a18-abf3-36bc7409076e
+
+	/// Efeito na compra e na venda.
+	measure 'Aviso dos cenários' = VAR c = [Mudança na compra] VAR v = [Mudança na venda] RETURN "O orçamento de compra " & IF ( c >= 0, "sobe ", "cai " ) & "US$ " & IF ( ABS ( c ) >= 1000000, FORMAT ( ABS ( c ) / 1000000, "0.00" ) & " mi", FORMAT ( ABS ( c ) / 1000, "#,0" ) & " mil" ) & " e a venda " & IF ( v >= 0, "sobe ", "cai " ) & FORMAT ( ABS ( v ), "0.0%" ) & " em unidades"
+		lineageTag: 5dd3fe9b-3b53-512a-b7fd-e44332a517fb
+
+	partition fato_cenarios = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "painel_cenarios.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"cat_id", type text}, {"dept_id", type text}, {"mes_chegada", type text}, {"estimativa", type text}, {"preco", type text}, {"ordem", Int64.Type}, {"vendas_previstas", type number}, {"receita", type number}, {"margem", type number}, {"orcamento", type number}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

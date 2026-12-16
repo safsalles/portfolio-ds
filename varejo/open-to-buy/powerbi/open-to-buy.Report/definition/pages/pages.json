@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/pagesMetadata/1.1.0/schema.json",
+  "pageOrder": [
+    "p1resumo",
+    "p2categoria",
+    "p3cenarios",
+    "p4confianca",
+    "p5metodos"
+  ],
+  "activePageName": "p1resumo"
+}

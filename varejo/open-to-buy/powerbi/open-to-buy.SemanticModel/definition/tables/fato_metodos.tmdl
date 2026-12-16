@@ -1,0 +1,68 @@
+table fato_metodos
+	lineageTag: b7c90a81-801a-5642-a26c-230d58b1f0ac
+
+	column modelo
+		dataType: string
+		lineageTag: e98d797a-99c6-587d-8ad2-18484686101b
+		summarizeBy: none
+		sourceColumn: modelo
+
+	column tipo
+		dataType: string
+		lineageTag: e7284b0d-44a8-5b8e-b13c-968f3d60452c
+		summarizeBy: none
+		sourceColumn: tipo
+
+	column dept_id
+		dataType: string
+		lineageTag: 1227c908-2f2a-5f96-9515-866da02fe3ce
+		summarizeBy: none
+		sourceColumn: dept_id
+
+	column wape
+		dataType: double
+		formatString: 0.0%
+		lineageTag: fc521742-99e1-5d66-9c73-db272889ef1d
+		summarizeBy: sum
+		sourceColumn: wape
+
+	column capital_medio
+		dataType: double
+		lineageTag: 4f68f902-9c3b-5a00-b7ee-a10446044fd5
+		summarizeBy: sum
+		sourceColumn: capital_medio
+
+	column cobertura
+		dataType: double
+		lineageTag: 59eed9dd-65c7-5050-90e8-d6e3ed7bf7ba
+		summarizeBy: sum
+		sourceColumn: cobertura
+
+	column atingiu
+		dataType: boolean
+		lineageTag: aed8f7eb-b7bf-5632-b82a-4925cfe01e84
+		summarizeBy: none
+		sourceColumn: atingiu
+
+	/// WAPE do método escolhido.
+	measure 'Erro do escolhido' = CALCULATE ( MIN ( fato_metodos[wape] ), fato_metodos[modelo] = "nivel_x_sazonal" )
+		formatString: 0.0%
+		lineageTag: eec1bff3-4144-5ac1-8ac6-056ef6d1d0e4
+
+	/// Menor WAPE entre os dois modelos de ML.
+	measure 'Erro do melhor ML' = CALCULATE ( MIN ( fato_metodos[wape] ), fato_metodos[tipo] = "ml" )
+		formatString: 0.0%
+		lineageTag: ec0c6116-d948-5fc1-a6d0-52e9eaa4cd58
+
+	partition fato_metodos = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(PastaDados & "painel_metodos.csv"),
+				        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Cabecalho, {{"modelo", type text}, {"tipo", type text}, {"dept_id", type text}, {"wape", type number}, {"capital_medio", type number}, {"cobertura", type number}, {"atingiu", type logical}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

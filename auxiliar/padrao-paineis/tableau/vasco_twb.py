@@ -99,6 +99,10 @@ class Fonte:
         return Campo(self, nome, "User" if c.papel == "measure" else "None",
                      "quantitative" if c.papel == "measure" else "nominal")
 
+    def texto(self, nome):
+        """Campo calculado de texto sobre somas (ex.: título que acompanha o filtro): Calc(tipo="string", papel="measure")."""
+        return Campo(self, nome, "User", "nominal")
+
     def continua(self, nome):
         """Dimensão contínua (ex.: ano num eixo de linha do tempo)."""
         return Campo(self, nome, "None", "quantitative")
@@ -108,6 +112,7 @@ class Fonte:
         return Campo(self, nome, "Day-Trunc", "quantitative")
 
 
+ALINHA = {"left": 0, "center": 1, "right": 2}
 PREFIXO = {"None": "none", "Sum": "sum", "Avg": "avg", "Min": "min", "Max": "max", "Count": "cnt", "User": "usr",
            "Day-Trunc": "tdy"}
 SUFIXO = {"nominal": "nk", "ordinal": "ok", "quantitative": "qk"}
@@ -135,6 +140,8 @@ class Campo:
 
 def col_xml(c):
     t = "quantitative" if c.papel == "measure" else ("ordinal" if c.tipo in ("date", "integer") else "nominal")
+    if isinstance(c, Calc) and c.papel == "measure" and c.tipo == "string":
+        t = "nominal"
     fmt = f" default-format={quoteattr(c.formato)}" if c.formato else ""
     cap = quoteattr(c.legenda or c.nome)
     if getattr(c, "geo", ""):
@@ -150,10 +157,11 @@ def fonte_xml(f: Fonte):
                          for i, c in enumerate(f.cols))
     insts, regras = [], []
     for campo, mapa in f.paletas.items():
-        insts.append(f"<column-instance column='[{campo}]' derivation='None' name='[none:{campo}:nk]' pivot='key' "
-                     f"type='nominal' />")
+        c = f.col(campo)
+        inst = f.texto(campo) if isinstance(c, Calc) and c.papel == "measure" else f.d(campo)
+        insts.append(inst.instancia_xml())
         maps = "".join(f"<map to='{cor.lower()}'><bucket>&quot;{escape(v)}&quot;</bucket></map>" for v, cor in mapa.items())
-        regras.append(f"<encoding attr='color' field='[none:{campo}:nk]' type='palette'>{maps}</encoding>")
+        regras.append(f"<encoding attr='color' field='[{inst.inst}]' type='palette'>{maps}</encoding>")
     estilo = (f"      <style><style-rule element='mark'>{''.join(regras)}</style-rule></style>\n" if regras else "")
     nome_ext = f.prefixo + f.nome
     hyper = EXTRACOES / f"{nome_ext}.hyper"
@@ -343,7 +351,8 @@ class Planilha:
     todos_rotulos: bool = False                   # True: não esconde rótulos que se sobrepõem
     ajuste: str = "entire-view"                   # entire-view | fit-width (listas longas rolam na vertical)
     camada2: dict | None = None                   # eixo duplo: {"campo", "marca", "tamanho" (campo), "cor_campo",
-                                                  #  "cor", "espessura"}; o eixo do campo fica sincronizado e oculto
+                                                  #  "cor", "espessura"}; o eixo do campo fica sincronizado e oculto.
+                                                  #  "escopo": "rows" = linha sobre colunas; "texto" = rótulo da camada
     tamanho_campo: Campo | None = None            # tamanho pela medida (ex.: altura da barra de Gantt na cascata)
     cor_rot: str = "#111111"                      # cor dos rótulos (branco dentro de barras empilhadas escuras)
     larg_cab: list | None = None                  # largura (px) do cabeçalho de cada campo das linhas, fora de tabelas
@@ -351,6 +360,8 @@ class Planilha:
     cor_medida: Campo | None = None               # cor por medida, no degradê (cor clara, cor escura)
     gradiente: tuple = ("#f2a5a2", "#9e1c1c")
     cabecalho: bool = True                        # False: esconde os rótulos das linhas (planilha ao lado de outra)
+    alinha: str = "center"                        # left | center | right: texto de número (KPI) e de planilha de texto
+    fonte_cab: int | None = None                  # tamanho da letra dos rótulos de linhas e colunas
 
     @property
     def ordens(self):
@@ -369,7 +380,8 @@ class Planilha:
         if self.linha_ref:
             cs.append(self.linha_ref[0])
         if self.camada2:
-            cs += [c for c in (self.camada2["campo"], self.camada2.get("tamanho"), self.camada2.get("cor_campo"))
+            cs += [c for c in (self.camada2["campo"], self.camada2.get("tamanho"), self.camada2.get("cor_campo"),
+                               self.camada2.get("texto"))
                    if c is not None]
         vistos, out = set(), []
         for c in cs:
@@ -408,7 +420,7 @@ class Planilha:
                   "<format attr='line-visibility' scope='rows' value='off' /></style-rule>",
                   f"<style-rule element='table'><format attr='background-color' value='{self.fundo}' /></style-rule>",
                   f"<style-rule element='pane'><format attr='background-color' value='{self.fundo}' />"
-                  + ("<format attr='band-size' scope='rows' value='0' />" if self.tabela else "") + "</style-rule>"]
+                  + ("<format attr='band-size' scope='rows' value='0' />" if self.tabela or not self.cabecalho else "") + "</style-rule>"]
         if self.cor_medida:
             estilo.append(f"<style-rule element='mark'><encoding attr='color' field='{self.cor_medida.ref}' "
                           f"type='custom-interpolated'><color-palette custom='true' name='' type='ordered-sequential'>"
@@ -416,9 +428,9 @@ class Planilha:
                           + "</color-palette></encoding></style-rule>")
         eixos = "".join(e.xml() for e in self.eixos)
         if self.camada2:
-            c2 = self.camada2["campo"].ref
-            eixos += (f"<format attr='display' class='0' field='{c2}' scope='cols' value='false' />"
-                      f"<encoding attr='space' class='0' field='{c2}' field-type='quantitative' fold='true' scope='cols' "
+            c2, esc = self.camada2["campo"].ref, self.camada2.get("escopo", "cols")
+            eixos += (f"<format attr='display' class='0' field='{c2}' scope='{esc}' value='false' />"
+                      f"<encoding attr='space' class='0' field='{c2}' field-type='quantitative' fold='true' scope='{esc}' "
                       f"synchronized='true' type='space' />")
         if eixos:
             estilo.append("<style-rule element='axis'>" + eixos + "</style-rule>")
@@ -437,20 +449,31 @@ class Planilha:
             estilo.append(f"<style-rule element='field-labels'><format attr='font-size' value='{tam_tab}' />"
                           f"<format attr='font-weight' value='bold' /><format attr='color' value='#4a4745' /></style-rule>")
         elif not self.kpi:   # rótulos em cinza-texto do padrão (sem isso o Tableau colore alguns)
-            estilo.append("<style-rule element='header'><format attr='color' value='#4a4745' />" + "".join(
+            tam_cab = f"<format attr='font-size' value='{self.fonte_cab}' />" if self.fonte_cab else ""
+            estilo.append(f"<style-rule element='header'>{tam_cab}<format attr='color' value='#4a4745' />" + "".join(
                 f"<format attr='width' field='{c.ref}' value='{w}' />" for c, w in zip(self.linhas, self.larg_cab or []))
                 + "</style-rule>")
         if self.kpi:
             k = self.kpi
-            estilo.append(f"<style-rule element='cell'><format attr='text-align' value='center' />"
+            cor_k = "" if self.cor_campo else f"<format attr='color' value='{k.get('cor', '#ffffff')}' />"
+            estilo.append(f"<style-rule element='cell'><format attr='text-align' value='{self.alinha}' />"
                           f"<format attr='font-size' value='{k.get('tam', 28)}' /><format attr='font-family' "
-                          f"value='Trebuchet MS' /><format attr='color' value='{k.get('cor', '#ffffff')}' /></style-rule>")
+                          f"value='{k.get('fonte', 'Trebuchet MS')}' />{cor_k}</style-rule>")
         elif self.tabela and self.tabela.get("ocultar_medida"):
             estilo.append(f"<style-rule element='cell'><format attr='color' value='{self.fundo}' /></style-rule>")
         elif self.marca == "Text":
-            estilo.append("<style-rule element='cell'><format attr='text-align' value='center' /></style-rule>")
+            letra = "" if self.cabecalho else (f"<format attr='font-size' value='{self.fonte_rot}' />"
+                                               "<format attr='font-family' value='Trebuchet MS' />")
+            estilo.append(f"<style-rule element='cell'><format attr='text-align' value='{self.alinha}' />{letra}</style-rule>")
         if self.kpi or not self.cabecalho:
             estilo.append("<style-rule element='header'><format attr='display' value='false' /></style-rule>")
+        if not self.cabecalho:   # quem esconde de fato é "label", campo a campo; sem cabeçalho também não há moldura
+            dims = [c for c in self.linhas + self.colunas if not c.ref.endswith(":qk]")]
+            estilo.append("<style-rule element='label'>" + "".join(
+                f"<format attr='display' field='{c.ref}' value='false' />" for c in dims) + "</style-rule>")
+            sem = "".join(f"<format attr='stroke-size' scope='{s}' value='0' /><format attr='line-visibility' scope='{s}' value='off' />"
+                          for s in ("rows", "cols"))
+            estilo += [f"<style-rule element='{e}'>{sem}</style-rule>" for e in ("table-div", "header-div")]
         pane = self._pane()
         linhas = " / ".join(c.ref for c in self.linhas)
         colunas = " / ".join(c.ref for c in self.colunas)
@@ -459,7 +482,10 @@ class Planilha:
         if len(self.colunas) > 1:
             colunas = f"({colunas})"
         if self.camada2:
-            colunas = f"({self.colunas[0].ref} + {self.camada2['campo'].ref})"
+            if self.camada2.get("escopo") == "rows":
+                linhas = f"({self.linhas[0].ref} + {self.camada2['campo'].ref})"
+            else:
+                colunas = f"({self.colunas[0].ref} + {self.camada2['campo'].ref})"
         ref = ""
         fontes_mapa = ""
         if self.mapa:
@@ -516,12 +542,15 @@ class Planilha:
         lab = ""
         if self.kpi and self.texto:
             k = self.kpi
-            lab = (f"<customized-label><formatted-text><run fontalignment='1' fontcolor='{k.get('cor', '#ffffff')}' "
-                   f"fontname='Trebuchet MS' fontsize='{k.get('tam', 28)}'>&lt;{self.texto.ref}&gt;</run>"
+            cor_k = "" if self.cor_campo else f"fontcolor='{k.get('cor', '#ffffff')}' "
+            lab = (f"<customized-label><formatted-text><run fontalignment='{ALINHA[self.alinha]}' {cor_k}"
+                   f"fontname='{k.get('fonte', 'Trebuchet MS')}' fontsize='{k.get('tam', 28)}'>&lt;{self.texto.ref}&gt;</run>"
                    f"</formatted-text></customized-label>")
         elif self.texto and (self.rotulos or self.marca == "Text"):
             tam = (self.tabela or {}).get("tam", self.fonte_rot)
-            lab = (f"<customized-label><formatted-text><run fontcolor='{self.cor_rot}' fontname='Trebuchet MS' "
+            al = "" if self.alinha == "center" else f"fontalignment='{ALINHA[self.alinha]}' "
+            cor_r = f"fontcolor='{self.cor_rot}' " if self.cor_rot else ""   # None: a cor vem de cor_campo
+            lab = (f"<customized-label><formatted-text><run {al}{cor_r}fontname='Trebuchet MS' "
                    f"fontsize='{tam}'>&lt;{self.texto.ref}&gt;</run></formatted-text></customized-label>")
         enc_xml = f"<encodings>{''.join(enc)}</encodings>" if enc else ""
         est = f"<style><style-rule element='mark'>{''.join(fmt)}</style-rule></style>" if fmt else ""
@@ -546,20 +575,27 @@ class Planilha:
             fmt2.append(f"<format attr='mark-color' value='{c2['cor'].lower()}' />")
         if c2.get("espessura"):
             fmt2.append(f"<format attr='size' value='{c2['espessura']}' />")
+        lab2 = ""
+        if c2.get("texto"):
+            enc2.append(f"<text column='{c2['texto'].ref}' />")
+            fmt2 += ["<format attr='mark-labels-show' value='true' />", "<format attr='mark-labels-cull' value='false' />"]
+            lab2 = (f"<customized-label><formatted-text><run fontcolor='#111111' fontname='Trebuchet MS' "
+                    f"fontsize='{self.fonte_rot}'>&lt;{c2['texto'].ref}&gt;</run></formatted-text></customized-label>")
+        eixo, um = ("y", self.linhas) if c2.get("escopo") == "rows" else ("x", self.colunas)
         enc2_xml = f"<encodings>{''.join(enc2)}</encodings>" if enc2 else ""
         est2 = f"<style><style-rule element='mark'>{''.join(fmt2)}</style-rule></style>" if fmt2 else ""
         sel = "selection-relaxation-option='selection-relaxation-allow'"
         return (f"          <pane {sel}>{vista}<mark class='Automatic' /></pane>\n"
-                f"          <pane id='1' {sel} x-axis-name='{self.colunas[0].ref}'>{vista}"
+                f"          <pane id='1' {sel} {eixo}-axis-name='{um[0].ref}'>{vista}"
                 f"<mark class='{self.marca}' />{enc_xml}{ref}{lab}{est}</pane>\n"
-                f"          <pane id='2' {sel} x-axis-name='{c2['campo'].ref}'>{vista}"
-                f"<mark class='{c2.get('marca', 'GanttBar')}' />{enc2_xml}{est2}</pane>")
+                f"          <pane id='2' {sel} {eixo}-axis-name='{c2['campo'].ref}'>{vista}"
+                f"<mark class='{c2.get('marca', 'GanttBar')}' />{enc2_xml}{lab2}{est2}</pane>")
 
 
-def kpi(nome, fonte, campo, tam=28, cor="#ffffff", fundo="#111111", filtros=()):
-    """Número grande sozinho (o rótulo fica no fundo da página)."""
-    return Planilha(nome, fonte, marca="Text", texto=campo, kpi={"tam": tam, "cor": cor}, fundo=fundo,
-                    filtros=list(filtros))
+def kpi(nome, fonte, campo, tam=28, cor="#ffffff", fundo="#111111", filtros=(), letra="Trebuchet MS", **kw):
+    """Número grande ou frase sozinha (o rótulo fica no fundo da página). letra: "Georgia" nos títulos."""
+    k = {"tam": tam, "cor": cor} | ({} if letra == "Trebuchet MS" else {"fonte": letra})
+    return Planilha(nome, fonte, marca="Text", texto=campo, kpi=k, fundo=fundo, filtros=list(filtros), **kw)
 
 
 # ---------------------------------------------------------------- painéis

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "p3cenarios",
+  "displayName": "Scenarios",
+  "displayOption": "FitToPage",
+  "height": 1080,
+  "width": 1920,
+  "visualInteractions": [
+    {
+      "source": "p3cenariosv23f_preco",
+      "target": "p3cenariosv11c0",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p3cenariosv23f_preco",
+      "target": "p3cenariosv14c1",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p3cenariosv23f_preco",
+      "target": "p3cenariosv17c2",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p3cenariosv23f_preco",
+      "target": "p3cenariosv20c3",
+      "type": "NoFilter"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+relationship 6a2dbaba-2657-57bf-b2cf-de270d1de27d
+	fromColumn: fato_categoria.dept_id
+	toColumn: dim_departamento.dept_id
+
+relationship 9fcf5255-c5c6-58e8-ab50-a95dc521338e
+	fromColumn: fato_categoria.mes_chegada
+	toColumn: dim_mes.mes_chegada
+
+relationship 1403b420-fe65-5cef-84d8-7af19fd9955e
+	fromColumn: fato_serie.dept_id
+	toColumn: dim_departamento.dept_id
+
+relationship 067704a9-1978-536e-9ba6-0e49a231dbe2
+	fromColumn: fato_cenarios.dept_id
+	toColumn: dim_departamento.dept_id
+
+relationship 0b20ee5e-02e2-5ac1-9cc0-1daf56879d26
+	fromColumn: fato_cenarios.mes_chegada
+	toColumn: dim_mes.mes_chegada
+
+relationship 3fa36b02-9f0d-5aba-aff4-23d3f5fb8f5c
+	fromColumn: fato_metodos.dept_id
+	toColumn: dim_departamento.dept_id

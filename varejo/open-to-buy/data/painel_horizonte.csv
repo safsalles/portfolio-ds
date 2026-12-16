@@ -1,0 +1,22 @@
+modelo,h,rotulo,wape
+floresta_global,1,1 mês,0.05796801290521092
+floresta_global,2,2 meses,0.0634129627784238
+floresta_global,3,3 meses,0.0705835733675693
+gbm_global,1,1 mês,0.05775312802882076
+gbm_global,2,2 meses,0.06497089642471886
+gbm_global,3,3 meses,0.06747763868839897
+media_3m,1,1 mês,0.06092947834722984
+media_3m,2,2 meses,0.07163334931074536
+media_3m,3,3 meses,0.08306921748856012
+nivel_x_sazonal,1,1 mês,0.04893345010692506
+nivel_x_sazonal,2,2 meses,0.05429642767951731
+nivel_x_sazonal,3,3 meses,0.060006847803864775
+regressao_log,1,1 mês,0.13727670737814102
+regressao_log,2,2 meses,0.14096801943724224
+regressao_log,3,3 meses,0.1455969381220557
+sazonal_com_crescimento,1,1 mês,0.08852300703444813
+sazonal_com_crescimento,2,2 meses,0.09882262927886065
+sazonal_com_crescimento,3,3 meses,0.1072717412496502
+sazonal_ingenuo,1,1 mês,0.09330099709190375
+sazonal_ingenuo,2,2 meses,0.09711055618990812
+sazonal_ingenuo,3,3 meses,0.10098402309741603

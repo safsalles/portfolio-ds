@@ -1,0 +1,6 @@
+expression PastaDados = "C:\caminho\para\open-to-buy\data\"
+	lineageTag: a18e6fca-9006-5f5e-b924-27bd9217714f
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Text
