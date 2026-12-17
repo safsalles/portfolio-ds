@@ -8,7 +8,7 @@
 
 **The question:** how much should be bought, by category and by month, to cover forecast sales without overstocking? Open to buy (OTB) is the purchasing budget left after subtracting the stock already on hand and the orders already on the way. It only makes sense if the demand forecast and the way sales react to price (elasticity) come from real data.
 
-**Where it stands.** All 3 steps are done: **demand forecasting**, **price elasticity** and **open to buy** with scenarios. There is also a 5-page dashboard in Power BI and Tableau. This README only holds what the script reproduces and the test checks.
+**Where it stands.** All 4 steps are done: **demand forecasting**, **price elasticity**, **open to buy** with scenarios and the **monthly cycle**. There is also a 5-page dashboard in Power BI and Tableau. This README only holds what the script reproduces and the test checks.
 
 > **What is real and what is an assumption.** Daily sales and prices are **real** (M5 data, Walmart, 10 stores in the US). M5 **has no stock, cost, orders or lead times**. In step 3 those items are assumptions written down here, with a sensitivity analysis. No stock or margin figure describes a real operation.
 
