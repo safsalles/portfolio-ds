@@ -7,20 +7,20 @@ Each project starts from a business question and ends in an answer you can check
 ## Highlights
 
 <p align="center">
-  <a href="setor-publico/escala-5x2-folha/README.en.md"><img src="assets/6x1-en.png" width="420" alt="6x1"></a>
-  <a href="varejo/open-to-buy/README.en.md"><img src="assets/otb-en.png" width="420" alt="otb"></a>
-  <a href="futebol-analytics/escalacao-e-contratacoes/README.en.md"><img src="assets/futebol-en.png" width="420" alt="futebol"></a>
+  <a href="setor-publico/escala-5x2-folha/README.en.md"><img src="assets/6x1-en.png" width="100%" alt="6x1"></a>
+  <a href="varejo/open-to-buy/README.en.md"><img src="assets/otb-en.png" width="100%" alt="otb"></a>
+  <a href="futebol-analytics/escalacao-e-contratacoes/README.en.md"><img src="assets/futebol-en.png" width="100%" alt="futebol"></a>
 </p>
 
 ## More projects
 
 <p align="center">
-  <a href="varejo/pricing-olist/README.en.md"><img src="assets/preco-en.png" width="420" alt="preco"></a>
-  <a href="varejo/gestao-estoque-varejo/README.en.md"><img src="assets/ruptura-en.png" width="420" alt="ruptura"></a>
-  <a href="varejo/thelook-bigquery-ml/README.en.md"><img src="assets/clientes-en.png" width="420" alt="clientes"></a>
-  <a href="operacoes/dimensionamento-equipe/README.en.md"><img src="assets/atendentes-en.png" width="420" alt="atendentes"></a>
-  <a href="futebol-analytics/eficiencia-dea/README.en.md"><img src="assets/dea-en.png" width="420" alt="dea"></a>
-  <a href="setor-publico/votacao-camara-kmeans/README.en.md"><img src="assets/camara-en.png" width="420" alt="camara"></a>
+  <a href="varejo/pricing-olist/README.en.md"><img src="assets/preco-en.png" width="100%" alt="preco"></a>
+  <a href="varejo/gestao-estoque-varejo/README.en.md"><img src="assets/ruptura-en.png" width="100%" alt="ruptura"></a>
+  <a href="varejo/thelook-bigquery-ml/README.en.md"><img src="assets/clientes-en.png" width="100%" alt="clientes"></a>
+  <a href="operacoes/dimensionamento-equipe/README.en.md"><img src="assets/atendentes-en.png" width="100%" alt="atendentes"></a>
+  <a href="futebol-analytics/eficiencia-dea/README.en.md"><img src="assets/dea-en.png" width="100%" alt="dea"></a>
+  <a href="setor-publico/votacao-camara-kmeans/README.en.md"><img src="assets/camara-en.png" width="100%" alt="camara"></a>
 </p>
 
 **Live dashboards on Tableau:** [6-day week](https://public.tableau.com/app/profile/sergio.salles/viz/VascoPolitics-WhatendingBrazils6-dayweekcosts/Sectors) · [Open to buy](https://public.tableau.com/app/profile/sergio.salles/viz/VascoMarkets-Howmuchtobuyopentobuy/Summary) · [Pricing](https://public.tableau.com/app/profile/sergio.salles/viz/VascoMarkets-Pricingandrevenueine-commerce/Home) · [Customers](https://public.tableau.com/app/profile/sergio.salles/viz/VascoFashion-Customersrepurchaseanddemand/Home) · [Players](https://public.tableau.com/app/profile/sergio.salles/viz/VascoScout-PlayerandclubefficiencyDEA/Home)
