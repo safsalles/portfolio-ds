@@ -68,7 +68,7 @@ Seis páginas, cada uma com a pergunta de negócio no topo e a resposta em uma l
 | ![Receita](docs/painel-1-visao-geral.jpg) | ![Preço](docs/painel-2-vigiar-ou-promover-menos.jpg) |
 | ![Produtos](docs/painel-4-produtos-prioritarios.jpg) | ![Limites](docs/painel-5-limites-da-analise.jpg) |
 
-**A Vasco Mercados é fictícia** (ver a [marca Vasco](../marca-vasco/)): o painel usa uma empresa inventada para mostrar o desenho completo, com banner, menu e tema próprios. Os dados são todos da Olist.
+**A Vasco Mercados é fictícia** (ver a [marca Vasco](../../auxiliar/marca-vasco/)): o painel usa uma empresa inventada para mostrar o desenho completo, com banner, menu e tema próprios. Os dados são todos da Olist.
 
 **Como foi feito.**
 - **Power Query:** onze consultas em M (`powerquery/`) leem os CSVs, filtram status e período, juntam itens, pedidos, produtos, categorias e clientes e criam a macro-região. Os totais do Power BI bateram com o Python: receita, itens, pedidos e itens por região.

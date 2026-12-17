@@ -8,7 +8,7 @@
 
 **A pergunta:** quanto comprar, por categoria e por mês, para cobrir a venda prevista sem encher o estoque? O open to buy (OTB) é o orçamento de compra que sobra depois de descontar o estoque que já existe e os pedidos que já estão a caminho. Ele só faz sentido se a previsão de demanda e a reação das vendas ao preço (elasticidade) vierem de dados reais.
 
-**Em que pé está.** As 3 etapas estão prontas: **previsão de demanda**, **elasticidade-preço** e **open to buy** com cenários. Há também um painel de 5 páginas em Power BI e Tableau. Este README só tem o que o script refaz e o teste confere.
+**Em que pé está.** As 4 etapas estão prontas: **previsão de demanda**, **elasticidade-preço**, **open to buy** com cenários e **ciclo mensal**. Há também um painel de 5 páginas em Power BI e Tableau. Este README só tem o que o script refaz e o teste confere.
 
 > **O que é real e o que é premissa.** Vendas diárias e preços são **reais** (base M5, Walmart, 10 lojas nos EUA). A M5 **não tem estoque, custo, pedidos nem prazo de entrega**. Na etapa 3 esses itens são premissas escritas aqui, com análise de sensibilidade. Nenhum número de estoque ou margem descreve uma operação de verdade.
 

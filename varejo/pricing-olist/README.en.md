@@ -68,7 +68,7 @@ Six pages, each with the business question at the top and a one-line answer. A m
 | ![Revenue](docs/painel-1-visao-geral.jpg) | ![Price](docs/painel-2-vigiar-ou-promover-menos.jpg) |
 | ![Products](docs/painel-4-produtos-prioritarios.jpg) | ![Limits](docs/painel-5-limites-da-analise.jpg) |
 
-**Vasco Mercados is a fictional company** (see the [Vasco brand](../marca-vasco/README.en.md)): the dashboard uses a made-up retailer to show a complete design, with its own banner, menu and theme. All data comes from Olist.
+**Vasco Mercados is a fictional company** (see the [Vasco brand](../../auxiliar/marca-vasco/README.en.md)): the dashboard uses a made-up retailer to show a complete design, with its own banner, menu and theme. All data comes from Olist.
 
 The dashboard itself is in Portuguese.
 
