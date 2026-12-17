@@ -7,20 +7,20 @@ Cada projeto parte de uma pergunta de negócio e termina em uma resposta que voc
 ## Destaques
 
 <p align="center">
-  <a href="setor-publico/escala-5x2-folha/"><img src="assets/6x1-pt.png" width="420" alt="6x1"></a>
-  <a href="varejo/open-to-buy/"><img src="assets/otb-pt.png" width="420" alt="otb"></a>
-  <a href="futebol-analytics/escalacao-e-contratacoes/"><img src="assets/futebol-pt.png" width="420" alt="futebol"></a>
+  <a href="setor-publico/escala-5x2-folha/"><img src="assets/6x1-pt.png" width="100%" alt="6x1"></a>
+  <a href="varejo/open-to-buy/"><img src="assets/otb-pt.png" width="100%" alt="otb"></a>
+  <a href="futebol-analytics/escalacao-e-contratacoes/"><img src="assets/futebol-pt.png" width="100%" alt="futebol"></a>
 </p>
 
 ## Mais projetos
 
 <p align="center">
-  <a href="varejo/pricing-olist/"><img src="assets/preco-pt.png" width="420" alt="preco"></a>
-  <a href="varejo/gestao-estoque-varejo/"><img src="assets/ruptura-pt.png" width="420" alt="ruptura"></a>
-  <a href="varejo/thelook-bigquery-ml/"><img src="assets/clientes-pt.png" width="420" alt="clientes"></a>
-  <a href="operacoes/dimensionamento-equipe/"><img src="assets/atendentes-pt.png" width="420" alt="atendentes"></a>
-  <a href="futebol-analytics/eficiencia-dea/"><img src="assets/dea-pt.png" width="420" alt="dea"></a>
-  <a href="setor-publico/votacao-camara-kmeans/"><img src="assets/camara-pt.png" width="420" alt="camara"></a>
+  <a href="varejo/pricing-olist/"><img src="assets/preco-pt.png" width="100%" alt="preco"></a>
+  <a href="varejo/gestao-estoque-varejo/"><img src="assets/ruptura-pt.png" width="100%" alt="ruptura"></a>
+  <a href="varejo/thelook-bigquery-ml/"><img src="assets/clientes-pt.png" width="100%" alt="clientes"></a>
+  <a href="operacoes/dimensionamento-equipe/"><img src="assets/atendentes-pt.png" width="100%" alt="atendentes"></a>
+  <a href="futebol-analytics/eficiencia-dea/"><img src="assets/dea-pt.png" width="100%" alt="dea"></a>
+  <a href="setor-publico/votacao-camara-kmeans/"><img src="assets/camara-pt.png" width="100%" alt="camara"></a>
 </p>
 
 **Painéis ao vivo no Tableau:** [Fim da 6x1](https://public.tableau.com/app/profile/sergio.salles/viz/VascoPoltica-Quantocustaofimdaescala6x1/Setores) · [Open to buy](https://public.tableau.com/app/profile/sergio.salles/viz/VascoMercados-Quantocompraropentobuy/Resumo) · [Preço](https://public.tableau.com/app/profile/sergio.salles/viz/VascoMercados-Preoereceitanoe-commerce/Incio) · [Clientes](https://public.tableau.com/app/profile/sergio.salles/viz/VascoModa-Clientesrecompraedemanda/Incio) · [Jogadores](https://public.tableau.com/app/profile/sergio.salles/viz/VascoScout-EficinciadejogadoreseclubesDEA/Incio)
