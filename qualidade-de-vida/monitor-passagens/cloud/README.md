@@ -26,6 +26,13 @@ stopover_minutes = [1440, 2160]    # ou uma parada longa, de 24h a 36h
 [search]                           # opcional: companhia que a busca geral esconde (código IATA), +2 buscas por dia
 watch_airline = "TP"
 
+[gateway]                          # opcional: ida e volta até outra cidade + voos internos à parte, +1 busca por dia
+name = "Roma"
+outbound = ["GIG", "FCO", "2027-03-10"]
+return_date = "2027-03-22"
+extra_brl = 2000                   # sua estimativa dos voos internos, para todos
+note = "o que a estimativa inclui"
+
 [message]                          # opcional
 greeting = "Frase que abre os avisos de preço"
 ```

@@ -92,11 +92,12 @@ def describe_offer(cfg: Config, offer: Offer) -> str:
         f"Preço para {adults} pessoa{'s' if adults > 1 else ''} (ida e volta juntas)",
         f"Passagens: {format_brl(offer.total_price_brl)}",
     ]
+    when = "só na volta" if bags.return_only else "por trecho"
     if bags.checked:
-        price.append(f"Mala despachada (estimativa, {bags.checked} por trecho): {format_brl(extra)}")
+        price.append(f"Mala despachada (estimativa, {bags.checked} {when}): {format_brl(extra)}")
     price.append(f"Total estimado: {format_brl(offer.total_price_brl + extra)}")
     price.append(f"Bagagem considerada: {bags.carry_on * adults} malas de mão, {adults} mochilas e "
-                 f"{bags.checked} despachada. Confira na tarifa se a mala de mão está incluída.")
+                 f"{bags.checked} despachada{' só na volta' if bags.return_only and bags.checked else ''}. Confira na tarifa se a mala de mão está incluída.")
     return "\n\n".join([
         _leg_block("Ida", "Data da ida", "Horário de ida", offer.outbound, cfg.trip.outbound[2]),
         _leg_block("Volta", "Data da volta", "Horário de volta", offer.inbound, cfg.trip.inbound[2]),

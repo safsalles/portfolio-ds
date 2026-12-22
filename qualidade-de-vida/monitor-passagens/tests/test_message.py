@@ -2,8 +2,8 @@ import json
 from dataclasses import replace
 
 from verificador.cloud import run_cloud
-from verificador.collector import CollectorError, parse_leg_options
-from verificador.config import load_config
+from verificador.collector import CollectorError, LegOption, parse_leg_options
+from verificador.config import Gateway, load_config
 from verificador.message import describe_offer
 from verificador.models import Layover, Leg, Offer
 from verificador.setup import build_config_toml, merge_existing
@@ -196,3 +196,69 @@ def test_watched_airline_survives_saving_the_configuration(tmp_path):
     target.write_text(build_config_toml(merge_existing(values, cfg)), encoding="utf-8")
 
     assert load_config(str(target)).watch_airline == "TP"
+
+
+GATEWAY = Gateway("Roma", ("GIG", "FCO", "2027-03-10"), "2027-03-22", 2000.0, "nota de exemplo")
+TO_ROME = LegOption(12000.0, Leg("GIG", "FCO", ("Copa",), (Layover("PTY", 300),), "2027-03-10 08:00", ""), None)
+
+
+def gateway_run(tmp_path, gateway_fn):
+    cfg, sent = replace(make_cfg(tmp_path), gateway=GATEWAY), []
+    run_cloud(cfg, "k", "2026-12-22", lambda t: sent.append(t) or True, feed_fn=no_feeds, gateway_fn=gateway_fn,
+              fetch=lambda c, k: [Offer(20000.0, OUT, GOOD_BACK, None)])
+    return sent
+
+
+def test_gateway_is_ranked_with_the_internal_flights_and_never_becomes_the_best_price(tmp_path):
+    (text,) = gateway_run(tmp_path, lambda c, k: TO_ROME)
+
+    assert "1. R$ 14.000,00 - Copa, por Roma ⚠️ PASSAGENS SEPARADAS" in text and "2. R$ 20.000,00 - KLM ✅" in text
+    assert "GIG-FCO ida e volta: R$ 12.000,00 (ida 08:00, escala PTY 5h00)" in text
+    assert "Voos internos (estimativa): R$ 2.000,00. nota de exemplo" in text
+    assert "Melhor passagem dentro das regras: R$ 20.000,00" in text
+
+
+def test_gateway_failure_keeps_the_main_price(tmp_path):
+    def broken(c, k):
+        raise CollectorError("HTTP 500")
+
+    (text,) = gateway_run(tmp_path, broken)
+
+    assert "1. R$ 20.000,00 - KLM ✅" in text and "não consegui consultar a rota por Roma hoje" in text
+
+
+def test_gateway_survives_saving_the_configuration(tmp_path):
+    cfg = replace(make_cfg(tmp_path), gateway=GATEWAY)
+    values = {"outbound": ["GIG", "LIS", "2027-03-10"], "inbound": ["MAD", "GIG", "2027-03-22"], "adults": 2,
+              "cabin": "economy", "currency": "BRL", "min_layover_minutes": 240, "max_layover_minutes": 0,
+              "avoid_airports": [], "drop_pct": 5.0, "target_brl": 0.0, "carry_on": 1, "checked": 1,
+              "checked_bag_fee_brl": 600.0}
+    target = tmp_path / "config.toml"
+
+    target.write_text(build_config_toml(merge_existing(values, cfg)), encoding="utf-8")
+
+    assert load_config(str(target)).gateway == GATEWAY
+
+
+def test_checked_bag_only_on_the_way_back_is_charged_once(tmp_path):
+    cfg = make_cfg(tmp_path)
+    cfg = replace(cfg, baggage=replace(cfg.baggage, return_only=True))
+
+    text = describe_offer(cfg, OFFER)
+
+    assert "Mala despachada (estimativa, 1 só na volta): R$ 600,00" in text
+    assert "Total estimado: R$ 21.105,00" in text and "1 despachada só na volta" in text
+
+
+def test_checked_bag_only_on_the_way_back_survives_saving_the_configuration(tmp_path):
+    cfg = make_cfg(tmp_path)
+    cfg = replace(cfg, baggage=replace(cfg.baggage, return_only=True))
+    values = {"outbound": ["GIG", "LIS", "2027-03-10"], "inbound": ["MAD", "GIG", "2027-03-22"], "adults": 2,
+              "cabin": "economy", "currency": "BRL", "min_layover_minutes": 240, "max_layover_minutes": 0,
+              "avoid_airports": [], "drop_pct": 5.0, "target_brl": 0.0, "carry_on": 1, "checked": 1,
+              "checked_bag_fee_brl": 600.0}
+    target = tmp_path / "config.toml"
+
+    target.write_text(build_config_toml(merge_existing(values, cfg)), encoding="utf-8")
+
+    assert load_config(str(target)).baggage.return_only is True

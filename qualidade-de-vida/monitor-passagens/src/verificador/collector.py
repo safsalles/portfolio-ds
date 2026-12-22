@@ -103,6 +103,16 @@ def fetch_airline(cfg: Config, api_key: str, airline: str, get=requests.get) -> 
     return [Offer(i.total_price_brl, outbound.leg, i.leg, None) for i in parse_leg_options(payload)]
 
 
+def fetch_gateway(cfg: Config, api_key: str, get=requests.get) -> LegOption | None:
+    """Ida e volta ate a cidade de entrada (1 consulta). O preco ja e o total; so a ida vem detalhada."""
+    origin, city, day = cfg.gateway.outbound
+    params = {k: v for k, v in _base_params(cfg, api_key).items() if k != "multi_city_json"}
+    params |= {"type": "1", "departure_id": origin, "arrival_id": city, "outbound_date": day,
+               "return_date": cfg.gateway.return_date}
+    options = parse_leg_options(_call(get, params))
+    return min(options, key=lambda o: (not _compliant(cfg, o.leg), o.total_price_brl), default=None)  # prefere ida nas regras
+
+
 def fetch_offers(cfg: Config, api_key: str, max_expand: int = MAX_EXPAND, get=requests.get) -> list[Offer]:
     params = _base_params(cfg, api_key)
     if cfg.rules.min_layover_minutes > 0:

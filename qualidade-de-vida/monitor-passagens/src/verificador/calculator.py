@@ -30,7 +30,7 @@ def compare(cash_brl: float, miles: int, milheiro_brl: float, taxes_brl: float) 
 
 
 def estimated_bag_cost(baggage: Baggage, legs: int = 2) -> float:
-    return baggage.checked * baggage.checked_bag_fee_brl * legs
+    return baggage.checked * baggage.checked_bag_fee_brl * (1 if baggage.return_only else legs)
 
 
 def main() -> None:

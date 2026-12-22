@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from verificador.collector import CollectorError, fetch_airline, fetch_offers, parse_leg_options
-from verificador.config import Baggage, load_config
+from verificador.collector import CollectorError, fetch_airline, fetch_gateway, fetch_offers, parse_leg_options
+from verificador.config import Baggage, Gateway, load_config
 from verificador.models import Layover
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -175,3 +175,15 @@ def test_airline_search_without_flights_returns_empty():
     get, calls = make_get(first={})
 
     assert fetch_airline(load_config(CONFIG), "chave-falsa", "TP", get=get) == [] and len(calls) == 1
+
+
+def test_gateway_search_is_one_round_trip_query():
+    cfg = replace(load_config(CONFIG), gateway=Gateway("Roma", ("GIG", "FCO", "2027-03-10"), "2027-03-22", 2000.0))
+    get, calls = make_get()
+
+    option = fetch_gateway(cfg, "chave-falsa", get=get)
+
+    assert len(calls) == 1 and option.total_price_brl > 0
+    sent = calls[0]
+    assert (sent["type"], sent["departure_id"], sent["arrival_id"]) == ("1", "GIG", "FCO")
+    assert sent["return_date"] == "2027-03-22" and "multi_city_json" not in sent and "layover_duration" not in sent
