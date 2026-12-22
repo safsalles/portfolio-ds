@@ -47,6 +47,17 @@ class Baggage:
     checked: int  # malas despachadas no total, por trecho
     checked_bag_fee_brl: float  # preco estimado de UMA mala despachada, por trecho
     send_to_api: bool = False  # enviar a mala de mao ao Google Voos (filtra ofertas; desligado por padrao)
+    return_only: bool = False  # mala despachada so na volta (ex.: comprada no destino)
+
+
+@dataclass(frozen=True)
+class Gateway:
+    """Rota alternativa: ida e volta ate outra cidade, com os voos internos comprados a parte (opcional; +1 busca)."""
+    name: str
+    outbound: tuple[str, str, str]  # origem, cidade de entrada, data
+    return_date: str
+    extra_brl: float  # estimativa dos voos internos, para todas as pessoas
+    note: str = ""
 
 
 @dataclass(frozen=True)
@@ -59,6 +70,7 @@ class Config:
     baggage: Baggage = Baggage(0, 0, 0.0)
     greeting: str = ""  # frase que abre os avisos de preco (opcional)
     watch_airline: str = ""  # codigo IATA de uma companhia que a busca geral esconde (opcional; +2 buscas)
+    gateway: Gateway | None = None
 
 
 def load_config(path: str = "config.toml") -> Config:
@@ -67,6 +79,7 @@ def load_config(path: str = "config.toml") -> Config:
     t, r, a, p, d = raw["trip"], raw["rules"], raw["alerts"], raw["promos"], raw["paths"]
     b = raw.get("baggage", {})
     m = raw.get("message", {})
+    g = raw.get("gateway")
     return Config(
         trip=Trip(
             outbound=tuple(t["outbound"]),
@@ -99,7 +112,15 @@ def load_config(path: str = "config.toml") -> Config:
             checked=int(b.get("checked", 0)),
             checked_bag_fee_brl=float(b.get("checked_bag_fee_brl", 0.0)),
             send_to_api=bool(b.get("send_to_api", False)),
+            return_only=bool(b.get("checked_return_only", False)),
         ),
         greeting=str(m.get("greeting", "")),
         watch_airline=str(raw.get("search", {}).get("watch_airline", "")).strip().upper(),
+        gateway=None if not g else Gateway(
+            name=str(g["name"]),
+            outbound=tuple(g["outbound"]),
+            return_date=str(g["return_date"]),
+            extra_brl=float(g["extra_brl"]),
+            note=str(g.get("note", "")),
+        ),
     )

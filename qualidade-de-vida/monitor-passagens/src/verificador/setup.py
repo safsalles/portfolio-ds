@@ -157,10 +157,12 @@ def merge_existing(values: dict, cfg) -> dict:
             "snapshots": cfg.paths.snapshots,
         },
         "send_to_api": cfg.baggage.send_to_api,
+        "checked_return_only": cfg.baggage.return_only,
         "max_stops": cfg.rules.max_stops,
         "stopover_minutes": cfg.rules.stopover_minutes,
         "greeting": cfg.greeting,
         "watch_airline": cfg.watch_airline,
+        "gateway": cfg.gateway,
     }
 
 
@@ -216,9 +218,15 @@ carry_on = {v["carry_on"]}
 checked = {v["checked"]}
 checked_bag_fee_brl = {v["checked_bag_fee_brl"]:g}
 send_to_api = {"true" if v.get("send_to_api") else "false"}
+checked_return_only = {"true" if v.get("checked_return_only") else "false"}  # true = despachada so na volta
 """
     if v.get("watch_airline"):  # companhia que a busca geral esconde
         text += f"\n[search]\nwatch_airline = {json.dumps(v['watch_airline'])}\n"
+    if v.get("gateway"):  # rota alternativa, com os voos internos a parte
+        g = v["gateway"]
+        text += (f"\n[gateway]\nname = {json.dumps(g.name, ensure_ascii=False)}\noutbound = {json.dumps(list(g.outbound))}\n"
+                 f"return_date = {json.dumps(g.return_date)}\nextra_brl = {g.extra_brl:g}\n"
+                 f"note = {json.dumps(g.note, ensure_ascii=False)}\n")
     if v.get("greeting"):  # frase que abre os avisos de preco no celular
         text += f"\n[message]\ngreeting = {json.dumps(v['greeting'], ensure_ascii=False)}\n"
     return text
