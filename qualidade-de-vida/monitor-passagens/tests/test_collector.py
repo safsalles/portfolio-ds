@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from verificador.collector import CollectorError, fetch_offers, parse_leg_options
+from verificador.collector import CollectorError, fetch_airline, fetch_offers, parse_leg_options
 from verificador.config import Baggage, load_config
 from verificador.models import Layover
 
@@ -159,3 +159,19 @@ def test_fetch_asks_the_api_for_layovers_inside_the_rules():
     fetch_offers(cfg, "chave-falsa", max_expand=1, get=get)
 
     assert calls[0]["layover_duration"] == "240,2160"  # cobre a escala curta e a parada longa
+
+
+def test_airline_search_skips_the_layover_filter_and_expands_one_outbound():
+    cfg = load_config(CONFIG)
+    get, calls = make_get()
+
+    offers = fetch_airline(cfg, "chave-falsa", "TP", get=get)
+
+    assert len(calls) == 2 and len(offers) == 4
+    assert all(c["include_airlines"] == "TP" and "layover_duration" not in c for c in calls)
+
+
+def test_airline_search_without_flights_returns_empty():
+    get, calls = make_get(first={})
+
+    assert fetch_airline(load_config(CONFIG), "chave-falsa", "TP", get=get) == [] and len(calls) == 1

@@ -2,7 +2,7 @@ import json
 from dataclasses import replace
 
 from verificador.cloud import run_cloud
-from verificador.collector import parse_leg_options
+from verificador.collector import CollectorError, parse_leg_options
 from verificador.config import load_config
 from verificador.message import describe_offer
 from verificador.models import Layover, Leg, Offer
@@ -140,3 +140,59 @@ def test_day_without_a_compliant_flight_says_so_clearly(tmp_path):
     (text,) = sent
     assert text.startswith("⚠️ ATENÇÃO: FORA DAS SUAS REGRAS")
     assert "Volta: escala em AMS de 1h30 (mínimo" in text and "R$ 19.000,00" in text
+
+
+GOOD_BACK = Leg("MAD", "GIG", ("KLM",), (Layover("AMS", 325),), "2027-03-22 06:00", "2027-03-22 19:45")
+TAP_OUT = Leg("GIG", "LIS", ("TAP",), (Layover("OPO", 105),), "2027-03-10 23:00", "2027-03-11 23:15")
+
+
+def watched_run(tmp_path, main, airline_fn):
+    cfg, sent = replace(make_cfg(tmp_path), watch_airline="TP"), []
+    run_cloud(cfg, "k", "2026-12-22", lambda t: sent.append(t) or True, fetch=lambda c, k: list(main),
+              feed_fn=no_feeds, airline_fn=airline_fn)
+    return sent
+
+
+def test_watched_airline_outside_the_rules_is_shown_with_a_warning(tmp_path):
+    (text,) = watched_run(tmp_path, [Offer(20000.0, OUT, GOOD_BACK, None)],
+                          lambda c, k, a: [Offer(19000.0, TAP_OUT, GOOD_BACK, None)])
+
+    assert "1. R$ 19.000,00 - TAP + KLM ⚠️ FORA DAS REGRAS" in text and "❌ Ida: escala em OPO de 1h45" in text
+    assert "2. R$ 20.000,00 - KLM ✅" in text
+    assert "Melhor passagem dentro das regras: R$ 20.000,00" in text  # fora das regras nao vira o melhor preco
+
+
+def test_watched_airline_inside_the_rules_competes_for_the_best_price(tmp_path):
+    (text,) = watched_run(tmp_path, [Offer(20000.0, OUT, GOOD_BACK, None)],
+                          lambda c, k, a: [Offer(19000.0, OUT, GOOD_BACK, None)])
+
+    assert "Melhor passagem dentro das regras: R$ 19.000,00" in text and "1. R$ 19.000,00 - KLM ✅" in text
+    assert "2. " not in text  # mesma companhia: so a mais barata
+
+
+def test_watched_airline_failure_keeps_the_main_price(tmp_path):
+    def broken(c, k, a):
+        raise CollectorError("HTTP 500")
+
+    (text,) = watched_run(tmp_path, [Offer(20000.0, OUT, GOOD_BACK, None)], broken)
+
+    assert "Melhor passagem dentro das regras: R$ 20.000,00" in text and "não consegui consultar TP hoje" in text
+
+
+def test_ranking_also_appears_on_days_without_a_compliant_flight(tmp_path):
+    (text,) = watched_run(tmp_path, [], lambda c, k, a: [Offer(19000.0, TAP_OUT, GOOD_BACK, None)])
+
+    assert text.startswith("⚠️ ATENÇÃO") and "1. R$ 19.000,00 - TAP + KLM ⚠️" in text
+
+
+def test_watched_airline_survives_saving_the_configuration(tmp_path):
+    cfg = replace(make_cfg(tmp_path), watch_airline="TP")
+    values = {"outbound": ["GIG", "LIS", "2027-03-10"], "inbound": ["MAD", "GIG", "2027-03-22"], "adults": 2,
+              "cabin": "economy", "currency": "BRL", "min_layover_minutes": 240, "max_layover_minutes": 0,
+              "avoid_airports": [], "drop_pct": 5.0, "target_brl": 0.0, "carry_on": 1, "checked": 1,
+              "checked_bag_fee_brl": 600.0}
+    target = tmp_path / "config.toml"
+
+    target.write_text(build_config_toml(merge_existing(values, cfg)), encoding="utf-8")
+
+    assert load_config(str(target)).watch_airline == "TP"

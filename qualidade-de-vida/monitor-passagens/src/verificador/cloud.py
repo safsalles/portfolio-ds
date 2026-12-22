@@ -10,7 +10,7 @@ from pathlib import Path
 
 from verificador import telegram
 from verificador.calculator import estimated_bag_cost
-from verificador.collector import fetch_offers
+from verificador.collector import CollectorError, fetch_airline, fetch_offers
 from verificador.config import Config, load_config
 from verificador.history import latest_ok, read_rows
 from verificador.message import describe_offer
@@ -24,6 +24,8 @@ from verificador.ui_helpers import format_brl
 PRICE = "Verificador: preço da passagem"
 FORWARDED = (PRICE, "Promoção de milhas")  # o resto do run_daily vira regra propria aqui
 SECRETS = ("TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID")
+_NAMES = {"Tap Air Portugal": "TAP", "TAP Air Portugal": "TAP"}
+RANKING = 5  # quantas opcoes aparecem na lista das mais baratas
 
 
 def _load_state(path: str) -> dict:
@@ -84,7 +86,7 @@ def _summary(cfg: Config, state: dict, today: str) -> str:
     if best is None:
         lines.append("Ainda não há preço válido dentro das suas regras.")
     else:
-        lines.append(f"Melhor passagem: {format_brl(best.total_price_brl)} ({_day(best.date)}, {best.airlines})")
+        lines.append(f"Melhor passagem dentro das regras: {format_brl(best.total_price_brl)} ({_day(best.date)}, {best.airlines})")
         old = [r for r in read_rows(cfg.paths.history)
                if r["status"] == "ok" and r["total_price_brl"] and r["date"] <= week_ago]
         if old:
@@ -133,7 +135,26 @@ def _outside_rules(cfg: Config, offer) -> str:
     return "\n".join(lines) + "\n\n" + describe_offer(cfg, offer) + "\n\n⚠️ Este voo está FORA DAS SUAS REGRAS."
 
 
-def run_cloud(cfg: Config, api_key: str, today: str, send_fn, fetch=fetch_offers, feed_fn=fetch_feed) -> int:
+def _airlines(offer) -> str:
+    names = dict.fromkeys(offer.outbound.airlines + offer.inbound.airlines)
+    return " + ".join(_NAMES.get(n, n) for n in names)
+
+
+def _ranking(cfg: Config, offers: list) -> str:
+    """As mais baratas do dia, todas as companhias juntas; de cada combinacao de companhias, so a mais barata."""
+    cheapest: dict[str, tuple] = {}
+    for offer in sorted(offers, key=lambda o: (o.total_price_brl, len(_why_outside(cfg, o)))):
+        cheapest.setdefault(_airlines(offer), offer)
+    lines = [f"Mais baratas hoje (passagens, {cfg.trip.adults} pessoa{'s' if cfg.trip.adults > 1 else ''})"]
+    for place, (names, offer) in enumerate(list(cheapest.items())[:RANKING], 1):
+        reasons = _why_outside(cfg, offer)
+        lines.append(f"{place}. {format_brl(offer.total_price_brl)} - {names} {'⚠️ FORA DAS REGRAS' if reasons else '✅'}")
+        lines += [f"    ❌ {reason}" for reason in reasons]
+    return "\n".join(lines)
+
+
+def run_cloud(cfg: Config, api_key: str, today: str, send_fn, fetch=fetch_offers, feed_fn=fetch_feed,
+              airline_fn=fetch_airline) -> int:
     state_path = os.path.join(os.path.dirname(cfg.paths.history) or "data", "cloud_state.json")
     state = _load_state(state_path)
     failed = False
@@ -159,9 +180,17 @@ def run_cloud(cfg: Config, api_key: str, today: str, send_fn, fetch=fetch_offers
             send_or_keep(f"{title}\n{message}")
 
     offers: list = []
+    missing = ""
 
     def fetch_and_keep(config, key):
+        nonlocal missing
         offers.extend(fetch(config, key))
+        if config.watch_airline:
+            try:
+                offers.extend(airline_fn(config, key, config.watch_airline))  # disputa com as outras, mesma lista
+            except CollectorError as exc:  # a consulta extra nao derruba a principal
+                print(f"{config.watch_airline}: {exc}")
+                missing = f"\n(não consegui consultar {config.watch_airline} hoje)"
         return offers
 
     cache: dict[str, list] = {}
@@ -175,7 +204,8 @@ def run_cloud(cfg: Config, api_key: str, today: str, send_fn, fetch=fetch_offers
 
     rules = cfg.rules
     best, _ = cheapest_compliant(offers, rules.min_layover_minutes, rules.avoid_airports, rules.max_layover_minutes, rules.max_stops, rules.stopover_minutes)
-    details = "" if best is None else "\n\n" + describe_offer(cfg, best)
+    extra = "\n\n" + _ranking(cfg, offers) + missing if offers else ""
+    details = extra if best is None else extra + "\n\n" + describe_offer(cfg, best)
     hello = f"{cfg.greeting}\n\n" if cfg.greeting else ""
     if price_lines:
         send_or_keep(hello + "\n".join([PRICE, *price_lines]) + details)
@@ -200,9 +230,10 @@ def run_cloud(cfg: Config, api_key: str, today: str, send_fn, fetch=fetch_offers
         state["summary_day"] = today  # o aviso de preco do dia ja traz os detalhes
     if status.get(today) == "ok" and state["summary_day"] != today and deliver((hello if _cash(cfg) is not None else "") + _summary(cfg, state, today) + details):
         state["summary_day"] = today  # resumo todo dia, uma vez so
-    if (status.get(today) == "empty" and offers and state["summary_day"] != today
-            and deliver(hello + _outside_rules(cfg, min(offers, key=lambda o: o.total_price_brl)))):
-        state["summary_day"] = today
+    if status.get(today) == "empty" and offers and state["summary_day"] != today:
+        cheapest = min(offers, key=lambda o: o.total_price_brl)
+        if deliver(hello + _outside_rules(cfg, cheapest) + extra):
+            state["summary_day"] = today
 
     _save_state(state_path, state)
     return 1 if failed else 0

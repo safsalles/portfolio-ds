@@ -10,6 +10,7 @@ O verificador roda todo dia no GitHub Actions, com o computador desligado, e man
 ## O que vai na mensagem de preço
 
 - Ida e volta separadas: empresa, data, horários, escala (com o país), tempo de translado e chegada.
+- As mais baratas do dia, com todas as companhias juntas e o aviso de quais estão fora das regras.
 - Preço total com a estimativa da mala despachada.
 - **Em milhas:** a última cotação anotada de cada programa em `data/outras_fontes.csv`, com a data. Os sites pedem login, então a nuvem não atualiza esses valores sozinha.
 
@@ -21,6 +22,9 @@ min_layover_minutes = 240
 max_layover_minutes = 420          # escala curta: de 4h a 7h
 max_stops = 2                      # paradas por trecho; o mínimo de escala vale só na primeira
 stopover_minutes = [1440, 2160]    # ou uma parada longa, de 24h a 36h
+
+[search]                           # opcional: companhia que a busca geral esconde (código IATA), +2 buscas por dia
+watch_airline = "TP"
 
 [message]                          # opcional
 greeting = "Frase que abre os avisos de preço"
