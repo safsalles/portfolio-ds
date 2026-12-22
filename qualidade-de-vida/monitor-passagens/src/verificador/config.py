@@ -58,6 +58,7 @@ class Config:
     paths: Paths
     baggage: Baggage = Baggage(0, 0, 0.0)
     greeting: str = ""  # frase que abre os avisos de preco (opcional)
+    watch_airline: str = ""  # codigo IATA de uma companhia que a busca geral esconde (opcional; +2 buscas)
 
 
 def load_config(path: str = "config.toml") -> Config:
@@ -100,4 +101,5 @@ def load_config(path: str = "config.toml") -> Config:
             send_to_api=bool(b.get("send_to_api", False)),
         ),
         greeting=str(m.get("greeting", "")),
+        watch_airline=str(raw.get("search", {}).get("watch_airline", "")).strip().upper(),
     )

@@ -160,6 +160,7 @@ def merge_existing(values: dict, cfg) -> dict:
         "max_stops": cfg.rules.max_stops,
         "stopover_minutes": cfg.rules.stopover_minutes,
         "greeting": cfg.greeting,
+        "watch_airline": cfg.watch_airline,
     }
 
 
@@ -216,6 +217,8 @@ checked = {v["checked"]}
 checked_bag_fee_brl = {v["checked_bag_fee_brl"]:g}
 send_to_api = {"true" if v.get("send_to_api") else "false"}
 """
+    if v.get("watch_airline"):  # companhia que a busca geral esconde
+        text += f"\n[search]\nwatch_airline = {json.dumps(v['watch_airline'])}\n"
     if v.get("greeting"):  # frase que abre os avisos de preco no celular
         text += f"\n[message]\ngreeting = {json.dumps(v['greeting'], ensure_ascii=False)}\n"
     return text

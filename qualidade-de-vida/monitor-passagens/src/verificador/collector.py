@@ -61,7 +61,7 @@ def _call(get, params: dict) -> dict:
     return payload
 
 
-def fetch_offers(cfg: Config, api_key: str, max_expand: int = MAX_EXPAND, get=requests.get) -> list[Offer]:
+def _base_params(cfg: Config, api_key: str) -> dict:
     out_from, out_to, out_date = cfg.trip.outbound
     in_from, in_to, in_date = cfg.trip.inbound
     params = {
@@ -84,17 +84,37 @@ def fetch_offers(cfg: Config, api_key: str, max_expand: int = MAX_EXPAND, get=re
         params["bags"] = str(cfg.baggage.carry_on)
     if cfg.rules.max_stops in (1, 2):  # a SerpApi conta assim: 2 = ate uma parada, 3 = ate duas
         params["stops"] = str(cfg.rules.max_stops + 1)
+    return params
+
+
+def _compliant(cfg: Config, leg: Leg) -> bool:
+    r = cfg.rules
+    return leg_is_compliant(leg, r.min_layover_minutes, r.avoid_airports, r.max_layover_minutes, r.max_stops, r.stopover_minutes)
+
+
+def fetch_airline(cfg: Config, api_key: str, airline: str, get=requests.get) -> list[Offer]:
+    """Ofertas de uma companhia so, SEM o filtro de escala, para ela aparecer mesmo fora das regras (2 consultas)."""
+    params = {**_base_params(cfg, api_key), "include_airlines": airline}
+    options = [o for o in parse_leg_options(_call(get, params)) if o.departure_token]
+    if not options:
+        return []
+    outbound = min(options, key=lambda o: (not _compliant(cfg, o.leg), o.total_price_brl))  # prefere ida nas regras
+    payload = _call(get, {**params, "departure_token": outbound.departure_token})
+    return [Offer(i.total_price_brl, outbound.leg, i.leg, None) for i in parse_leg_options(payload)]
+
+
+def fetch_offers(cfg: Config, api_key: str, max_expand: int = MAX_EXPAND, get=requests.get) -> list[Offer]:
+    params = _base_params(cfg, api_key)
     if cfg.rules.min_layover_minutes > 0:
         # sem este filtro o Google devolve so poucas voltas, quase todas com conexao curta, e esconde as validas
         upper = max(cfg.rules.max_layover_minutes or 2880, (cfg.rules.stopover_minutes or (0, 0))[1])
         params["layover_duration"] = f"{cfg.rules.min_layover_minutes},{upper}"
     outbound_options = parse_leg_options(_call(get, params))
-    rules = cfg.rules
     candidates = sorted(
         (
             o
             for o in outbound_options
-            if o.departure_token and leg_is_compliant(o.leg, rules.min_layover_minutes, rules.avoid_airports, rules.max_layover_minutes, rules.max_stops, rules.stopover_minutes)
+            if o.departure_token and _compliant(cfg, o.leg)
         ),
         key=lambda o: o.total_price_brl,
     )[:max_expand]
