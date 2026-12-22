@@ -19,7 +19,7 @@ O verificador roda todo dia no GitHub Actions, com o computador desligado, e man
 [rules]
 min_layover_minutes = 240
 max_layover_minutes = 420          # escala curta: de 4h a 7h
-max_stops = 1                      # paradas por trecho
+max_stops = 2                      # paradas por trecho; o mínimo de escala vale só na primeira
 stopover_minutes = [1440, 2160]    # ou uma parada longa, de 24h a 36h
 
 [message]                          # opcional
