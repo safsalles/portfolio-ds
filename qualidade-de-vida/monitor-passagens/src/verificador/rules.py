@@ -30,9 +30,10 @@ def leg_is_compliant(
 ) -> bool:
     if max_stops is not None and len(leg.layovers) > max_stops:
         return False
+    # o minimo e para a imigracao, feita so na primeira conexao do trecho; nas demais nao ha minimo
     return all(
-        _layover_ok(l, min_layover_minutes, avoid_airports, max_layover_minutes, stopover_minutes)
-        for l in leg.layovers
+        _layover_ok(l, min_layover_minutes if i == 0 else 0, avoid_airports, max_layover_minutes, stopover_minutes)
+        for i, l in enumerate(leg.layovers)
     )
 
 

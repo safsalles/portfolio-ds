@@ -101,7 +101,7 @@ def _why_outside(cfg: Config, offer) -> list[str]:
     for title, leg in (("Ida", offer.outbound), ("Volta", offer.inbound)):
         if r.max_stops is not None and len(leg.layovers) > r.max_stops:
             reasons.append(f"{title}: {len(leg.layovers)} paradas (máximo {r.max_stops})")
-        for stop in leg.layovers:
+        for i, stop in enumerate(leg.layovers):
             minutes = stop.minutes
             if stop.airport in r.avoid_airports:
                 reasons.append(f"{title}: escala em {stop.airport}, aeroporto que você evita")
@@ -109,7 +109,7 @@ def _why_outside(cfg: Config, offer) -> list[str]:
                 reasons.append(f"{title}: escala em {stop.airport} com duração não informada")
             elif r.stopover_minutes and r.stopover_minutes[0] <= minutes <= r.stopover_minutes[1]:
                 continue
-            elif minutes < r.min_layover_minutes:
+            elif i == 0 and minutes < r.min_layover_minutes:
                 reasons.append(f"{title}: escala em {stop.airport} de {_hours(minutes)} "
                                f"(mínimo {_hours(r.min_layover_minutes)})")
             elif r.max_layover_minutes is not None and minutes > r.max_layover_minutes:

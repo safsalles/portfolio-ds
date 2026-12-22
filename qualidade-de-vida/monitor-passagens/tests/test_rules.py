@@ -95,3 +95,11 @@ def test_leg_is_compliant_respects_the_maximum():
 
     assert leg_is_compliant(leg, 240, BR, 600) is False
     assert leg_is_compliant(leg, 240, BR, 720) is True
+
+
+def test_minimum_layover_applies_only_to_the_first_connection():
+    later_short = Leg("MAD", "GIG", ("X",), (Layover("LIS", 250), Layover("REC", 80)), "", "")
+    first_short = Leg("MAD", "GIG", ("X",), (Layover("LIS", 80), Layover("REC", 250)), "", "")
+
+    assert leg_is_compliant(later_short, 240, frozenset(), 420, 2)
+    assert not leg_is_compliant(first_short, 240, frozenset(), 420, 2)
