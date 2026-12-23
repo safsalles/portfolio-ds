@@ -8,29 +8,31 @@
 
 > The project is live under the name **Trendzord** and has its own repository. This page only introduces it: code, data and tests are kept there.
 
-![Map of the topics of 23/12/2026: each bubble is a topic, its size is the strength and its color is the theme](docs/painel.png)
+![Map of the topics of 23/12/2026: each bubble is a topic, its size is the strength and its color is the theme](docs/painel-en.png)
+
+*The screenshots were translated for this page; the dashboard itself is in Portuguese.*
 
 ## What it answers
 
 | Question | Where to look | How |
 | --- | --- | --- |
-| What are the biggest topics of the day? | **Hoje** (today) | Bubble map in 5 themes, which open into subthemes |
-| What is growing right now? | **Em alta** (rising) | Size becomes how many times the topic exceeded its own normal level |
-| What lasted longer than a day? | **Semana** (week) | Daily average over the last 7 days |
-| What can I post about it? | **Ideias** (ideas) | Content briefs for graphic design and data analysis, with format and material |
+| What are the biggest topics of the day? | **Today** (Hoje) | Bubble map in 5 themes, which open into subthemes |
+| What is growing right now? | **Rising** (Em alta) | Size becomes how many times the topic exceeded its own normal level |
+| What lasted longer than a day? | **Week** (Semana) | Daily average over the last 7 days |
+| What can I post about it? | **Ideas** (Ideias) | Content briefs for graphic design and data analysis, with format and material |
 | What is trending in video? | **YouTube** | A separate page, with the original view counts |
 
 ## Big is not the same as new
 
-On 23/12/2026 (day/month), the biggest topic was Christmas ("Natal"), with 254 points, 11 times its normal level. The new archbishop of São Paulo scored 52 points, far fewer, but that is 100 times the normal level. In an ordinary "most searched" list, Christmas would be far ahead. The **Em alta** tab reverses the order and puts the archbishop at the center:
+On 23/12/2026 (day/month), the biggest topic was Christmas, with 254 points, 11 times its normal level. The new archbishop of São Paulo scored 52 points, far fewer, but that is 100 times the normal level. In an ordinary "most searched" list, Christmas would be far ahead. The **Rising** tab reverses the order and puts the archbishop at the center:
 
-![Map of rising topics on 23/12/2026, with the new archbishop of São Paulo at the center](docs/em_alta.png)
+![Map of rising topics on 23/12/2026, with the new archbishop of São Paulo at the center](docs/em_alta-en.png)
 
 ## From topic to content brief
 
-The **Ideias** tab turns whatever exceeded its normal level into a post suggestion: what to do, in which format and where to find the material. These are fixed rules, with no artificial intelligence, and the type of topic (movie, brand, tax, match) sets the angle. Deaths, crimes and illnesses do not become briefs whenever the rules can recognize them; they do appear in the side list, which only shows what is rising.
+The **Ideas** tab turns whatever exceeded its normal level into a post suggestion: what to do, in which format and where to find the material. These are fixed rules, with no artificial intelligence, and the type of topic (movie, brand, tax, match) sets the angle. Deaths, crimes and illnesses do not become briefs whenever the rules can recognize them; they do appear in the side list, which only shows what is rising.
 
-![Post ideas for graphic design on 23/12/2026, each one tied to a topic of the day](docs/ideias.png)
+![Post ideas for graphic design on 23/12/2026, each one tied to a topic of the day](docs/ideias-en.png)
 
 ## How the measure works
 

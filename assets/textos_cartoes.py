@@ -21,4 +21,6 @@ CARTOES = {
                ("How Congress votes", "2", "blocs explain the votes,", "not 25 parties", "real 2016 votes")),
     "radar": (("Radar de Tendências", "100×", "o normal: o assunto que", "mais cresceu em 23/12/2026", "Google e Wikipédia"),
               ("Trend Radar", "100×", "its normal level: the topic", "that grew most on 23/12/2026", "Google and Wikipedia")),
+    "estudos": (("Plataforma de Estudos Gamificada", "1.556", "questões comentadas numa torre", "que se sobe estudando", "conteúdo de um edital real"),
+                ("Gamified Study Platform", "1,556", "explained questions in a tower", "you climb by studying", "content from a real exam")),
 }
