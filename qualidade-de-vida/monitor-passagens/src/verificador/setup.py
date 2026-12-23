@@ -160,6 +160,7 @@ def merge_existing(values: dict, cfg) -> dict:
         "checked_return_only": cfg.baggage.return_only,
         "max_stops": cfg.rules.max_stops,
         "stopover_minutes": cfg.rules.stopover_minutes,
+        "return_min_layover_minutes": cfg.rules.return_min_layover_minutes,
         "greeting": cfg.greeting,
         "watch_airline": cfg.watch_airline,
         "gateway": cfg.gateway,
@@ -176,6 +177,8 @@ def build_config_toml(v: dict) -> str:
     extra_rules = ""
     if v.get("max_stops"):
         extra_rules += f"\nmax_stops = {v['max_stops']}  # paradas aceitas por trecho"
+    if v.get("return_min_layover_minutes") is not None:
+        extra_rules += f"\nreturn_min_layover_minutes = {v['return_min_layover_minutes']}  # minimo so da volta (0 = sem minimo)"
     if v.get("stopover_minutes"):
         extra_rules += f"\nstopover_minutes = {list(v['stopover_minutes'])}  # parada longa tambem aceita (de, ate)"
     text = f"""# Gerado por: python -m verificador.setup  (pode editar a mao)

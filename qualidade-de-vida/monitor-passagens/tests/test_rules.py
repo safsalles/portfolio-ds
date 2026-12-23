@@ -103,3 +103,13 @@ def test_minimum_layover_applies_only_to_the_first_connection():
 
     assert leg_is_compliant(later_short, 240, frozenset(), 420, 2)
     assert not leg_is_compliant(first_short, 240, frozenset(), 420, 2)
+
+
+def test_return_can_have_its_own_minimum_layover():
+    short_return = make_offer(1000, out_layovers=[("AMS", 420)], in_layovers=[("AMS", 90)])
+    short_outbound = make_offer(900, out_layovers=[("AMS", 90)], in_layovers=[("AMS", 420)])
+
+    assert not is_compliant(short_return, 240, frozenset())
+    assert is_compliant(short_return, 240, frozenset(), return_min_layover_minutes=0)
+    best, _ = cheapest_compliant([short_return, short_outbound], 240, frozenset(), return_min_layover_minutes=0)
+    assert best is short_return

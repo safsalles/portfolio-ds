@@ -262,3 +262,28 @@ def test_checked_bag_only_on_the_way_back_survives_saving_the_configuration(tmp_
     target.write_text(build_config_toml(merge_existing(values, cfg)), encoding="utf-8")
 
     assert load_config(str(target)).baggage.return_only is True
+
+
+def test_short_return_layover_is_accepted_when_the_return_has_no_minimum(tmp_path):
+    cfg, sent = make_cfg(tmp_path), []
+    cfg = replace(cfg, rules=replace(cfg.rules, return_min_layover_minutes=0))
+    short = Leg("MAD", "GIG", ("KLM",), (Layover("AMS", 90),), "2027-03-22 06:00", "2027-03-22 19:45")
+
+    run_cloud(cfg, "k", "2026-12-23", lambda t: sent.append(t) or True, feed_fn=no_feeds,
+              fetch=lambda c, k: [Offer(19000.0, OUT, short, None)])
+
+    assert "1. R$ 19.000,00 - KLM ✅" in sent[0] and "Melhor passagem dentro das regras: R$ 19.000,00" in sent[0]
+
+
+def test_return_minimum_survives_saving_the_configuration(tmp_path):
+    cfg = make_cfg(tmp_path)
+    cfg = replace(cfg, rules=replace(cfg.rules, return_min_layover_minutes=0))
+    values = {"outbound": ["GIG", "LIS", "2027-03-10"], "inbound": ["MAD", "GIG", "2027-03-22"], "adults": 2,
+              "cabin": "economy", "currency": "BRL", "min_layover_minutes": 240, "max_layover_minutes": 0,
+              "avoid_airports": [], "drop_pct": 5.0, "target_brl": 0.0, "carry_on": 1, "checked": 1,
+              "checked_bag_fee_brl": 600.0}
+    target = tmp_path / "config.toml"
+
+    target.write_text(build_config_toml(merge_existing(values, cfg)), encoding="utf-8")
+
+    assert load_config(str(target)).rules.return_min_layover_minutes == 0

@@ -44,9 +44,11 @@ def is_compliant(
     max_layover_minutes: int | None = None,
     max_stops: int | None = None,
     stopover_minutes: tuple[int, int] | None = None,
+    return_min_layover_minutes: int | None = None,  # None = o mesmo minimo da ida
 ) -> bool:
-    rules = (min_layover_minutes, avoid_airports, max_layover_minutes, max_stops, stopover_minutes)
-    return leg_is_compliant(offer.outbound, *rules) and leg_is_compliant(offer.inbound, *rules)
+    rules = (avoid_airports, max_layover_minutes, max_stops, stopover_minutes)
+    back = min_layover_minutes if return_min_layover_minutes is None else return_min_layover_minutes
+    return leg_is_compliant(offer.outbound, min_layover_minutes, *rules) and leg_is_compliant(offer.inbound, back, *rules)
 
 
 def _has_unknown_duration(offer: Offer) -> bool:
@@ -60,9 +62,11 @@ def cheapest_compliant(
     max_layover_minutes: int | None = None,
     max_stops: int | None = None,
     stopover_minutes: tuple[int, int] | None = None,
+    return_min_layover_minutes: int | None = None,  # None = o mesmo minimo da ida
 ) -> tuple[Offer | None, int]:
     def ok(o: Offer) -> bool:
-        return is_compliant(o, min_layover_minutes, avoid_airports, max_layover_minutes, max_stops, stopover_minutes)
+        return is_compliant(o, min_layover_minutes, avoid_airports, max_layover_minutes, max_stops, stopover_minutes,
+                            return_min_layover_minutes)
 
     passing = [o for o in offers if ok(o)]
     discarded_unknown = sum(1 for o in offers if _has_unknown_duration(o) and not ok(o))

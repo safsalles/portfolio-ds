@@ -39,7 +39,7 @@ def save_snapshot(directory: str, cfg: Config, offers: list[Offer], source: str,
             "total_price_brl": float(o.total_price_brl),
             "outbound": _leg_dict(o.outbound),
             "inbound": _leg_dict(o.inbound),
-            "compliant": is_compliant(o, rules.min_layover_minutes, rules.avoid_airports, rules.max_layover_minutes, rules.max_stops, rules.stopover_minutes),
+            "compliant": is_compliant(o, rules.min_layover_minutes, rules.avoid_airports, rules.max_layover_minutes, rules.max_stops, rules.stopover_minutes, rules.return_min),
         }
         for o in sorted(offers, key=lambda o: o.total_price_brl)
     ]
