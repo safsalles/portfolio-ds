@@ -209,11 +209,12 @@ def gateway_run(tmp_path, gateway_fn):
     return sent
 
 
-def test_gateway_is_ranked_with_the_internal_flights_and_never_becomes_the_best_price(tmp_path):
+def test_gateway_has_its_own_price_apart_from_the_normal_route(tmp_path):
     (text,) = gateway_run(tmp_path, lambda c, k: TO_ROME)
 
-    assert "1. R$ 14.000,00 - Copa, por Roma ⚠️ PASSAGENS SEPARADAS" in text and "2. R$ 20.000,00 - KLM ✅" in text
-    assert "GIG-FCO ida e volta: R$ 12.000,00 (ida 08:00, escala PTY 5h00)" in text
+    normal, rest = text.split("✈️ INDO POR ROMA: R$ 14.000,00\n⚠️ PASSAGENS SEPARADAS")
+    assert "✈️ DO JEITO NORMAL: R$ 20.000,00 (KLM)" in normal and "1. R$ 20.000,00 - KLM ✅" in normal
+    assert "GIG-FCO ida e volta: R$ 12.000,00 (Copa, ida 08:00, escala PTY 5h00)" in rest
     assert "Voos internos (estimativa): R$ 2.000,00. nota de exemplo" in text
     assert "Melhor passagem dentro das regras: R$ 20.000,00" in text
 
