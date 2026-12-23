@@ -19,5 +19,6 @@ CARTOES = {
             ("Efficient players", "739", "players rated to find who", "delivers a lot and costs little", "2026 Series A and B")),
     "camara": (("Como a Câmara vota", "2", "blocos explicam o voto,", "não 25 partidos", "votações reais de 2016"),
                ("How Congress votes", "2", "blocs explain the votes,", "not 25 parties", "real 2016 votes")),
+    "radar": (("Radar de Tendências", "100×", "o normal: o assunto que", "mais cresceu em 23/12/2026", "Google e Wikipédia"),
+              ("Trend Radar", "100×", "its normal level: the topic", "that grew most on 23/12/2026", "Google and Wikipedia")),
 }
-

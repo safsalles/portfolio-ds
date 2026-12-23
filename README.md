@@ -15,6 +15,7 @@ Cada projeto parte de uma pergunta de negócio e termina em uma resposta que voc
 ## Mais projetos
 
 <p align="center">
+  <a href="marketing/radar-de-tendencias/"><img src="assets/radar-pt.png" width="100%" alt="radar"></a>
   <a href="varejo/pricing-olist/"><img src="assets/preco-pt.png" width="100%" alt="preco"></a>
   <a href="varejo/gestao-estoque-varejo/"><img src="assets/ruptura-pt.png" width="100%" alt="ruptura"></a>
   <a href="varejo/thelook-bigquery-ml/"><img src="assets/clientes-pt.png" width="100%" alt="clientes"></a>
@@ -22,6 +23,8 @@ Cada projeto parte de uma pergunta de negócio e termina em uma resposta que voc
   <a href="futebol-analytics/eficiencia-dea/"><img src="assets/dea-pt.png" width="100%" alt="dea"></a>
   <a href="setor-publico/votacao-camara-kmeans/"><img src="assets/camara-pt.png" width="100%" alt="camara"></a>
 </p>
+
+**Painel que se atualiza todo dia:** [Radar de Tendências](https://safsalles.github.io/trendzord/)
 
 **Painéis ao vivo no Tableau:** [Fim da 6x1](https://public.tableau.com/app/profile/sergio.salles/viz/VascoPoltica-Quantocustaofimdaescala6x1/Setores) · [Open to buy](https://public.tableau.com/app/profile/sergio.salles/viz/VascoMercados-Quantocompraropentobuy/Resumo) · [Preço](https://public.tableau.com/app/profile/sergio.salles/viz/VascoMercados-Preoereceitanoe-commerce/Incio) · [Clientes](https://public.tableau.com/app/profile/sergio.salles/viz/VascoModa-Clientesrecompraedemanda/Incio) · [Jogadores](https://public.tableau.com/app/profile/sergio.salles/viz/VascoScout-EficinciadejogadoreseclubesDEA/Incio)
 

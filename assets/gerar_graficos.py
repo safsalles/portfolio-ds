@@ -19,7 +19,9 @@ FONTES = {
     "atendentes": ("operacoes/dimensionamento-equipe/docs/previsto_realizado.png", (0, 0, 1, 1)),
     "dea": ("futebol-analytics/eficiencia-dea/figuras/eficientes_por_posicao.png", (0, 0, 1, 1)),
     "camara": ("setor-publico/votacao-camara-kmeans/data/partidos_por_grupo.png", (0, 0, 1, 1)),
+    "radar": ("marketing/radar-de-tendencias/docs/em_alta.png", (.04, .28, .96, .95)),
 }
+JA_ESCUROS = {"radar"}  # imagens que já têm fundo escuro
 # recortes iguais, com o painel em inglês onde ele existe
 EM_INGLES = {
     "6x1": "setor-publico/escala-5x2-folha/docs/painel-setores-en.jpg",
@@ -46,7 +48,9 @@ for nome, (caminho, caixa) in FONTES.items():
         fonte_img = EM_INGLES.get(nome, caminho) if idioma == "en" else caminho
         original = Image.open(RAIZ / fonte_img).convert("RGB")
         w, h = original.size
-        grafico = escurecer(original.crop((int(caixa[0] * w), int(caixa[1] * h), int(caixa[2] * w), int(caixa[3] * h))))
+        grafico = original.crop((int(caixa[0] * w), int(caixa[1] * h), int(caixa[2] * w), int(caixa[3] * h)))
+        if nome not in JA_ESCUROS:
+            grafico = escurecer(grafico)
         fator = min(840 / grafico.width, 620 / grafico.height)
         grafico = grafico.resize((int(grafico.width * fator), int(grafico.height * fator)), Image.LANCZOS)
         card = Image.new("RGB", (880, 165 + grafico.height + 24), FUNDO)
