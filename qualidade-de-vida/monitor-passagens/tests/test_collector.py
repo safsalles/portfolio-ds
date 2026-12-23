@@ -187,3 +187,13 @@ def test_gateway_search_is_one_round_trip_query():
     sent = calls[0]
     assert (sent["type"], sent["departure_id"], sent["arrival_id"]) == ("1", "GIG", "FCO")
     assert sent["return_date"] == "2027-03-22" and "multi_city_json" not in sent and "layover_duration" not in sent
+
+
+def test_fetch_drops_the_layover_filter_when_the_return_has_no_minimum():
+    cfg = load_config(CONFIG)
+    cfg = replace(cfg, rules=replace(cfg.rules, min_layover_minutes=240, return_min_layover_minutes=0))
+    get, calls = make_get()
+
+    fetch_offers(cfg, "chave-falsa", max_expand=1, get=get)
+
+    assert all("layover_duration" not in c for c in calls)  # o filtro da API esconderia as voltas curtas

@@ -115,10 +115,10 @@ def fetch_gateway(cfg: Config, api_key: str, get=requests.get) -> LegOption | No
 
 def fetch_offers(cfg: Config, api_key: str, max_expand: int = MAX_EXPAND, get=requests.get) -> list[Offer]:
     params = _base_params(cfg, api_key)
-    if cfg.rules.min_layover_minutes > 0:
+    if min(cfg.rules.min_layover_minutes, cfg.rules.return_min) > 0:  # a API aplica o filtro a ida e a volta juntas
         # sem este filtro o Google devolve so poucas voltas, quase todas com conexao curta, e esconde as validas
         upper = max(cfg.rules.max_layover_minutes or 2880, (cfg.rules.stopover_minutes or (0, 0))[1])
-        params["layover_duration"] = f"{cfg.rules.min_layover_minutes},{upper}"
+        params["layover_duration"] = f"{min(cfg.rules.min_layover_minutes, cfg.rules.return_min)},{upper}"
     outbound_options = parse_leg_options(_call(get, params))
     candidates = sorted(
         (

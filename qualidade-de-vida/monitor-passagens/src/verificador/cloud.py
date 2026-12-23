@@ -99,10 +99,11 @@ def _summary(cfg: Config, state: dict, today: str) -> str:
 
 
 def _why_outside(cfg: Config, offer) -> list[str]:
-    return _leg_reasons(cfg, "Ida", offer.outbound) + _leg_reasons(cfg, "Volta", offer.inbound)
+    return (_leg_reasons(cfg, "Ida", offer.outbound, cfg.rules.min_layover_minutes)
+            + _leg_reasons(cfg, "Volta", offer.inbound, cfg.rules.return_min))
 
 
-def _leg_reasons(cfg: Config, title: str, leg) -> list[str]:
+def _leg_reasons(cfg: Config, title: str, leg, minimum: int) -> list[str]:
     r, reasons = cfg.rules, []
     if r.max_stops is not None and len(leg.layovers) > r.max_stops:
         reasons.append(f"{title}: {len(leg.layovers)} paradas (máximo {r.max_stops})")
@@ -114,9 +115,9 @@ def _leg_reasons(cfg: Config, title: str, leg) -> list[str]:
             reasons.append(f"{title}: escala em {stop.airport} com duração não informada")
         elif r.stopover_minutes and r.stopover_minutes[0] <= minutes <= r.stopover_minutes[1]:
             continue
-        elif i == 0 and minutes < r.min_layover_minutes:
+        elif i == 0 and minutes < minimum:
             reasons.append(f"{title}: escala em {stop.airport} de {_hours(minutes)} "
-                           f"(mínimo {_hours(r.min_layover_minutes)})")
+                           f"(mínimo {_hours(minimum)})")
         elif r.max_layover_minutes is not None and minutes > r.max_layover_minutes:
             reasons.append(f"{title}: escala em {stop.airport} de {_hours(minutes)} "
                            f"(máximo {_hours(r.max_layover_minutes)})")
@@ -151,7 +152,7 @@ def _gateway_entry(cfg: Config, option) -> tuple[float, list[str]]:
              f"    {leg.origin}-{leg.destination} ida e volta: {format_brl(option.total_price_brl)} "
              f"(ida {leg.departure[11:16] or '?'}, {'escala ' + stops if stops else 'direto'})",
              f"    Voos internos (estimativa): {format_brl(g.extra_brl)}{'. ' + g.note if g.note else ''}"]
-    return total, lines + [f"    ❌ {reason}" for reason in _leg_reasons(cfg, "Ida", leg)]
+    return total, lines + [f"    ❌ {reason}" for reason in _leg_reasons(cfg, "Ida", leg, cfg.rules.min_layover_minutes)]
 
 
 def _ranking(cfg: Config, offers: list, gateway=None) -> str:
@@ -227,7 +228,7 @@ def run_cloud(cfg: Config, api_key: str, today: str, send_fn, fetch=fetch_offers
     run(cfg, api_key, today, fetch=fetch_and_keep, notify_fn=notify, feed_fn=feed)
 
     rules = cfg.rules
-    best, _ = cheapest_compliant(offers, rules.min_layover_minutes, rules.avoid_airports, rules.max_layover_minutes, rules.max_stops, rules.stopover_minutes)
+    best, _ = cheapest_compliant(offers, rules.min_layover_minutes, rules.avoid_airports, rules.max_layover_minutes, rules.max_stops, rules.stopover_minutes, rules.return_min)
     extra = "\n\n" + _ranking(cfg, offers, gateway) + missing if offers else ""
     details = extra if best is None else extra + "\n\n" + describe_offer(cfg, best)
     hello = f"{cfg.greeting}\n\n" if cfg.greeting else ""

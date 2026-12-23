@@ -18,6 +18,11 @@ class Rules:
     max_layover_minutes: int | None = None  # escala maxima aceita; None = sem limite
     max_stops: int | None = None  # paradas aceitas por trecho; None = sem limite
     stopover_minutes: tuple[int, int] | None = None  # parada longa tambem aceita (de, ate)
+    return_min_layover_minutes: int | None = None  # minimo so da volta; None = o mesmo da ida, 0 = sem minimo
+
+    @property
+    def return_min(self) -> int:
+        return self.min_layover_minutes if self.return_min_layover_minutes is None else self.return_min_layover_minutes
 
 
 @dataclass(frozen=True)
@@ -94,6 +99,7 @@ def load_config(path: str = "config.toml") -> Config:
             max_layover_minutes=int(r.get("max_layover_minutes", 0)) or None,  # 0 ou ausente = sem limite
             max_stops=int(r.get("max_stops", 0)) or None,
             stopover_minutes=tuple(r["stopover_minutes"]) if r.get("stopover_minutes") else None,
+            return_min_layover_minutes=r.get("return_min_layover_minutes"),
         ),
         alerts=Alerts(drop_pct=float(a["drop_pct"]), target_brl=float(a["target_brl"])),
         promos=Promos(
