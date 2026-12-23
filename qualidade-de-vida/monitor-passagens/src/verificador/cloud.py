@@ -144,31 +144,40 @@ def _airlines(offer) -> str:
     return " + ".join(_NAMES.get(n, n) for n in names)
 
 
-def _gateway_entry(cfg: Config, option) -> tuple[float, list[str]]:
+def _gateway_block(cfg: Config, option) -> str:
     g, leg = cfg.gateway, option.leg
     stops = ", ".join(f"{s.airport} {'?' if s.minutes is None else _hours(s.minutes)}" for s in leg.layovers)
-    total = option.total_price_brl + g.extra_brl
-    lines = [f"{format_brl(total)} - {' + '.join(_NAMES.get(n, n) for n in leg.airlines)}, por {g.name} ⚠️ PASSAGENS SEPARADAS",
-             f"    {leg.origin}-{leg.destination} ida e volta: {format_brl(option.total_price_brl)} "
-             f"(ida {leg.departure[11:16] or '?'}, {'escala ' + stops if stops else 'direto'})",
-             f"    Voos internos (estimativa): {format_brl(g.extra_brl)}{'. ' + g.note if g.note else ''}"]
-    return total, lines + [f"    ❌ {reason}" for reason in _leg_reasons(cfg, "Ida", leg, cfg.rules.min_layover_minutes)]
+    lines = [f"✈️ INDO POR {g.name.upper()}: {format_brl(option.total_price_brl + g.extra_brl)}",
+             "⚠️ PASSAGENS SEPARADAS",
+             f"{leg.origin}-{leg.destination} ida e volta: {format_brl(option.total_price_brl)} "
+             f"({' + '.join(_NAMES.get(n, n) for n in leg.airlines)}, ida {leg.departure[11:16] or '?'}, "
+             f"{'escala ' + stops if stops else 'direto'})",
+             f"Voos internos (estimativa): {format_brl(g.extra_brl)}{'. ' + g.note if g.note else ''}"]
+    return "\n".join(lines + [f"❌ {reason}" for reason in _leg_reasons(cfg, "Ida", leg, cfg.rules.min_layover_minutes)])
 
 
-def _ranking(cfg: Config, offers: list, gateway=None) -> str:
+def _ranking(cfg: Config, offers: list) -> str:
     """As mais baratas do dia, todas as companhias juntas; de cada combinacao de companhias, so a mais barata."""
     cheapest: dict[str, tuple] = {}
     for offer in sorted(offers, key=lambda o: (o.total_price_brl, len(_why_outside(cfg, o)))):
         cheapest.setdefault(_airlines(offer), offer)
     lines = [f"Mais baratas hoje (passagens, {cfg.trip.adults} pessoa{'s' if cfg.trip.adults > 1 else ''})"]
-    entries = [] if gateway is None else [_gateway_entry(cfg, gateway)]
-    for names, offer in cheapest.items():
+    for place, (names, offer) in enumerate(list(cheapest.items())[:RANKING], 1):
         reasons = _why_outside(cfg, offer)
-        first = f"{format_brl(offer.total_price_brl)} - {names} {'⚠️ FORA DAS REGRAS' if reasons else '✅'}"
-        entries.append((offer.total_price_brl, [first] + [f"    ❌ {reason}" for reason in reasons]))
-    for place, (_, entry) in enumerate(sorted(entries, key=lambda e: e[0])[:RANKING], 1):
-        lines += [f"{place}. {entry[0]}", *entry[1:]]
+        lines.append(f"{place}. {format_brl(offer.total_price_brl)} - {names} {'⚠️ FORA DAS REGRAS' if reasons else '✅'}")
+        lines += [f"    ❌ {reason}" for reason in reasons]
     return "\n".join(lines)
+
+
+def _prices(cfg: Config, offers: list, best, gateway) -> str:
+    """Com rota alternativa, um preco para cada jeito de ir; sem ela, so a lista."""
+    parts = [_ranking(cfg, offers)] if offers else []
+    if cfg.gateway:
+        price = "nenhum voo dentro das regras hoje" if best is None else f"{format_brl(best.total_price_brl)} ({_airlines(best)})"
+        parts = ["\n".join([f"✈️ DO JEITO NORMAL: {price}", *parts])]
+        if gateway is not None:
+            parts.append(_gateway_block(cfg, gateway))
+    return "\n\n".join(parts)
 
 
 def run_cloud(cfg: Config, api_key: str, today: str, send_fn, fetch=fetch_offers, feed_fn=fetch_feed,
@@ -212,7 +221,7 @@ def run_cloud(cfg: Config, api_key: str, today: str, send_fn, fetch=fetch_offers
                 missing += f"\n(não consegui consultar {config.watch_airline} hoje)"
         if config.gateway:
             try:
-                gateway = gateway_fn(config, key)  # so entra na lista: nao vira o melhor preco nem o historico
+                gateway = gateway_fn(config, key)  # preco a parte: nao vira o melhor preco nem o historico
             except CollectorError as exc:
                 print(f"{config.gateway.name}: {exc}")
                 missing += f"\n(não consegui consultar a rota por {config.gateway.name} hoje)"
@@ -229,8 +238,8 @@ def run_cloud(cfg: Config, api_key: str, today: str, send_fn, fetch=fetch_offers
 
     rules = cfg.rules
     best, _ = cheapest_compliant(offers, rules.min_layover_minutes, rules.avoid_airports, rules.max_layover_minutes, rules.max_stops, rules.stopover_minutes, rules.return_min)
-    extra = "\n\n" + _ranking(cfg, offers, gateway) + missing if offers else ""
-    details = extra if best is None else extra + "\n\n" + describe_offer(cfg, best)
+    extra = "\n\n" + _prices(cfg, offers, best, gateway) + missing if offers else ""
+    details = extra if best is None else extra + "\n\n" + ("Detalhes do jeito normal\n\n" if cfg.gateway else "") + describe_offer(cfg, best)
     hello = f"{cfg.greeting}\n\n" if cfg.greeting else ""
     if price_lines:
         send_or_keep(hello + "\n".join([PRICE, *price_lines]) + details)
