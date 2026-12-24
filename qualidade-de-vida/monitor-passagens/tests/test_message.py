@@ -4,7 +4,7 @@ from dataclasses import replace
 from verificador.cloud import run_cloud
 from verificador.collector import CollectorError, LegOption, parse_leg_options
 from verificador.config import Gateway, load_config
-from verificador.message import describe_offer
+from verificador.message import describe_offer, price_message
 from verificador.models import Flight, Layover, Leg, Offer
 from verificador.setup import build_config_toml, merge_existing
 from test_run_daily import make_cfg, no_feeds
@@ -28,7 +28,7 @@ def test_search_results_keep_departure_and_arrival_times():
 def test_message_describes_each_leg(tmp_path):
     text = describe_offer(make_cfg(tmp_path), OFFER)
 
-    outbound, rest = text.split("\nVolta\n")
+    outbound, rest = text[text.index("Ida\nEmpresa"):].split("\nVolta\n")
     assert outbound.splitlines() == [
         "Ida", "Empresa: KLM", "Data da ida: 10/03/2027", "Horário de ida: 21:55 (GIG)", "Escala: AMS (Países Baixos)",
         "Tempo de translado: 7h00", "Horário de chegada: 23:15 de 11/03 (LIS)"]
@@ -38,14 +38,13 @@ def test_message_describes_each_leg(tmp_path):
         assert line in rest
 
 
-def test_message_shows_one_price_for_both_legs_and_the_bags(tmp_path):
-    text = describe_offer(make_cfg(tmp_path), OFFER)
+def test_total_comes_first_and_then_what_it_is_made_of(tmp_path):
+    lines = describe_offer(make_cfg(tmp_path), Offer(20505.0, OUT, replace(BACK, layovers=(Layover("AMS", 325),)), None)).splitlines()
 
-    assert "Preço para 2 pessoas (ida e volta juntas)" in text
-    assert "Passagens: R$ 20.505,00" in text
-    assert "Mala despachada (estimativa, 1 por trecho): R$ 1.200,00" in text
-    assert "Total estimado: R$ 21.705,00" in text
-    assert "4 malas de mão, 2 mochilas e 1 despachada" in text  # configuracao de teste: 2 malas de mao por pessoa
+    assert lines[0] == "💰 TOTAL: R$ 21.705,00 para 2 pessoas"
+    assert lines[1] == "KLM + Air France, ida e volta ✅ dentro das regras"
+    start = lines.index("O que entra nesse total:")
+    assert lines[start + 1:start + 3] == ["• Passagens: R$ 20.505,00", "• Mala despachada (estimativa, 1 por trecho): R$ 1.200,00"]
 
 
 def test_message_without_times_or_stops_says_so(tmp_path):
@@ -61,14 +60,15 @@ def test_weekly_summary_and_price_alert_carry_the_details_once(tmp_path):
     send = lambda text: sent.append(text) or True
     back = Leg("MAD", "GIG", ("KLM",), (Layover("AMS", 325),), "2027-03-22 06:00", "2027-03-22 19:45")  # passa nas regras
     run_cloud(cfg, "k", "2026-11-30", send, fetch=lambda c, k: [Offer(30000.0, OUT, back, None)], feed_fn=no_feeds)
-    assert "Resumo do dia" in sent[0] and "Horário de ida: 21:55 (GIG)" in sent[0]
+    assert sent[0].startswith("💰 TOTAL: R$ 31.200,00") and "Horário de ida: 21:55 (GIG)" in sent[0]
     sent.clear()
 
     # queda de mais de 5% E abaixo do valor-alvo no mesmo dia: uma mensagem so, com os detalhes
     run_cloud(cfg, "k", "2026-12-01", send, fetch=lambda c, k: [Offer(17000.0, OUT, back, None)], feed_fn=no_feeds)
 
     (text,) = sent
-    assert "Preço caiu" in text and "valor-alvo" in text and text.count("Horário de ida") == 1
+    assert text.startswith("💰 TOTAL: R$ 18.200,00")
+    assert "Preço caiu 43,3%: passagens de R$ 30.000,00 para R$ 17.000,00." in text and "valor-alvo" in text and text.count("Horário de ida") == 1
 
 
 def test_empty_search_sends_no_summary(tmp_path):
@@ -84,7 +84,7 @@ def test_message_shows_the_miles_quotes_of_each_program(tmp_path):
     (tmp_path / "outras_fontes.csv").write_text('date,source,price_brl,miles,taxes_brl,note\n2026-11-23,flying blue,,502000,3000.0,antiga\n2026-11-30,flying blue,,531000,,KLM ida AMS 7h00\n2026-11-30,tap,,400000,1500.0,TAP via LIS\n2026-11-30,klm-site,19153.0,,,sem milhas\n', encoding="utf-8")
     (tmp_path / "milhas_programas.csv").write_text('program,milheiro_brl,bonus_pct,miles,taxes_brl,balance,price_date\nflying blue,93.43,0,0,0,0,2026-11-30\n', encoding="utf-8")
 
-    block = describe_offer(cfg, OFFER).split("Em milhas")[1]
+    block = price_message(cfg, [OFFER], OFFER).split("Em milhas")[1]
 
     assert "Flying Blue: 531.000 milhas (anotado em 30/11)" in block
     assert "Comprando as milhas: R$ 49.611,33 sem taxas (milheiro a R$ 93,43 em 30/11)" in block
@@ -102,8 +102,8 @@ def test_greeting_opens_the_price_messages_only(tmp_path):
     run_cloud(cfg, "k", "2026-12-01", send, fetch=lambda c, k: [Offer(17000.0, OUT, back, None)], feed_fn=no_feeds)
 
     assert len(sent) == 2
-    assert sent[0].startswith("Oi, pessoa!\n\nResumo do dia")
-    assert sent[1].startswith("Oi, pessoa!\n\nVerificador: preço da passagem")
+    assert sent[0].startswith("Oi, pessoa!\n\n💰 TOTAL: R$ 31.200,00")
+    assert sent[1].startswith("Oi, pessoa!\n\n💰 TOTAL: R$ 18.200,00")
 
 
 def test_greeting_survives_saving_the_configuration(tmp_path):
@@ -123,7 +123,7 @@ def test_program_without_miles_for_the_whole_trip_shows_the_observation(tmp_path
     (tmp_path / "outras_fontes.csv").write_text(
         "date,source,price_brl,miles,taxes_brl,note\n2026-12-01,tap,,,,ida sem voos em milhas\n", encoding="utf-8")
 
-    block = describe_offer(make_cfg(tmp_path), OFFER).split("Em milhas")[1]
+    block = price_message(make_cfg(tmp_path), [OFFER], OFFER).split("Em milhas")[1]
 
     assert "TAP: sem total para a viagem (visto em 01/12)\nObservação: ida sem voos em milhas" in block
 
@@ -138,7 +138,7 @@ def test_day_without_a_compliant_flight_says_so_clearly(tmp_path):
     run_cloud(cfg, "k", "2026-12-16", send, fetch=lambda c, k: offers, feed_fn=no_feeds)
 
     (text,) = sent
-    assert text.startswith("⚠️ ATENÇÃO: FORA DAS SUAS REGRAS")
+    assert text.splitlines()[:2] == ["💰 TOTAL: R$ 20.200,00 para 2 pessoas", "⚠️ ATENÇÃO: FORA DAS SUAS REGRAS ⚠️"]
     assert "Volta: escala em AMS de 1h30 (mínimo" in text and "R$ 19.000,00" in text
 
 
@@ -157,17 +157,17 @@ def test_watched_airline_outside_the_rules_is_shown_with_a_warning(tmp_path):
     (text,) = watched_run(tmp_path, [Offer(20000.0, OUT, GOOD_BACK, None)],
                           lambda c, k, a: [Offer(19000.0, TAP_OUT, GOOD_BACK, None)])
 
-    assert "1. R$ 19.000,00 - TAP + KLM ⚠️ FORA DAS REGRAS" in text and "❌ Ida: escala em OPO de 1h45" in text
-    assert "2. R$ 20.000,00 - KLM ✅" in text
-    assert "Melhor passagem dentro das regras: R$ 20.000,00" in text  # fora das regras nao vira o melhor preco
+    top, others = text.split("Outras opções hoje (total, já com a mala)")
+    assert "R$ 20.200,00 - TAP + KLM ⚠️ FORA DAS REGRAS" in others and "❌ Ida: escala em OPO de 1h45" in others
+    assert top.startswith("💰 TOTAL: R$ 21.200,00 para 2 pessoas\nKLM, ida e volta ✅")  # fora das regras nao vira o melhor preco
 
 
 def test_watched_airline_inside_the_rules_competes_for_the_best_price(tmp_path):
     (text,) = watched_run(tmp_path, [Offer(20000.0, OUT, GOOD_BACK, None)],
                           lambda c, k, a: [Offer(19000.0, OUT, GOOD_BACK, None)])
 
-    assert "Melhor passagem dentro das regras: R$ 19.000,00" in text and "1. R$ 19.000,00 - KLM ✅" in text
-    assert "2. " not in text  # mesma companhia: so a mais barata
+    assert text.startswith("💰 TOTAL: R$ 20.200,00 para 2 pessoas\nKLM, ida e volta ✅")
+    assert "Outras opções" not in text  # mesma companhia: so a mais barata
 
 
 def test_watched_airline_failure_keeps_the_main_price(tmp_path):
@@ -176,13 +176,17 @@ def test_watched_airline_failure_keeps_the_main_price(tmp_path):
 
     (text,) = watched_run(tmp_path, [Offer(20000.0, OUT, GOOD_BACK, None)], broken)
 
-    assert "Melhor passagem dentro das regras: R$ 20.000,00" in text and "não consegui consultar TP hoje" in text
+    assert text.startswith("💰 TOTAL: R$ 21.200,00") and "não consegui consultar TP hoje" in text
 
 
-def test_ranking_also_appears_on_days_without_a_compliant_flight(tmp_path):
-    (text,) = watched_run(tmp_path, [], lambda c, k, a: [Offer(19000.0, TAP_OUT, GOOD_BACK, None)])
+def test_day_outside_the_rules_shows_the_last_valid_price(tmp_path):
+    cfg, sent = make_cfg(tmp_path), []
+    send = lambda text: sent.append(text) or True
+    run_cloud(cfg, "k", "2026-12-21", send, fetch=lambda c, k: [Offer(20000.0, OUT, GOOD_BACK, None)], feed_fn=no_feeds)
+    run_cloud(cfg, "k", "2026-12-22", send, fetch=lambda c, k: [Offer(19000.0, TAP_OUT, GOOD_BACK, None)], feed_fn=no_feeds)
 
-    assert text.startswith("⚠️ ATENÇÃO") and "1. R$ 19.000,00 - TAP + KLM ⚠️" in text
+    assert "FORA DAS SUAS REGRAS" in sent[1] and "TAP + KLM, ida e volta" in sent[1]
+    assert "Último preço dentro das regras: R$ 20.000,00 em 21/12 (só passagens)" in sent[1]
 
 
 def test_watched_airline_survives_saving_the_configuration(tmp_path):
@@ -198,7 +202,8 @@ def test_watched_airline_survives_saving_the_configuration(tmp_path):
     assert load_config(str(target)).watch_airline == "TP"
 
 
-GATEWAY = Gateway("Roma", ("GIG", "FCO", "2027-03-10"), "2027-03-22", 2000.0, "nota de exemplo")
+GATEWAY = Gateway("Roma", ("GIG", "FCO", "2027-03-10"), "2027-03-22",
+                  (("Trem", 1500.0), ("Hotel", 500.0)), "nota de exemplo")
 TO_ROME = LegOption(12000.0, Leg("GIG", "FCO", ("Copa",), (Layover("PTY", 300),), "2027-03-10 08:00", ""), None)
 
 
@@ -212,11 +217,12 @@ def gateway_run(tmp_path, gateway_fn):
 def test_gateway_has_its_own_price_apart_from_the_normal_route(tmp_path):
     (text,) = gateway_run(tmp_path, lambda c, k: TO_ROME)
 
-    normal, rest = text.split("✈️ INDO POR ROMA: R$ 14.000,00\n⚠️ PASSAGENS SEPARADAS")
-    assert "✈️ DO JEITO NORMAL: R$ 20.000,00 (KLM)" in normal and "1. R$ 20.000,00 - KLM ✅" in normal
-    assert "GIG-FCO ida e volta: R$ 12.000,00 (Copa, ida 08:00, escala PTY 5h00)" in rest
-    assert "Voos internos (estimativa): R$ 2.000,00. nota de exemplo" in text
-    assert "Melhor passagem dentro das regras: R$ 20.000,00" in text
+    normal, rest = text.split("OUTRO JEITO: INDO POR ROMA\n")
+    assert normal.startswith("💰 TOTAL: R$ 21.200,00 para 2 pessoas\nKLM")
+    assert rest.startswith("💰 TOTAL: R$ 15.200,00 para 2 pessoas\n⚠️ PASSAGENS SEPARADAS")  # 12.000 + malas 1.200 + 2.000
+    for line in ("• GIG-FCO ida e volta: R$ 12.000,00 (Copa, ida 08:00, escala PTY 5h00)", "• Trem: R$ 1.500,00",
+                 "• Hotel: R$ 500,00", "• Mala despachada (estimativa, 1 por trecho): R$ 1.200,00", "nota de exemplo"):
+        assert line in rest
 
 
 def test_gateway_failure_keeps_the_main_price(tmp_path):
@@ -225,7 +231,7 @@ def test_gateway_failure_keeps_the_main_price(tmp_path):
 
     (text,) = gateway_run(tmp_path, broken)
 
-    assert "1. R$ 20.000,00 - KLM ✅" in text and "não consegui consultar a rota por Roma hoje" in text
+    assert text.startswith("💰 TOTAL: R$ 21.200,00") and "não consegui consultar a rota por Roma hoje" in text
 
 
 def test_gateway_survives_saving_the_configuration(tmp_path):
@@ -248,7 +254,7 @@ def test_checked_bag_only_on_the_way_back_is_charged_once(tmp_path):
     text = describe_offer(cfg, OFFER)
 
     assert "Mala despachada (estimativa, 1 só na volta): R$ 600,00" in text
-    assert "Total estimado: R$ 21.105,00" in text and "1 despachada só na volta" in text
+    assert "💰 TOTAL: R$ 21.105,00" in text and "1 só na volta" in text
 
 
 def test_checked_bag_only_on_the_way_back_survives_saving_the_configuration(tmp_path):
@@ -273,7 +279,7 @@ def test_short_return_layover_is_accepted_when_the_return_has_no_minimum(tmp_pat
     run_cloud(cfg, "k", "2026-12-23", lambda t: sent.append(t) or True, feed_fn=no_feeds,
               fetch=lambda c, k: [Offer(19000.0, OUT, short, None)])
 
-    assert "1. R$ 19.000,00 - KLM ✅" in sent[0] and "Melhor passagem dentro das regras: R$ 19.000,00" in sent[0]
+    assert sent[0].startswith("💰 TOTAL: R$ 20.200,00 para 2 pessoas\nKLM, ida e volta ✅")
 
 
 def test_return_minimum_survives_saving_the_configuration(tmp_path):

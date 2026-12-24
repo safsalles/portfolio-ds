@@ -178,7 +178,7 @@ def test_airline_search_without_flights_returns_empty():
 
 
 def test_gateway_search_is_one_round_trip_query():
-    cfg = replace(load_config(CONFIG), gateway=Gateway("Roma", ("GIG", "FCO", "2027-03-10"), "2027-03-22", 2000.0))
+    cfg = replace(load_config(CONFIG), gateway=Gateway("Roma", ("GIG", "FCO", "2027-03-10"), "2027-03-22", (("trem", 2000.0),)))
     get, calls = make_get()
 
     option = fetch_gateway(cfg, "chave-falsa", get=get)

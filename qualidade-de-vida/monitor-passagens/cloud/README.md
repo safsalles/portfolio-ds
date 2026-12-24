@@ -9,11 +9,11 @@ O verificador roda todo dia no GitHub Actions, com o computador desligado, e man
 
 ## O que vai na mensagem de preço
 
+- **Na primeira linha, o total** da passagem mais barata dentro das regras: passagens mais a estimativa da mala despachada. Embaixo, do que ele é feito.
 - Ida e volta separadas: empresa, data, horários, escala (com o país), tempo de translado e chegada.
-- As mais baratas do dia, com todas as companhias juntas e o aviso de quais estão fora das regras.
-- Com `[gateway]` no `config.toml`, um preço à parte para a rota alternativa, separado do jeito normal.
+- Com `[gateway]` no `config.toml`, a rota alternativa em separado, também com o total primeiro e cada compra embaixo.
+- As outras opções mais baratas do dia, com o mesmo total e o aviso de quais estão fora das regras.
 - Em cada passagem, um link do Google Voos com os voos já escolhidos, montado sem gastar busca. Nos voos internos, o link abre a pesquisa do dia.
-- Preço total com a estimativa da mala despachada.
 - **Em milhas:** a última cotação anotada de cada programa em `data/outras_fontes.csv`, com a data. Os sites pedem login, então a nuvem não atualiza esses valores sozinha.
 
 ## Opções do `config.toml`
@@ -33,8 +33,8 @@ watch_airline = "TP"
 name = "Roma"
 outbound = ["GIG", "FCO", "2027-03-10"]
 return_date = "2027-03-22"
-extra_brl = 2000                   # sua estimativa dos voos internos, para todos
-note = "o que a estimativa inclui"
+extras = [["Trem Roma-Lisboa", 1500], ["Hotel, 1 noite", 500]]  # o que se compra à parte, em R$, para todos
+note = "de quando são esses preços"
 flights = [["FCO", "LIS", "2027-03-11"]]  # voos internos, para os links (opcional)
 
 [message]                          # opcional

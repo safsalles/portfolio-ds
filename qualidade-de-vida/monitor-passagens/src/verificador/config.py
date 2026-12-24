@@ -61,7 +61,7 @@ class Gateway:
     name: str
     outbound: tuple[str, str, str]  # origem, cidade de entrada, data
     return_date: str
-    extra_brl: float  # estimativa dos voos internos, para todas as pessoas
+    extras: tuple[tuple[str, float], ...]  # o que se compra a parte, para todas as pessoas: (descricao, R$)
     note: str = ""
     flights: tuple[tuple[str, str, str], ...] = ()  # voos internos (origem, destino, data), para os links
 
@@ -127,7 +127,7 @@ def load_config(path: str = "config.toml") -> Config:
             name=str(g["name"]),
             outbound=tuple(g["outbound"]),
             return_date=str(g["return_date"]),
-            extra_brl=float(g["extra_brl"]),
+            extras=tuple((str(name), float(value)) for name, value in g["extras"]),
             note=str(g.get("note", "")),
             flights=tuple(tuple(f) for f in g.get("flights", [])),
         ),
