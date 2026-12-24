@@ -6,7 +6,7 @@ Builds a football team from player statistics by combining the Multiple Choice M
 
 The project began in my master's dissertation and uses data from the 2017 Brazilian Championship, with 317 outfield players with at least 850 minutes and 25 goalkeepers with 850 minutes or more.
 
-![Teams by formation](images/times.png)
+![Teams by formation](images/times-en.png)
 
 Part of [escalacao-e-contratacoes](../README.en.md). The generic method lives in [mem-ga](../../../metodo-formacao-grupos/README.en.md), with examples outside football. The sibling project, [signings](../contratacoes/README.en.md), suggests signings for a club with the same score. The [full analysis](analise.ipynb), in Portuguese, shows the team for each formation and why the most complementary team is not the 10 strongest players.
 

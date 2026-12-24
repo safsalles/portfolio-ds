@@ -1,15 +1,12 @@
-"""Gera os gráficos do README em figuras/, a partir dos resultados do 03 e do 04."""
-import sys
-from pathlib import Path
-
+"""Gera os gráficos do README em figuras/, a partir dos resultados do 03 e do 04 (`--en`: em inglês, em figuras/en/)."""
 import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pandas as pd
 
-BASE = sys.argv[1] if len(sys.argv) > 1 else "../../../dados-fotmob/consolidado/br40"
-SAIDA = Path(__file__).parent / "figuras"
+from idioma import BASE, FIGURAS as SAIDA, dado, num, tx
+
 SAIDA.mkdir(exist_ok=True)
 
 FUNDO, TINTA, TINTA2, GRADE = "#fcfcfb", "#0b0b0b", "#52514e", "#e4e3df"
@@ -42,19 +39,20 @@ t = r.groupby("grupo_lado")[["eficiente_ccr", "eficiente"]].mean().sort_values("
 fig, ax = plt.subplots(figsize=(8, 5.2))
 y = range(len(t))
 ax.hlines(y, t.eficiente, t.eficiente_ccr, color=GRADE, linewidth=3)
-ax.scatter(t.eficiente_ccr, y, s=70, color=LARANJA, label="CCR livre (como em 2018)", zorder=3)
-ax.scatter(t.eficiente, y, s=70, color=AZUL, label="Com pesos do AHP (principal)", zorder=3)
+ax.scatter(t.eficiente_ccr, y, s=70, color=LARANJA, label=tx("CCR livre (como em 2018)", "Free CCR (as in 2018)"), zorder=3)
+ax.scatter(t.eficiente, y, s=70, color=AZUL, label=tx("Com pesos do AHP (principal)", "With AHP weights (main)"), zorder=3)
 for i, (livre, pesos) in enumerate(zip(t.eficiente_ccr, t.eficiente)):
     ax.annotate(f"{pesos:.0%}", (pesos, i), xytext=(-9, 0), textcoords="offset points", ha="right", va="center")
     ax.annotate(f"{livre:.0%}", (livre, i), xytext=(9, 0), textcoords="offset points", ha="left", va="center")
-ax.set_yticks(list(y), t.index)
+ax.set_yticks(list(y), [dado(g) for g in t.index])
 ax.set_xlim(-0.06, 0.82)
 ax.xaxis.set_major_formatter(lambda v, _: f"{v:.0%}" if v >= 0 else "")
 ax.grid(axis="y", visible=False)
 ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2)
-titulo(fig, "Os pesos reduzem os eficientes de "
-       f"{r.eficiente_ccr.mean():.1%} para {r.eficiente.mean():.1%}".replace(".", ","),
-       "Percentual de jogadores eficientes em cada posição")
+antes, depois = num(f"{r.eficiente_ccr.mean():.1%}"), num(f"{r.eficiente.mean():.1%}")
+titulo(fig, tx(f"Os pesos reduzem os eficientes de {antes} para {depois}",
+               f"Weights cut the share of efficient players from {antes} to {depois}"),
+       tx("Percentual de jogadores eficientes em cada posição", "Share of efficient players in each position"))
 fig.tight_layout(rect=(0, 0, 1, 0.9))
 salvar(fig, "eficientes_por_posicao.png")
 
@@ -73,11 +71,13 @@ for _, c in marcar.iterrows():
                 textcoords="offset points", ha="center" if baixo else "left" if direita else "right", fontsize=9,
                 color=TINTA2)
 rho = clubes.nota_media.corr(clubes.pts_por_jogo)
-ax.set_xlabel("Nota média de eficiência dos jogadores avaliados")
-ax.set_ylabel("Pontos por jogo na liga")
+ax.set_xlabel(tx("Nota média de eficiência dos jogadores avaliados", "Mean efficiency score of the players assessed"))
+ax.set_ylabel(tx("Pontos por jogo na liga", "League points per match"))
 ax.legend(loc="upper left")
-titulo(fig, "Clubes que pontuam mais tendem a ter notas médias maiores",
-       f"Os 40 clubes das Séries A e B de 2026, correlação de Pearson {rho:.2f}".replace(".", ","))
+titulo(fig, tx("Clubes que pontuam mais tendem a ter notas médias maiores",
+               "Clubs that earn more points tend to have higher mean scores"),
+       tx("Os 40 clubes das Séries A e B de 2026, correlação de Pearson ",
+          "The 40 clubs of the 2026 Série A and Série B, Pearson correlation ") + num(f"{rho:.2f}"))
 fig.tight_layout(rect=(0, 0, 1, 0.9))
 salvar(fig, "clubes_nota_pontos.png")
 
@@ -86,34 +86,36 @@ grupos = ["Atacante", "Ponta E", "Ponta D", "Meia atacante"]
 fig, eixos = plt.subplots(2, 2, figsize=(8, 6.8), sharex=True, sharey=True)
 for ax, g in zip(eixos.flat, grupos):
     x = r[r.grupo_lado == g]
-    for ef, cor, rot in [(False, CINZA, "Não eficiente"), (True, AZUL, "Eficiente")]:
+    for ef, cor, rot in [(False, CINZA, tx("Não eficiente", "Not efficient")), (True, AZUL, tx("Eficiente", "Efficient"))]:
         d = x[x.eficiente == ef]
         ax.scatter(d.gols_menos_xg_p90, d.restrito, s=34, color=cor, edgecolor=FUNDO, linewidth=1, label=rot, zorder=3)
     rho = x.restrito.corr(x.gols_menos_xg_p90, method="spearman")
-    ax.set_title(f"{g} (Spearman {rho:.2f})".replace(".", ",", 1), fontsize=10, loc="left")
+    ax.set_title(f"{dado(g)} (Spearman {num(f'{rho:.2f}')})", fontsize=10, loc="left")
     ax.axvline(0, color=TINTA2, linewidth=0.8)
-fig.supxlabel("Gols menos xG, por 90 minutos", fontsize=10, color=TINTA2)
-fig.supylabel("Nota no modelo principal", fontsize=10, color=TINTA2)
+fig.supxlabel(tx("Gols menos xG, por 90 minutos", "Goals minus xG, per 90 minutes"), fontsize=10, color=TINTA2)
+fig.supylabel(tx("Nota no modelo principal", "Score in the main model"), fontsize=10, color=TINTA2)
 h, rotulos = eixos.flat[0].get_legend_handles_labels()
 fig.legend(h, rotulos, loc="upper right", bbox_to_anchor=(0.99, 0.925), ncol=2)
-titulo(fig, "Finalizar acima do esperado conta muito, menos no meia atacante",
-       "Cada ponto é um jogador")
+titulo(fig, tx("Finalizar acima do esperado conta muito, menos no meia atacante",
+               "Finishing above expectation matters a lot, except for attacking midfielders"),
+       tx("Cada ponto é um jogador", "Each dot is a player"))
 fig.tight_layout(rect=(0, 0, 1, 0.89))
 salvar(fig, "dea_vs_xg.png")
 
 # 4. oportunidades: valor de mercado x nota, todos os jogadores
 d = r.dropna(subset=["valor_mercado_eur"])
 fig, ax = plt.subplots(figsize=(8, 5.2))
-for ef, cor, rot in [(False, CINZA, "Não eficiente"), (True, AZUL, "Eficiente")]:
+for ef, cor, rot in [(False, CINZA, tx("Não eficiente", "Not efficient")), (True, AZUL, tx("Eficiente", "Efficient"))]:
     z = d[d.eficiente == ef]
     ax.scatter(z.valor_mercado_eur / 1e6, z.restrito, s=26, color=cor, edgecolor=FUNDO, linewidth=0.8, label=rot, zorder=3)
 ax.set_xscale("log")
-ax.set_xticks([0.1, 0.3, 1, 3, 10, 30], ["0,1", "0,3", "1", "3", "10", "30"])
-ax.set_xlabel("Valor de mercado do jogador, em milhões de euros (escala log)")
-ax.set_ylabel("Nota no modelo principal")
+ax.set_xticks([0.1, 0.3, 1, 3, 10, 30], [num(v) for v in ("0.1", "0.3", "1", "3", "10", "30")])
+ax.set_xlabel(tx("Valor de mercado do jogador, em milhões de euros (escala log)",
+                 "Player's market value, in millions of euros (log scale)"))
+ax.set_ylabel(tx("Nota no modelo principal", "Score in the main model"))
 ax.legend(loc="lower right")
 rho = d.restrito.corr(d.valor_mercado_eur)
-titulo(fig, "Preço quase não indica eficiência",
-       f"{len(d)} jogadores, correlação de Pearson {rho:.2f}".replace(".", ","))
+titulo(fig, tx("Preço quase não indica eficiência", "Price says almost nothing about efficiency"),
+       tx(f"{len(d)} jogadores, correlação de Pearson ", f"{len(d)} players, Pearson correlation ") + num(f"{rho:.2f}"))
 fig.tight_layout(rect=(0, 0, 1, 0.9))
 salvar(fig, "valor_vs_eficiencia.png")

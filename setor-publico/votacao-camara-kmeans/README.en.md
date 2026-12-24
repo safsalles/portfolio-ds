@@ -33,7 +33,7 @@ flowchart TD
 | Which vote separates the blocs? | The second-round vote on PEC 241/2016 (new fiscal regime): 88.8% of G1 voted yes, against 3.2% of G2 |
 | How well does the tree reproduce the blocs? | 99.6% (2 errors out of 498), with 11 leaves and 9 votes |
 
-![Elbow and silhouette](data/cotovelo_silhueta.png)
+![Elbow and silhouette](data/cotovelo_silhueta_en.png)
 
 ## What the data show
 
@@ -43,7 +43,7 @@ Within-cluster variance falls from 16,373 (one group) to 13,393 (two) and then s
 ### 2. Who is in each bloc
 G2 gathers PT (all 57 deputies), PCdoB, PSOL, REDE and almost all of PDT: parties that opposed the government in 2016. G1 holds the rest, with PMDB (57 of 60), PP, PSDB, PR, PSD, DEM and others. The most divided party among those with 5 or more deputies is AVANTE, with 66.7% in its majority bloc.
 
-![Parties by group](data/partidos_por_grupo.png)
+![Parties by group](data/partidos_por_grupo_en.png)
 
 The parties that split are mostly centrist ones, such as PSB, PDT and PODE. The full table is in `data/partidos_por_grupo.csv`.
 

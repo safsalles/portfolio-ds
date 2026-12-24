@@ -7,9 +7,10 @@
    eficiente. Usa a nota, que é única, e não os pesos escolhidos pelo modelo, que podem não ser.
 3. Árvores de decisão por posição: um resumo aproximado de quais estatísticas separam eficientes de não
    eficientes. Não é o modelo; o acerto é medido deixando um jogador de fora por vez.
+
+Com `--en`, grava só os gráficos, em inglês, em figuras/en/.
 """
 import re
-import sys
 from pathlib import Path
 
 import matplotlib
@@ -25,6 +26,7 @@ from sklearn.tree import DecisionTreeClassifier, plot_tree
 import ahp
 import criterios as c
 import dea
+from idioma import BASE, EN, ESTATISTICAS_EN, FIGURAS as FIG, dado, num, tx
 
 AQUI = Path(__file__).parent
 codigo = (AQUI / "03_rodar_dea.py").read_text(encoding="utf-8").split("b = pd.read_csv")[0]
@@ -32,8 +34,7 @@ ns = {}
 exec(codigo, ns)  # reaproveita o preparo das variáveis do 03
 outputs_dea, taxa = ns["outputs_dea"], ns["taxa"]
 
-BASE = sys.argv[1] if len(sys.argv) > 1 else "../../../dados-fotmob/consolidado/br40"
-FIG = AQUI / "figuras"
+FIG.mkdir(exist_ok=True)
 FUNDO, TINTA, TINTA2, GRADE, AZUL = "#fcfcfb", "#0b0b0b", "#52514e", "#e4e3df", "#2a78d6"
 plt.rcParams.update({"font.family": "sans-serif", "font.sans-serif": ["Segoe UI", "DejaVu Sans"], "font.size": 10,
                      "figure.facecolor": FUNDO, "axes.facecolor": FUNDO, "savefig.facecolor": FUNDO,
@@ -48,6 +49,9 @@ NOMES = {"goals": "Gols", "assists": "Assistências", "big_chance_created_team_t
          "long_balls_accurate": "Passes longos certos", "aerials_won": "Duelos aéreos ganhos", "clearances": "Cortes",
          "shot_blocks": "Bloqueios", "saves": "Defesas", "goals_prevented": "Gols evitados",
          "keeper_high_claim": "Bolas altas", "keeper_sweeper": "Saídas do gol", "punches": "Socos"}
+if EN:
+    NOMES = ESTATISTICAS_EN
+POR_90 = tx(" por 90", " per 90")
 ORDEM = ["Atacante", "Ponta", "Meia atacante", "Volante", "Lateral", "Zagueiro", "Goleiro"]
 
 
@@ -97,7 +101,8 @@ for g, x in a.groupby("grupo_lado"):
 d = pd.DataFrame(linhas)
 assert len(d) == int(r.eficiente.sum()), (len(d), r.eficiente.sum())
 assert (d.acima_da_fronteira >= 1 - 1e-4).all()
-d.to_csv(f"{BASE}/criterio_decisivo.csv", index=False)
+if not EN:
+    d.to_csv(f"{BASE}/criterio_decisivo.csv", index=False)
 
 print("=== eficientes que deixam de ser eficientes sem cada categoria")
 for pos in ORDEM:
@@ -122,23 +127,25 @@ for pos in ORDEM:
         ax.scatter(v, y, s=55, color=AZUL, zorder=3)
         ax.axvline(1, color=TINTA2, linewidth=1)
         for i, (_, j) in enumerate(t.iterrows()):
-            valor = f"{j.acima_da_fronteira:.2f}".replace(".", ",") if np.isfinite(j.acima_da_fronteira) else "sem par"
+            valor = num(f"{j.acima_da_fronteira:.2f}") if np.isfinite(j.acima_da_fronteira) else tx("sem par", "no peer")
             ax.annotate(valor, (v.iloc[i], i), xytext=(8, 0), textcoords="offset points", va="center", fontsize=9)
-            marca = "" if j.decisivo in str(j.deixa_de_ser_sem).split("; ") else " (segue eficiente sem ele)"
-            ax.text(TETO + 0.18, i, j.decisivo + marca, va="center", fontsize=9, color=TINTA2)
+            marca = "" if j.decisivo in str(j.deixa_de_ser_sem).split("; ") else tx(" (segue eficiente sem ele)", " (still efficient without it)")
+            ax.text(TETO + 0.18, i, dado(j.decisivo) + marca, va="center", fontsize=9, color=TINTA2)
         ax.set_yticks(y, [f"{n} ({t_})" for n, t_ in zip(t.nome, t.time)], fontsize=9)
         ax.set_xlim(0.97, TETO + 0.85)
         ax.set_ylim(-0.7, len(t) - 0.3)
-        ax.set_xticks([1, 1.25, 1.5, 1.75, 2], ["1,00", "1,25", "1,50", "1,75", "2,00"])
-        ax.text(TETO + 0.18, len(t) - 0.35, "Critério decisivo", fontsize=9, fontweight="bold", va="bottom")
+        ax.set_xticks([1, 1.25, 1.5, 1.75, 2], [num(v) for v in ("1.00", "1.25", "1.50", "1.75", "2.00")])
+        ax.text(TETO + 0.18, len(t) - 0.35, tx("Critério decisivo", "Deciding category"), fontsize=9, fontweight="bold", va="bottom")
         for s in ("top", "right", "left"):
             ax.spines[s].set_visible(False)
         ax.tick_params(axis="y", length=0)
         if len(lados) > 1:
-            ax.set_title(lado, loc="left", fontsize=10, fontweight="bold")
-    fig.text(0.01, 1 - 0.12 / altura, f"{pos}: eficientes e quanto passam da fronteira", fontsize=13,
+            ax.set_title(dado(lado), loc="left", fontsize=10, fontweight="bold")
+    fig.text(0.01, 1 - 0.12 / altura, dado(pos) + tx(": eficientes e quanto passam da fronteira",
+                                                     ": efficient players and how far beyond the frontier"), fontsize=13,
              fontweight="bold", va="top")
-    fig.text(0.01, 1 - 0.45 / altura, "1,00 é a fronteira formada pelos demais jogadores do mesmo grupo",
+    fig.text(0.01, 1 - 0.45 / altura, tx("1,00 é a fronteira formada pelos demais jogadores do mesmo grupo",
+                                           "1.00 is the frontier formed by the other players in the same group"),
              color=TINTA2, va="top")
     fig.tight_layout(rect=(0, 0, 1, 1 - 0.7 / altura))
     fig.savefig(FIG / f"fronteira_{arquivo(pos)}.png", dpi=150)
@@ -152,11 +159,11 @@ for pos in ORDEM:
     x = a[a.grupo == pos] if pos in set(a.grupo) else a[a.grupo.isin(grupos)]
     x = x.reset_index(drop=True)
     saidas = c.OUTPUTS[grupos[0]]
-    T = pd.DataFrame({NOMES[col] + " por 90": taxa(x, col) for col, _ in saidas})
-    T["Minutos"] = x.minutos
-    T["Valor do elenco (milhões €)"] = x.valor_elenco_clube_eur / 1e6
+    T = pd.DataFrame({NOMES[col] + POR_90: taxa(x, col) for col, _ in saidas})
+    T[tx("Minutos", "Minutes")] = x.minutos
+    T[tx("Valor do elenco (milhões €)", "Squad value (€ million)")] = x.valor_elenco_clube_eur / 1e6
     if grupos[0] in c.GRUPOS_ATAQUE:
-        T["xG + xA por 90"] = taxa(x, "expected_goals") + taxa(x, "expected_assists")
+        T["xG + xA" + POR_90] = taxa(x, "expected_goals") + taxa(x, "expected_assists")
     alvo = x.jogador_id.isin(d.jogador_id).to_numpy()
     arv = DecisionTreeClassifier(max_depth=3, min_samples_leaf=5, class_weight="balanced", random_state=0)
     prev = cross_val_predict(arv, T, alvo, cv=LeaveOneOut())
@@ -177,27 +184,36 @@ for pos in ORDEM:
     for caixa in caixas:
         txt = caixa.get_text()
         if not txt.strip() or txt.strip() in ("True", "False", "  False", "True  "):
-            caixa.set_text(txt.replace("True", "sim").replace("False", "não"))
+            caixa.set_text(txt.replace("True", tx("sim", "yes")).replace("False", tx("não", "no")))
     nos = [k for k in caixas if "[" in k.get_text()]
     for no, caixa in zip(range(t_.node_count), nos):
         folha = t_.children_left[no] == -1
         dentro = x.index[arv.decision_path(T).toarray()[:, no].astype(bool)]
         ne = int(alvo[dentro].sum())
-        cab = "" if folha else f"{T.columns[t_.feature[no]]} até {t_.threshold[no]:.2f}?\n".replace(".", ",")
-        caixa.set_text(f"{cab}{ne} eficientes de {len(dentro)}")
+        cab = "" if folha else num(f"{T.columns[t_.feature[no]]} {tx('até', 'up to')} {t_.threshold[no]:.2f}?\n")
+        caixa.set_text(cab + tx(f"{ne} eficientes de {len(dentro)}", f"{ne} of {len(dentro)} efficient"))
         azul = folha and bool(arv.classes_[t_.value[no][0].argmax()])
         caixa.get_bbox_patch().set_facecolor("#d6e6f8" if azul else FUNDO)
         caixa.get_bbox_patch().set_edgecolor(TINTA2)
-    fig.text(0.01, 0.98, f"{pos}: o que separa os eficientes (resumo aproximado)", fontsize=13, fontweight="bold", va="top")
-    fig.text(0.01, 0.942, f"Esta árvore descreve corretamente {descreve:.0%} dos {len(x)} jogadores e inclui "
-             f"{int((dito & alvo).sum())} dos {int(alvo.sum())} eficientes nos grupos azuis. Em jogadores que ela não "
-             f"viu: {acerta_fora:.0%} de acerto e {achados} dos {int(alvo.sum())} eficientes.", color=TINTA, va="top")
-    fig.text(0.01, 0.908, f"Para comparar: dizer que ninguém é eficiente acertaria {1 - alvo.mean():.0%}. "
-             "Esquerda = sim, direita = não. Azul = a árvore classifica o grupo como eficiente.",
+    fig.text(0.01, 0.98, dado(pos) + tx(": o que separa os eficientes (resumo aproximado)",
+                                       ": what sets efficient players apart (rough summary)"), fontsize=13, fontweight="bold", va="top")
+    fig.text(0.01, 0.942, tx(
+        f"Esta árvore descreve corretamente {descreve:.0%} dos {len(x)} jogadores e inclui "
+        f"{int((dito & alvo).sum())} dos {int(alvo.sum())} eficientes nos grupos azuis. Em jogadores que ela não "
+        f"viu: {acerta_fora:.0%} de acerto e {achados} dos {int(alvo.sum())} eficientes.",
+        f"This tree correctly describes {descreve:.0%} of the {len(x)} players and includes "
+        f"{int((dito & alvo).sum())} of the {int(alvo.sum())} efficient ones in the blue groups. On players it has "
+        f"not seen: {acerta_fora:.0%} accuracy and {achados} of the {int(alvo.sum())} efficient ones."), color=TINTA, va="top")
+    fig.text(0.01, 0.908, tx(
+        f"Para comparar: dizer que ninguém é eficiente acertaria {1 - alvo.mean():.0%}. "
+        "Esquerda = sim, direita = não. Azul = a árvore classifica o grupo como eficiente.",
+        f"For comparison: saying nobody is efficient would be right {1 - alvo.mean():.0%} of the time. "
+        "Left = yes, right = no. Blue = the tree classifies the group as efficient."),
              color=TINTA2, va="top")
     fig.tight_layout(rect=(0, 0, 1, 0.9))
     fig.savefig(FIG / f"arvore_{arquivo(pos)}.png", dpi=130)
     plt.close(fig)
 res = pd.DataFrame(resumo)
-res.to_csv(f"{BASE}/arvores_resumo.csv", index=False)
+if not EN:
+    res.to_csv(f"{BASE}/arvores_resumo.csv", index=False)
 print(res.to_string(index=False))

@@ -74,7 +74,7 @@ def test_page_is_up_to_date_with_template():
 
 def test_readmes_link_to_published_page():
     url = "https://safsalles.github.io/portfolio-ds/operacoes/dimensionamento-equipe/site/"
-    for name in ("README.md", "README.en.md"):
+    for name, image in (("README.md", "docs/pagina.jpg"), ("README.en.md", "docs/en/pagina.jpg")):
         text = (ROOT / name).read_text(encoding="utf-8")
-        assert url in text and "docs/pagina.jpg" in text
-    assert (ROOT / "docs" / "pagina.jpg").stat().st_size > 10_000
+        assert url in text and image in text
+        assert (ROOT / image).stat().st_size > 10_000
