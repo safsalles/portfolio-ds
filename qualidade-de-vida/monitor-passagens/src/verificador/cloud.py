@@ -13,6 +13,7 @@ from verificador.calculator import estimated_bag_cost
 from verificador.collector import CollectorError, fetch_airline, fetch_gateway, fetch_offers
 from verificador.config import Config, load_config
 from verificador.history import latest_ok, read_rows
+from verificador.links import one_way_link, round_trip_link, trip_link
 from verificador.message import describe_offer
 from verificador.percent_promos import base_price, estimate, find_percent_promos, last_miles
 from verificador.programas import history_path, load_price_history
@@ -144,6 +145,10 @@ def _airlines(offer) -> str:
     return " + ".join(_NAMES.get(n, n) for n in names)
 
 
+def _link(text: str, url: str) -> str:
+    return f"[🔗 {text}]({url})"  # telegram.send transforma em texto clicavel
+
+
 def _gateway_block(cfg: Config, option) -> str:
     g, leg = cfg.gateway, option.leg
     stops = ", ".join(f"{s.airport} {'?' if s.minutes is None else _hours(s.minutes)}" for s in leg.layovers)
@@ -153,7 +158,11 @@ def _gateway_block(cfg: Config, option) -> str:
              f"({' + '.join(_NAMES.get(n, n) for n in leg.airlines)}, ida {leg.departure[11:16] or '?'}, "
              f"{'escala ' + stops if stops else 'direto'})",
              f"Voos internos (estimativa): {format_brl(g.extra_brl)}{'. ' + g.note if g.note else ''}"]
-    return "\n".join(lines + [f"❌ {reason}" for reason in _leg_reasons(cfg, "Ida", leg, cfg.rules.min_layover_minutes)])
+    trip = (cfg.trip.adults, cfg.trip.cabin, cfg.trip.currency)
+    links = [_link(f"ver {leg.origin}-{leg.destination} ida e volta", round_trip_link(leg, g.return_date, *trip))]
+    links += [_link(f"ver {origin}-{city} {day[8:10]}/{day[5:7]}", one_way_link(origin, city, day, *trip))
+              for origin, city, day in g.flights]
+    return "\n".join(lines + [f"❌ {reason}" for reason in _leg_reasons(cfg, "Ida", leg, cfg.rules.min_layover_minutes)] + links)
 
 
 def _ranking(cfg: Config, offers: list) -> str:
@@ -166,6 +175,9 @@ def _ranking(cfg: Config, offers: list) -> str:
         reasons = _why_outside(cfg, offer)
         lines.append(f"{place}. {format_brl(offer.total_price_brl)} - {names} {'⚠️ FORA DAS REGRAS' if reasons else '✅'}")
         lines += [f"    ❌ {reason}" for reason in reasons]
+        url = trip_link(offer.outbound, offer.inbound, cfg.trip.adults, cfg.trip.cabin, cfg.trip.currency)
+        if url:
+            lines.append("    " + _link("ver esta passagem", url))
     return "\n".join(lines)
 
 

@@ -5,7 +5,7 @@ from verificador.cloud import run_cloud
 from verificador.collector import CollectorError, LegOption, parse_leg_options
 from verificador.config import Gateway, load_config
 from verificador.message import describe_offer
-from verificador.models import Layover, Leg, Offer
+from verificador.models import Flight, Layover, Leg, Offer
 from verificador.setup import build_config_toml, merge_existing
 from test_run_daily import make_cfg, no_feeds
 
@@ -288,3 +288,16 @@ def test_return_minimum_survives_saving_the_configuration(tmp_path):
     target.write_text(build_config_toml(merge_existing(values, cfg)), encoding="utf-8")
 
     assert load_config(str(target)).rules.return_min_layover_minutes == 0
+
+
+def test_each_ticket_has_its_link(tmp_path):
+    out = replace(OUT, flights=(Flight("GIG", "LIS", "2027-03-10", "KL", "706"),))
+    back = replace(GOOD_BACK, flights=(Flight("MAD", "GIG", "2027-03-22", "KL", "705"),))
+    cfg, sent = replace(make_cfg(tmp_path), gateway=replace(GATEWAY, flights=(("FCO", "LIS", "2027-03-11"),))), []
+
+    run_cloud(cfg, "k", "2026-12-24", lambda t: sent.append(t) or True, feed_fn=no_feeds, gateway_fn=lambda c, k: TO_ROME,
+              fetch=lambda c, k: [Offer(20000.0, out, back, None), Offer(21000.0, replace(OUT, airlines=("Copa",)), back, None)])
+
+    assert sent[0].count("[🔗 ver esta passagem](https://www.google.com/travel/flights/booking?tfs=") == 1  # sem numero, sem link
+    assert "[🔗 ver GIG-FCO ida e volta](https://www.google.com/travel/flights/search?tfs=" in sent[0]
+    assert "[🔗 ver FCO-LIS 11/03](https://www.google.com/travel/flights/search?tfs=" in sent[0]

@@ -4,7 +4,7 @@ from dataclasses import dataclass
 import requests
 
 from verificador.config import Config
-from verificador.models import Layover, Leg, Offer
+from verificador.models import Flight, Layover, Leg, Offer
 from verificador.rules import leg_is_compliant
 
 SEARCH_URL = "https://serpapi.com/search.json"
@@ -24,6 +24,18 @@ class LegOption:
     departure_token: str | None
 
 
+def _flights(items: list) -> tuple[Flight, ...]:
+    """Os numeros dos voos, para montar o link; vazio se faltar algum."""
+    found = []
+    for f in items:
+        code, _, number = f.get("flight_number", "").partition(" ")
+        day = f["departure_airport"].get("time", "")[:10]
+        if not (code and number and day):
+            return ()
+        found.append(Flight(f["departure_airport"]["id"], f["arrival_airport"]["id"], day, code, number))
+    return tuple(found)
+
+
 def parse_leg_options(payload: dict) -> list[LegOption]:
     options: list[LegOption] = []
     for group in ("best_flights", "other_flights"):
@@ -40,6 +52,7 @@ def parse_leg_options(payload: dict) -> list[LegOption]:
                 layovers,
                 flights[0]["departure_airport"].get("time", ""),
                 flights[-1]["arrival_airport"].get("time", ""),
+                _flights(flights),
             )
             options.append(LegOption(float(item["price"]), leg, item.get("departure_token")))
     return options
