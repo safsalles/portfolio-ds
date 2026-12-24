@@ -2,6 +2,8 @@ import os
 import subprocess
 from datetime import datetime
 
+from verificador.ui_helpers import format_brl
+
 
 def price_alerts(previous: float | None, current: float, drop_pct: float, target_brl: float) -> list[str]:
     messages: list[str] = []
@@ -9,11 +11,12 @@ def price_alerts(previous: float | None, current: float, drop_pct: float, target
         drop = (previous - current) / previous * 100
         if drop >= drop_pct:
             messages.append(
-                f"Preço caiu {drop:.1f}%: de R$ {previous:,.2f} para R$ {current:,.2f}."
+                f"Preço caiu {drop:.1f}%: ".replace(".", ",")
+                + f"passagens de {format_brl(previous)} para {format_brl(current)}."
             )
     crossed_below = previous is None or previous >= target_brl  # so avisa na travessia, nao todo dia
     if current < target_brl and crossed_below:
-        messages.append(f"Preço abaixo do valor-alvo (R$ {target_brl:,.2f}): agora R$ {current:,.2f}.")
+        messages.append(f"Preço abaixo do valor-alvo ({format_brl(target_brl)}): passagens agora a {format_brl(current)}.")
     return messages
 
 
