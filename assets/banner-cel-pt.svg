@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 200" width="480" height="200" role="img"><title>Projetos de dados: Perguntas de negócio com resposta que você confere</title>
+<clipPath id="c"><rect width="480" height="200" rx="12"/></clipPath><g clip-path="url(#c)"><rect width="480" height="200" fill="#111111"/>
+<polygon points="478,0 518.0,0 385,200 345,200" fill="#ffffff"/><polygon points="528.4,0 538.0,0 405,200 395,200" fill="#d62828"/><text x="28" y="74" font-family="Georgia,'Times New Roman',serif" font-size="42" fill="#ffffff">Projetos de dados</text>
+<rect x="30" y="92" width="56" height="4" fill="#d62828"/><text x="28" y="128" font-family="-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="21" fill="#c9c6c0">Perguntas de negócio com resposta</text><text x="28" y="156" font-family="-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="21" fill="#c9c6c0">que você confere</text></g>
+<rect x=".5" y=".5" width="479" height="199" rx="12" fill="none" stroke="#30363d"/></svg>

@@ -1,56 +1,44 @@
-<img src="assets/banner-pt.svg" width="100%" alt="portfolio-ds">
+<picture><source media="(max-width: 600px)" srcset="assets/banner-cel-pt.svg"><img src="assets/banner-pt.svg" width="100%" alt="Projetos de dados de Sérgio Salles"></picture>
 
-*Leia em: [English](README.en.md)* · [![Testes](https://github.com/safsalles/portfolio-ds/actions/workflows/testes.yml/badge.svg)](https://github.com/safsalles/portfolio-ds/actions/workflows/testes.yml)
+**Português** · [English](README.en.md) · [Perfil e contato](https://github.com/safsalles)
 
-Cada projeto parte de uma pergunta de negócio e termina em uma resposta que você confere: um script refaz tudo do zero e os testes conferem os números dos READMEs.
+Cada projeto parte de uma pergunta de negócio e termina em uma resposta que você confere: um script refaz tudo do zero e os testes conferem os números.
 
 ## Destaques
 
 <p align="center">
-  <a href="setor-publico/escala-5x2-folha/"><img src="assets/6x1-pt.png" width="100%" alt="6x1"></a>
-  <a href="varejo/open-to-buy/"><img src="assets/otb-pt.png" width="100%" alt="otb"></a>
-  <a href="futebol-analytics/escalacao-e-contratacoes/"><img src="assets/futebol-pt.png" width="100%" alt="futebol"></a>
+  <a href="setor-publico/escala-5x2-folha/"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/cartoes/6x1-meio-pt-escuro.svg"><source media="(max-width: 600px)" srcset="assets/cartoes/6x1-meio-pt-claro.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/cartoes/6x1-pt-escuro.svg"><img src="assets/cartoes/6x1-pt-claro.svg" width="100%" alt="Fim da escala 6x1: R$ 13,3 bi a mais por mês na folha, puxados por indústria (3,8) e comércio (3,4)"></picture></a>
+  <a href="varejo/open-to-buy/"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/cartoes/otb-meio-pt-escuro.svg"><source media="(max-width: 600px)" srcset="assets/cartoes/otb-meio-pt-claro.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/cartoes/otb-pt-escuro.svg"><img src="assets/cartoes/otb-pt-claro.svg" width="100%" alt="Open to buy: US$ 4,92 mi ainda por comprar, quase tudo para julho e agosto"></picture></a>
+  <a href="futebol-analytics/escalacao-e-contratacoes/"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/cartoes/futebol-meio-pt-escuro.svg"><source media="(max-width: 600px)" srcset="assets/cartoes/futebol-meio-pt-claro.svg"><source media="(prefers-color-scheme: dark)" srcset="assets/cartoes/futebol-pt-escuro.svg"><img src="assets/cartoes/futebol-pt-claro.svg" width="100%" alt="Escalação no futebol: o time que se completa tem nota 0,97, contra 0,69 dos 10 mais fortes"></picture></a>
 </p>
+
+**Abrir o painel ao vivo:** [Fim da 6x1](https://public.tableau.com/app/profile/sergio.salles/viz/VascoPoltica-Quantocustaofimdaescala6x1/Setores) · [Open to buy](https://public.tableau.com/app/profile/sergio.salles/viz/VascoMercados-Quantocompraropentobuy/Resumo)
 
 ## Mais projetos
 
 <p align="center">
-  <a href="marketing/radar-de-tendencias/"><img src="assets/radar-pt.png" width="100%" alt="radar"></a>
-  <a href="educacao/plataforma-de-estudos/"><img src="assets/estudos-pt.png" width="100%" alt="estudos"></a>
-  <a href="varejo/pricing-olist/"><img src="assets/preco-pt.png" width="100%" alt="preco"></a>
-  <a href="varejo/gestao-estoque-varejo/"><img src="assets/ruptura-pt.png" width="100%" alt="ruptura"></a>
-  <a href="varejo/thelook-bigquery-ml/"><img src="assets/clientes-pt.png" width="100%" alt="clientes"></a>
-  <a href="operacoes/dimensionamento-equipe/"><img src="assets/atendentes-pt.png" width="100%" alt="atendentes"></a>
-  <a href="futebol-analytics/eficiencia-dea/"><img src="assets/dea-pt.png" width="100%" alt="dea"></a>
-  <a href="setor-publico/votacao-camara-kmeans/"><img src="assets/camara-pt.png" width="100%" alt="camara"></a>
+  <a href="varejo/pricing-olist/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/cartoes/preco-pt-escuro.svg"><img src="assets/cartoes/preco-pt-claro.svg" width="416" alt="Preço no e-commerce: relógios vendem 1,39% menos quando o preço sobe 1%"></picture></a>
+  <a href="varejo/gestao-estoque-varejo/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/cartoes/ruptura-pt-escuro.svg"><img src="assets/cartoes/ruptura-pt-claro.svg" width="416" alt="Ruptura no varejo: 30% dos itens zerados vêm de atraso do fornecedor"></picture></a>
+  <a href="varejo/thelook-bigquery-ml/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/cartoes/clientes-pt-escuro.svg"><img src="assets/cartoes/clientes-pt-claro.svg" width="416" alt="Clientes com BigQuery ML: 2,74 vezes a recompra média nos 10% que o modelo põe no topo"></picture></a>
+  <a href="operacoes/dimensionamento-equipe/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/cartoes/atendentes-pt-escuro.svg"><img src="assets/cartoes/atendentes-pt-claro.svg" width="416" alt="Quantos atendentes: de 9 às 3h a 42 às 10h, para a mesma espera"></picture></a>
+  <a href="futebol-analytics/eficiencia-dea/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/cartoes/dea-pt-escuro.svg"><img src="assets/cartoes/dea-pt-claro.svg" width="416" alt="Jogadores eficientes que custam de 12% a 34% do preço típico da posição"></picture></a>
+  <a href="setor-publico/votacao-camara-kmeans/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/cartoes/camara-pt-escuro.svg"><img src="assets/cartoes/camara-pt-claro.svg" width="416" alt="Como a Câmara vota: 2 blocos, de 124 e 374 deputados, explicam o voto"></picture></a>
+  <a href="marketing/radar-de-tendencias/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/cartoes/radar-pt-escuro.png"><img src="assets/cartoes/radar-pt-claro.png" width="416" alt="Radar de Tendências: o que o Brasil passou a procurar mais, todo dia"></picture></a>
+  <a href="educacao/plataforma-de-estudos/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/cartoes/estudos-pt-escuro.png"><img src="assets/cartoes/estudos-pt-claro.png" width="416" alt="Jogo de estudos: 1.556 questões comentadas numa torre que se sobe estudando"></picture></a>
 </p>
 
-**Painel que se atualiza todo dia:** [Radar de Tendências](https://safsalles.github.io/trendzord/)
+**Abrir ao vivo:** [Preço](https://public.tableau.com/app/profile/sergio.salles/viz/VascoMercados-Preoereceitanoe-commerce/Incio) · [Ruptura](https://public.tableau.com/app/profile/sergio.salles/viz/VascoMercados-Gestodeestoqueeruptura/Incio) · [Clientes](https://public.tableau.com/app/profile/sergio.salles/viz/VascoModa-Clientesrecompraedemanda/Incio) · [Atendentes](https://safsalles.github.io/portfolio-ds/operacoes/dimensionamento-equipe/site/) · [Jogadores](https://public.tableau.com/app/profile/sergio.salles/viz/VascoScout-EficinciadejogadoreseclubesDEA/Incio) · [Câmara](https://public.tableau.com/app/profile/sergio.salles/viz/VascoPoltica-BlocosdevotonaCmara/Incio) · [Radar](https://safsalles.github.io/trendzord/) · [Jogo de estudos](https://safsalles.github.io/torre-concurso-iff/)
 
-**Jogo no ar:** [Plataforma de Estudos Gamificada](https://safsalles.github.io/torre-concurso-iff/)
+## Método publicado
 
-**Painéis ao vivo no Tableau:** [Fim da 6x1](https://public.tableau.com/app/profile/sergio.salles/viz/VascoPoltica-Quantocustaofimdaescala6x1/Setores) · [Open to buy](https://public.tableau.com/app/profile/sergio.salles/viz/VascoMercados-Quantocompraropentobuy/Resumo) · [Preço](https://public.tableau.com/app/profile/sergio.salles/viz/VascoMercados-Preoereceitanoe-commerce/Incio) · [Clientes](https://public.tableau.com/app/profile/sergio.salles/viz/VascoModa-Clientesrecompraedemanda/Incio) · [Jogadores](https://public.tableau.com/app/profile/sergio.salles/viz/VascoScout-EficinciadejogadoreseclubesDEA/Incio)
+**[memga](metodo-formacao-grupos/)** escolhe grupos que se completam, em vez de somar os melhores. Pacote para Python ([PyPI](https://pypi.org/project/memga/)), R ([R-universe](https://safsalles.r-universe.dev/memga)) e MATLAB ([File Exchange](https://www.mathworks.com/matlabcentral/fileexchange/185196-memga-multiple-choice-method-for-selecting-sets-of-alternatives)), com [DOI](https://doi.org/10.5281/zenodo.24062574).
 
-O pricing tem também um painel Power BI de 6 páginas.
+## Ferramentas
 
-## Método, ferramentas e utilidades
+- **[Buscador de vagas](qualidade-de-vida/job-finder/):** procura em 8 fontes com os seus filtros e mostra tudo numa página local.
+- **[Monitor de passagens e milhas](qualidade-de-vida/monitor-passagens/):** acompanha o preço da viagem todo dia e avisa quando cai.
+- **[Gerador de currículos](qualidade-de-vida/gerador-curriculos/):** uma base única vira currículo em 3 idiomas, por área.
+- **[Fotos por código de barras](varejo/fotos-por-codigo-de-barras/):** acha a foto do produto pelo código e diz o quanto confia nela.
+- **[Identidade visual dos painéis](auxiliar/marca-vasco/):** logo, cores e tema das empresas fictícias, gerados por script.
 
-### Método de Formação de Grupos
-
-| Projeto | O que faz | Tecnologias | Dados |
-| --- | --- | --- | --- |
-| [Método de Formação de Grupos (memga)](metodo-formacao-grupos/) | O Método de Escolha Múltipla como pacote para Python ([PyPI](https://pypi.org/project/memga/)), R ([R-universe](https://safsalles.r-universe.dev/memga)) e MATLAB ([File Exchange](https://www.mathworks.com/matlabcentral/fileexchange/185196-memga-multiple-choice-method-for-selecting-sets-of-alternatives)), com duas regras de nota, busca exaustiva e algoritmo genético, dois exemplos fictícios e [DOI](https://doi.org/10.5281/zenodo.24062574) | Python, R, MATLAB, algoritmo genético | Exemplos fictícios |
-
-### Auxiliar
-
-| Projeto | O que faz | Tecnologias | Dados |
-| --- | --- | --- | --- |
-| [Identidade visual dos painéis](auxiliar/marca-vasco/) | Sistema de marca das empresas fictícias usadas nos painéis: logo, banner, cores e tema do Power BI gerados por script a partir do ramo e do símbolo | Python, Pillow, Power BI (tema), pytest | Fictício |
-
-### Qualidade de vida
-
-| Projeto | O que faz | Tecnologias | Dados |
-| --- | --- | --- | --- |
-| [Buscador de vagas](qualidade-de-vida/job-finder/) | Programa de duplo clique para Windows (sem instalar Python) que busca vagas em 8 fontes (LinkedIn, Gupy, Glassdoor, InfoJobs, Vagas.com, Remotar, Sólides e GeekHunter); cada pessoa configura cargos e filtros por modelo (remoto, híbrido, presencial) e vê as vagas numa página local, com histórico de candidaturas | Python, Playwright, PyInstaller, pytest | Vagas reais, uso pessoal |
-| [Monitor de passagens e milhas](qualidade-de-vida/monitor-passagens/) | Acompanha todo dia o preço da viagem que você configura (destinos, datas, passageiros, bagagem e escala mínima), inclusive com volta de outra cidade; guarda o histórico, avisa quando o preço cai ou aparece promoção de milhas e compara dinheiro e milhas; tem interface no navegador que guarda cada consulta para rever no dia seguinte | Python, SerpApi, Streamlit, pytest, Agendador do Windows | Preços reais, viagem de exemplo |
-| [Gerador de currículos em 3 idiomas](qualidade-de-vida/gerador-curriculos/) | Gera currículos em PDF em 3 idiomas e versões por área a partir de uma base única da minha carreira, com validação e conferência automática | Python, YAML, python-docx, pytest | Dados pessoais |
+[![Testes](https://github.com/safsalles/portfolio-ds/actions/workflows/testes.yml/badge.svg)](https://github.com/safsalles/portfolio-ds/actions/workflows/testes.yml)

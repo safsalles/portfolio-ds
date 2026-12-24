@@ -203,6 +203,8 @@ Declared tolerance between simulation and Erlang C: 0.02. Lognormal service coef
 
 ![Staff by hour](docs/en/pessoas_por_hora.png)
 
+On average, with the 80/20 target and shrinkage, that is **9 people scheduled at 3 am and 42 at 10 am**, for the same waiting time.
+
 ![Simulation vs Erlang C](docs/en/simulacao_erlang.png)
 
 ### How to read it

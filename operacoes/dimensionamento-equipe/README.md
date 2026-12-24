@@ -203,6 +203,8 @@ Tolerância declarada entre simulação e Erlang C: 0,02. Coeficiente de variaç
 
 ![pessoas por hora](docs/pessoas_por_hora.png)
 
+Em média, com a meta 80/20 e a folga, são **9 pessoas escaladas às 3h e 42 às 10h**, para a mesma espera.
+
 ![simulação x Erlang C](docs/simulacao_erlang.png)
 
 ### Como ler
