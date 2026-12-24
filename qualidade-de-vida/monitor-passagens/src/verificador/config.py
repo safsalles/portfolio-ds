@@ -63,6 +63,7 @@ class Gateway:
     return_date: str
     extra_brl: float  # estimativa dos voos internos, para todas as pessoas
     note: str = ""
+    flights: tuple[tuple[str, str, str], ...] = ()  # voos internos (origem, destino, data), para os links
 
 
 @dataclass(frozen=True)
@@ -128,5 +129,6 @@ def load_config(path: str = "config.toml") -> Config:
             return_date=str(g["return_date"]),
             extra_brl=float(g["extra_brl"]),
             note=str(g.get("note", "")),
+            flights=tuple(tuple(f) for f in g.get("flights", [])),
         ),
     )

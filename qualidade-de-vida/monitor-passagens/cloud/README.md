@@ -12,6 +12,7 @@ O verificador roda todo dia no GitHub Actions, com o computador desligado, e man
 - Ida e volta separadas: empresa, data, horários, escala (com o país), tempo de translado e chegada.
 - As mais baratas do dia, com todas as companhias juntas e o aviso de quais estão fora das regras.
 - Com `[gateway]` no `config.toml`, um preço à parte para a rota alternativa, separado do jeito normal.
+- Em cada passagem, um link do Google Voos com os voos já escolhidos, montado sem gastar busca. Nos voos internos, o link abre a pesquisa do dia.
 - Preço total com a estimativa da mala despachada.
 - **Em milhas:** a última cotação anotada de cada programa em `data/outras_fontes.csv`, com a data. Os sites pedem login, então a nuvem não atualiza esses valores sozinha.
 
@@ -34,6 +35,7 @@ outbound = ["GIG", "FCO", "2027-03-10"]
 return_date = "2027-03-22"
 extra_brl = 2000                   # sua estimativa dos voos internos, para todos
 note = "o que a estimativa inclui"
+flights = [["FCO", "LIS", "2027-03-11"]]  # voos internos, para os links (opcional)
 
 [message]                          # opcional
 greeting = "Frase que abre os avisos de preço"

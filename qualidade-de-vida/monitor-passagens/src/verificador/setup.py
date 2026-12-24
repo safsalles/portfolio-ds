@@ -229,7 +229,8 @@ checked_return_only = {"true" if v.get("checked_return_only") else "false"}  # t
         g = v["gateway"]
         text += (f"\n[gateway]\nname = {json.dumps(g.name, ensure_ascii=False)}\noutbound = {json.dumps(list(g.outbound))}\n"
                  f"return_date = {json.dumps(g.return_date)}\nextra_brl = {g.extra_brl:g}\n"
-                 f"note = {json.dumps(g.note, ensure_ascii=False)}\n")
+                 f"note = {json.dumps(g.note, ensure_ascii=False)}\n"
+                 f"flights = {json.dumps([list(f) for f in g.flights])}\n")
     if v.get("greeting"):  # frase que abre os avisos de preco no celular
         text += f"\n[message]\ngreeting = {json.dumps(v['greeting'], ensure_ascii=False)}\n"
     return text

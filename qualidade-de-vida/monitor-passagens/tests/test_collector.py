@@ -6,7 +6,7 @@ import pytest
 
 from verificador.collector import CollectorError, fetch_airline, fetch_gateway, fetch_offers, parse_leg_options
 from verificador.config import Baggage, Gateway, load_config
-from verificador.models import Layover
+from verificador.models import Flight, Layover
 
 FIXTURES = Path(__file__).parent / "fixtures"
 CONFIG = "tests/fixtures/config_test.toml"
@@ -197,3 +197,15 @@ def test_fetch_drops_the_layover_filter_when_the_return_has_no_minimum():
     fetch_offers(cfg, "chave-falsa", max_expand=1, get=get)
 
     assert all("layover_duration" not in c for c in calls)  # o filtro da API esconderia as voltas curtas
+
+
+def test_flight_numbers_are_kept_only_when_all_are_known():
+    def flight(number):
+        return {"departure_airport": {"id": "GIG", "time": "2027-03-10 21:55"}, "arrival_airport": {"id": "LIS", "time": ""},
+                "airline": "KLM", **({"flight_number": number} if number else {})}
+
+    whole, partial = parse_leg_options({"best_flights": [{"flights": [flight("KL 706")], "price": 1},
+                                                         {"flights": [flight("KL 706"), flight(None)], "price": 1}]})
+
+    assert whole.leg.flights == (Flight("GIG", "LIS", "2027-03-10", "KL", "706"),)
+    assert partial.leg.flights == ()
