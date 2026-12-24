@@ -35,6 +35,14 @@ def test_heatmap_and_week_shapes():
     assert all(len(v) == 24 for v in d["equipe"]["por_hora"].values())
 
 
+def test_readme_hourly_staff_matches_page():
+    horas = page_data()["equipe"]["por_hora"]["80/20"]
+    assert (horas.index(min(horas)), horas.index(max(horas))) == (3, 10)
+    vale, pico = round(min(horas)), round(max(horas))
+    assert f"{vale} pessoas escaladas às 3h e {pico} às 10h" in (ROOT / "README.md").read_text(encoding="utf-8")
+    assert f"{vale} people scheduled at 3 am and {pico} at 10 am" in (ROOT / "README.en.md").read_text(encoding="utf-8")
+
+
 def test_titles_claims_hold():
     f = RES["forecast"]["reajuste_mensal"]
     assert abs(f["gain_wape_rel"]) < 0.02  # o título diz "empata"
