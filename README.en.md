@@ -16,6 +16,7 @@ Each project starts from a business question and ends in an answer you can check
 
 <p align="center">
   <a href="marketing/radar-de-tendencias/README.en.md"><img src="assets/radar-en.png" width="100%" alt="radar"></a>
+  <a href="educacao/plataforma-de-estudos/README.en.md"><img src="assets/estudos-en.png" width="100%" alt="estudos"></a>
   <a href="varejo/pricing-olist/README.en.md"><img src="assets/preco-en.png" width="100%" alt="preco"></a>
   <a href="varejo/gestao-estoque-varejo/README.en.md"><img src="assets/ruptura-en.png" width="100%" alt="ruptura"></a>
   <a href="varejo/thelook-bigquery-ml/README.en.md"><img src="assets/clientes-en.png" width="100%" alt="clientes"></a>
@@ -25,6 +26,8 @@ Each project starts from a business question and ends in an answer you can check
 </p>
 
 **Dashboard that updates every day:** [Trend Radar](https://safsalles.github.io/trendzord/) (in Portuguese)
+
+**Live game:** [Gamified Study Platform](https://safsalles.github.io/torre-concurso-iff/) (in Portuguese)
 
 **Live dashboards on Tableau:** [6-day week](https://public.tableau.com/app/profile/sergio.salles/viz/VascoPolitics-WhatendingBrazils6-dayweekcosts/Sectors) · [Open to buy](https://public.tableau.com/app/profile/sergio.salles/viz/VascoMarkets-Howmuchtobuyopentobuy/Summary) · [Pricing](https://public.tableau.com/app/profile/sergio.salles/viz/VascoMarkets-Pricingandrevenueine-commerce/Home) · [Customers](https://public.tableau.com/app/profile/sergio.salles/viz/VascoFashion-Customersrepurchaseanddemand/Home) · [Players](https://public.tableau.com/app/profile/sergio.salles/viz/VascoScout-PlayerandclubefficiencyDEA/Home)
 

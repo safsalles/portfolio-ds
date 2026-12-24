@@ -20,13 +20,21 @@ FONTES = {
     "dea": ("futebol-analytics/eficiencia-dea/figuras/eficientes_por_posicao.png", (0, 0, 1, 1)),
     "camara": ("setor-publico/votacao-camara-kmeans/data/partidos_por_grupo.png", (0, 0, 1, 1)),
     "radar": ("marketing/radar-de-tendencias/docs/em_alta.png", (.04, .28, .96, .95)),
+    "estudos": ("educacao/plataforma-de-estudos/docs/torre-pt.png", (0, 0, 1, 1)),
 }
-JA_ESCUROS = {"radar"}  # imagens que já têm fundo escuro
-# recortes iguais, com o painel em inglês onde ele existe
+SEM_INVERTER = {"radar", "estudos"}  # imagens que ficam com as cores originais
+# versão em inglês; sem recorte próprio, vale o mesmo do português
 EM_INGLES = {
-    "6x1": "setor-publico/escala-5x2-folha/docs/painel-setores-en.jpg",
-    "otb": "varejo/open-to-buy/docs/dashboard-1-summary.jpg",
-    "ruptura": "varejo/gestao-estoque-varejo/docs/telas-en/painel-0-inicio.jpg",
+    "6x1": ("setor-publico/escala-5x2-folha/docs/painel-setores-en.jpg", None),
+    "otb": ("varejo/open-to-buy/docs/dashboard-1-summary.jpg", None),
+    "ruptura": ("varejo/gestao-estoque-varejo/docs/telas-en/painel-0-inicio.jpg", None),
+    "futebol": ("assets/en/futebol.png", (0, 0, 1, 1)),
+    "preco": ("assets/en/preco.png", (.012, .305, .99, .822)),
+    "clientes": ("assets/en/clientes.png", (.014, .31, .645, .91)),
+    "dea": ("assets/en/dea.png", None),
+    "camara": ("assets/en/camara.png", None),
+    "radar": ("marketing/radar-de-tendencias/docs/em_alta-en.png", None),
+    "estudos": ("educacao/plataforma-de-estudos/docs/torre-en.png", None),
 }
 
 
@@ -45,11 +53,12 @@ def fonte(nome, tam):
 
 for nome, (caminho, caixa) in FONTES.items():
     for idioma, (titulo, numero, l1, l2, _) in zip(("pt", "en"), gc.CARTOES[nome]):
-        fonte_img = EM_INGLES.get(nome, caminho) if idioma == "en" else caminho
-        original = Image.open(RAIZ / fonte_img).convert("RGB")
+        arquivo, corte = EM_INGLES.get(nome, (caminho, None)) if idioma == "en" else (caminho, None)
+        corte = corte or caixa
+        original = Image.open(RAIZ / arquivo).convert("RGB")
         w, h = original.size
-        grafico = original.crop((int(caixa[0] * w), int(caixa[1] * h), int(caixa[2] * w), int(caixa[3] * h)))
-        if nome not in JA_ESCUROS:
+        grafico = original.crop((int(corte[0] * w), int(corte[1] * h), int(corte[2] * w), int(corte[3] * h)))
+        if nome not in SEM_INVERTER:
             grafico = escurecer(grafico)
         fator = min(840 / grafico.width, 620 / grafico.height)
         grafico = grafico.resize((int(grafico.width * fator), int(grafico.height * fator)), Image.LANCZOS)
