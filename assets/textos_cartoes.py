@@ -14,7 +14,7 @@ CARTOES = {
     "clientes": (("Clientes com BigQuery ML", "2,74×", "mais recompra nos 10% que", "o modelo coloca no topo", "dados sintéticos"),
                  ("Customers with BigQuery ML", "2.74×", "more repurchase in the 10%", "the model ranks highest", "synthetic data")),
     "atendentes": (("Quantos atendentes", "2 mi", "de chamadas para dimensionar", "a equipe hora a hora", "chamadas reais, equipe fictícia"),
-                   ("Call center staffing", "2 m", "calls used to size", "the team hour by hour", "real calls, fictional team")),
+                   ("Call center staffing", "2M", "calls used to size", "the team hour by hour", "real calls, fictional team")),
     "dea": (("Jogadores eficientes", "739", "jogadores avaliados para achar", "quem rende muito e custa pouco", "Séries A e B 2026"),
             ("Efficient players", "739", "players rated to find who", "delivers a lot and costs little", "2026 Series A and B")),
     "camara": (("Como a Câmara vota", "2", "blocos explicam o voto,", "não 25 partidos", "votações reais de 2016"),

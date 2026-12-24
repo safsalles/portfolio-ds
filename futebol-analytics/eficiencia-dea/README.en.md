@@ -2,15 +2,15 @@
 
 *Read in: [Português](README.md)*
 
-Who delivers more than their minutes on the pitch and the size of their club would suggest? This project measures the efficiency of players from the 2026 Brazilian first (Série A) and second (Série B) divisions\*, by position, using Data Envelopment Analysis (DEA). The charts are labelled in Portuguese.
+Who delivers more than their minutes on the pitch and the size of their club would suggest? This project measures the efficiency of players from the 2026 Brazilian first (Série A) and second (Série B) divisions\*, by position, using Data Envelopment Analysis (DEA).
 
 <sub>\* Data collected on 22 November 2026, before the end of the season. Série A: rounds 1 to 35 complete plus 3 of the 10 matches of round 36 (353 of 380 matches). Série B: all 38 rounds of the regular stage, without the promotion play-offs. Copa do Brasil and Libertadores still without their finals.</sub>
 
 **[Open the interactive dashboard](https://safsalles.github.io/portfolio-ds/futebol-analytics/eficiencia-dea/painel/)** (in Portuguese): efficient players by position, efficient low-priced players, a page for each player, the clubs and the method step by step.
 
-Also in **Power BI** (`powerbi/eficiencia-dea.pbip`, 7 pages, e.g. [home](docs/painel-1-inicio.jpg), [low-priced](docs/painel-3-baratos.jpg), [clubs](docs/painel-5-clubes.jpg), [club efficiency](docs/painel-6-clube-eficiente.jpg)). To refresh it, set the `PastaDados` parameter in Transform data to the `powerbi/dados/` folder on your machine.
+Also in **Power BI** (`powerbi/eficiencia-dea.pbip`, 7 pages, in Portuguese, e.g. [home](docs/painel-1-inicio.jpg), [low-priced](docs/painel-3-baratos.jpg), [clubs](docs/painel-5-clubes.jpg), [club efficiency](docs/painel-6-clube-eficiente.jpg)). To refresh it, set the `PastaDados` parameter in Transform data to the `powerbi/dados/` folder on your machine.
 
-And in **Tableau** ([open on Tableau Public](https://public.tableau.com/app/profile/sergio.salles/viz/VascoScout-PlayerandclubefficiencyDEA/Home); Portuguese version: [open](https://public.tableau.com/app/profile/sergio.salles/viz/VascoScout-EficinciadejogadoreseclubesDEA/Incio)), with the same 7 pages and the same numbers (screenshots in Portuguese; e.g. [home](docs/tableau-1-inicio.jpg), [frontier](docs/tableau-2-fronteira.jpg), [low-priced](docs/tableau-3-baratos.jpg), [player](docs/tableau-4-jogador.jpg), [club efficiency](docs/tableau-6-clube-eficiente.jpg)). `python tableau/gerar_tableau.py` rebuilds the workbook `tableau/vasco-scout.twb` from `powerbi/dados/`; when opening it in Tableau Public, choose "Regenerate extract" for each data source.
+And in **Tableau** ([open on Tableau Public](https://public.tableau.com/app/profile/sergio.salles/viz/VascoScout-PlayerandclubefficiencyDEA/Home); Portuguese version: [open](https://public.tableau.com/app/profile/sergio.salles/viz/VascoScout-EficinciadejogadoreseclubesDEA/Incio)), with the same 7 pages and the same numbers (e.g. [home](docs/en/home.jpg), [frontier](docs/en/frontier.jpg), [low-priced](docs/en/bargains.jpg), [player](docs/en/player.jpg), [clubs](docs/en/clubs.jpg), [club efficiency](docs/en/efficient-club.jpg)). `python tableau/gerar_tableau.py` rebuilds the workbook `tableau/vasco-scout.twb` from `powerbi/dados/`; when opening it in Tableau Public, choose "Regenerate extract" for each data source.
 
 ## Objective and source paper
 
@@ -35,7 +35,7 @@ The shares of efficient players are not directly comparable, because the sample,
 
 A second paper, on the efficiency of **clubs** in the 2016 Brasileirão, was also redone with 2026 data: see [Club efficiency](#club-efficiency-the-2016-paper-in-2026).
 
-![Efficient players by position](figuras/eficientes_por_posicao.png)
+![Efficient players by position](figuras/en/eficientes_por_posicao.png)
 
 ## Steps and methodology
 
@@ -118,49 +118,49 @@ A DEA score stops at 1. To show how far each efficient player goes beyond the ot
 <details>
 <summary><b>Striker</b>: 4 efficient, led by Martin Braithwaite (Grêmio), 1.60</summary>
 
-![Striker](figuras/fronteira_atacante.png)
+![Striker](figuras/en/fronteira_atacante.png)
 
 </details>
 
 <details>
 <summary><b>Winger</b>: 11 efficient, led by Adson (Vasco da Gama), 1.44</summary>
 
-![Winger](figuras/fronteira_ponta.png)
+![Winger](figuras/en/fronteira_ponta.png)
 
 </details>
 
 <details>
 <summary><b>Attacking midfielder</b>: 12 efficient, led by Juninho (Novorizontino), 1.57</summary>
 
-![Attacking midfielder](figuras/fronteira_meia_atacante.png)
+![Attacking midfielder](figuras/en/fronteira_meia_atacante.png)
 
 </details>
 
 <details>
 <summary><b>Defensive/central midfielder</b>: 12 efficient, led by Zé Vitor (Vitória), 1.45</summary>
 
-![Defensive/central midfielder](figuras/fronteira_volante.png)
+![Defensive/central midfielder](figuras/en/fronteira_volante.png)
 
 </details>
 
 <details>
 <summary><b>Full-back</b>: 27 efficient, led by José Rodríguez (Vasco da Gama), 1.41</summary>
 
-![Full-back](figuras/fronteira_lateral.png)
+![Full-back](figuras/en/fronteira_lateral.png)
 
 </details>
 
 <details>
 <summary><b>Centre-back</b>: 24 efficient, led by João Victor (Mirassol), 1.24</summary>
 
-![Centre-back](figuras/fronteira_zagueiro.png)
+![Centre-back](figuras/en/fronteira_zagueiro.png)
 
 </details>
 
 <details>
 <summary><b>Goalkeeper</b>: 12 efficient, led by Pedro Morisco (Coritiba), 1.20</summary>
 
-![Goalkeeper](figuras/fronteira_goleiro.png)
+![Goalkeeper](figuras/en/fronteira_goleiro.png)
 
 </details>
 
@@ -197,55 +197,55 @@ The trees are **not** the model. They summarise which statistics separate effici
 <details>
 <summary><b>Striker</b>: describes 89% of cases</summary>
 
-![Striker](figuras/arvore_atacante.png)
+![Striker](figuras/en/arvore_atacante.png)
 
 </details>
 
 <details>
 <summary><b>Winger</b>: describes 87% of cases</summary>
 
-![Winger](figuras/arvore_ponta.png)
+![Winger](figuras/en/arvore_ponta.png)
 
 </details>
 
 <details>
 <summary><b>Attacking midfielder</b>: describes 85% of cases</summary>
 
-![Attacking midfielder](figuras/arvore_meia_atacante.png)
+![Attacking midfielder](figuras/en/arvore_meia_atacante.png)
 
 </details>
 
 <details>
 <summary><b>Defensive/central midfielder</b>: describes 86% of cases</summary>
 
-![Defensive/central midfielder](figuras/arvore_volante.png)
+![Defensive/central midfielder](figuras/en/arvore_volante.png)
 
 </details>
 
 <details>
 <summary><b>Full-back</b>: describes 90% of cases</summary>
 
-![Full-back](figuras/arvore_lateral.png)
+![Full-back](figuras/en/arvore_lateral.png)
 
 </details>
 
 <details>
 <summary><b>Centre-back</b>: describes 83% of cases</summary>
 
-![Centre-back](figuras/arvore_zagueiro.png)
+![Centre-back](figuras/en/arvore_zagueiro.png)
 
 </details>
 
 <details>
 <summary><b>Goalkeeper</b>: describes 85% of cases</summary>
 
-![Goalkeeper](figuras/arvore_goleiro.png)
+![Goalkeeper](figuras/en/arvore_goleiro.png)
 
 </details>
 
 ## Clubs
 
-![Clubs](figuras/clubes_nota_pontos.png)
+![Clubs](figuras/en/clubes_nota_pontos.png)
 
 ### Club efficiency: the 2016 paper in 2026
 
@@ -277,7 +277,7 @@ The 50/25/25 weights are my choice (points are the league's ranking criterion) a
 | Spearman: adjusted score × position | — | −0.88 | −0.92 |
 | Spearman: above expectation × position | — | −0.54 | −0.81 |
 
-![Club efficiency in Power BI](docs/painel-6-clube-eficiente.jpg)
+![Club efficiency in Tableau](docs/en/efficient-club.jpg)
 
 - **Who does more than money predicts**: Flamengo (+0.44 points per match), Mirassol (15th, +0.25) and Palmeiras (+0.21) in Série A; Novorizontino (+0.44), Juventude (+0.39) and Atlético-GO (6th, +0.20) in Série B. Mirassol, 15th, is the case the table alone hides.
 - **Who does less**: Botafogo, third-highest revenue in the country (R$ 1.39 billion) and 17th, is the worst in Série A on both measures (score 0.50; −0.43 points per match), the role Flamengo had in 2016. Corinthians (−0.33) and Vasco (−0.24) follow. In Série B, América-MG (−0.62) and Athletic-MG and Ceará (−0.29 and −0.28).
@@ -374,13 +374,13 @@ Efficient players with a market value **below the median of their own group**, u
 | Left winger | Bernard (Atlético-MG) | 34 | 0.66 | 0.77 | 86% |
 | Striker | Martin Braithwaite (Grêmio) | 35 | 0.78 | 1.01 | 77% |
 
-![Value and efficiency](figuras/valor_vs_eficiencia.png)
+![Value and efficiency](figuras/en/valor_vs_eficiencia.png)
 
 72 of the 739 players have no market value at the source and are left out of this chart and the list.
 
 ## DEA against a single measure
 
-![DEA and xG](figuras/dea_vs_xg.png)
+![DEA and xG](figuras/en/dea_vs_xg.png)
 
 For strikers and wingers the score closely follows goals minus xG (Spearman from 0.76 to 0.86). This is largely a consequence of the design: goals weigh more than 60% and xG is an input. For attacking midfielders, where assists weigh as much as goals, the correlation drops to 0.37.
 
@@ -475,9 +475,9 @@ The scripts run from this folder and expect a dataset in `../../../dados-fotmob`
 | `02_correlacao.py` | Removes redundant variables by position |
 | `03_rodar_dea.py` | The six methods; accepts the `log`, `valor` (raw) and `sem` (no club value) variants |
 | `04_analises.py` | Methods, xG, hypotheses, clubs and shortlist |
-| `05_graficos.py` | Charts in this README |
+| `05_graficos.py` | Charts in this README (add `--en` for the English ones) |
 | `06_sensibilidade_minutos.py` | Runs the model again with other minute cut-offs |
-| `07_explicacao.py` | Distance beyond the frontier, deciding category and decision trees |
+| `07_explicacao.py` | Distance beyond the frontier, deciding category and decision trees (`--en` for the English charts) |
 | `08_painel.py` | Builds the interactive dashboard from `painel/modelo.html` |
 | `09_powerbi_dados.py` | Writes the Power BI dashboard CSVs (`powerbi/dados/`) from the HTML dashboard |
 | `10_clubes_dea.py` | Club efficiency with the 2016 paper's design (revenue in `clubes/`) |

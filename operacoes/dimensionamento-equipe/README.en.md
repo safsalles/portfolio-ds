@@ -12,7 +12,7 @@
 
 **Want to play with the numbers?** [Download the Excel calculator](https://github.com/safsalles/portfolio-ds/raw/main/operacoes/dimensionamento-equipe/planilha/dimensionamento_equipe.xlsx): Erlang C formulas, no macros (in Portuguese).
 
-[![pagina](docs/pagina.jpg)](https://safsalles.github.io/portfolio-ds/operacoes/dimensionamento-equipe/site/)
+[![Interactive page](docs/en/pagina.jpg)](https://safsalles.github.io/portfolio-ds/operacoes/dimensionamento-equipe/site/)
 
 > **Notice:** the team, handling time, shrinkage and service targets in this project are **fictional**. It is a teaching Workforce Management (WFM) scenario. NYC 311 only supplies call arrivals; no real staffing, cost or handling-time data was used.
 
@@ -199,11 +199,11 @@ Declared tolerance between simulation and Erlang C: 0.02. Lognormal service coef
 
 ## Figures
 
-![previsto x realizado](docs/previsto_realizado.png)
+![Forecast vs actual](docs/en/previsto_realizado.png)
 
-![pessoas por hora](docs/pessoas_por_hora.png)
+![Staff by hour](docs/en/pessoas_por_hora.png)
 
-![simulação x Erlang C](docs/simulacao_erlang.png)
+![Simulation vs Erlang C](docs/en/simulacao_erlang.png)
 
 ### How to read it
 
@@ -213,7 +213,7 @@ Declared tolerance between simulation and Erlang C: 0.02. Lognormal service coef
 
 ## App and customizable simulator
 
-![service time fit](docs/atendimento_ajuste.png)
+![service time fit](docs/en/atendimento_ajuste.png)
 
 `powershell
 streamlit run app/app.py
@@ -237,6 +237,8 @@ The pipeline was **run on Databricks Free Edition** (serverless compute) on 25/1
 | Calls summed | 2,037,631 | 2,037,631 |
 
 ![Databricks run](docs/databricks_execucao.png)
+
+*Original screenshot of the run; column names are in Portuguese (`horas` = hours, `chamadas` = calls, `inicio_utc` / `fim_utc` = start / end).*
 
 ## Limits and honesty
 

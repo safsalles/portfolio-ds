@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import analise as an  # noqa: E402
 
 
-def figura(ck, caminho):
+def figura(ck, caminho, en=False):
     import matplotlib
 
     matplotlib.use("Agg")
@@ -23,9 +23,12 @@ def figura(ck, caminho):
 
     fig, ax = plt.subplots(1, 2, figsize=(10, 3.6))
     ax[0].plot(ck.k, ck.soma_variancia, "o-", color="#2a6f97")
-    ax[0].set(title="Cotovelo", xlabel="k (grupos)", ylabel="Soma da variância interna")
+    grupos = "k (groups)" if en else "k (grupos)"
+    ax[0].set(title="Elbow" if en else "Cotovelo", xlabel=grupos,
+              ylabel="Within-cluster variance" if en else "Soma da variância interna")
     ax[1].plot(ck.k[1:], ck.silhueta[1:], "o-", color="#c9503c")
-    ax[1].set(title="Silhueta média", xlabel="k (grupos)", ylabel="Silhueta")
+    ax[1].set(title="Mean silhouette" if en else "Silhueta média", xlabel=grupos,
+              ylabel="Silhouette" if en else "Silhueta")
     for a in ax:
         a.grid(alpha=0.3)
     fig.tight_layout()
@@ -33,7 +36,7 @@ def figura(ck, caminho):
     plt.close(fig)
 
 
-def figura_partidos(comp, caminho):
+def figura_partidos(comp, caminho, en=False):
     import matplotlib
 
     matplotlib.use("Agg")
@@ -43,7 +46,8 @@ def figura_partidos(comp, caminho):
     fig, ax = plt.subplots(figsize=(7, 7))
     ax.barh(c.index, c.G1, color="#2a6f97", label="G1")
     ax.barh(c.index, c.G2, left=c.G1, color="#c9503c", label="G2")
-    ax.set(xlabel="deputados", title="Deputados de cada partido por grupo")
+    ax.set(xlabel="deputies" if en else "deputados",
+           title="Deputies from each party, by group" if en else "Deputados de cada partido por grupo")
     ax.legend()
     fig.tight_layout()
     fig.savefig(caminho, dpi=130)
@@ -79,6 +83,7 @@ def rodar(saida=an.DATA):
     ck = an.cotovelo_silhueta(X, 25)
     ck.to_csv(saida / "cotovelo_silhueta.csv", index=False)
     figura(ck, saida / "cotovelo_silhueta.png")
+    figura(ck, saida / "cotovelo_silhueta_en.png", en=True)
     res["k_melhor_silhueta"] = int(ck.loc[ck.silhueta.idxmax(), "k"])
     res["silhueta_k2"] = float(ck.loc[ck.k == 2, "silhueta"].iloc[0])
     res["silhueta_k3"] = float(ck.loc[ck.k == 3, "silhueta"].iloc[0])
@@ -99,6 +104,7 @@ def rodar(saida=an.DATA):
     comp = an.composicao_partidos(df.partido, g)
     comp.to_csv(saida / "partidos_por_grupo.csv")
     figura_partidos(comp, saida / "partidos_por_grupo.png")
+    figura_partidos(comp, saida / "partidos_por_grupo_en.png", en=True)
     res["partidos_em_um_so_grupo"] = int(((comp.G1 == 0) | (comp.G2 == 0)).sum())
     res["pct_deputados_no_grupo_majoritario_do_partido"] = float(
         comp[["G1", "G2"]].max(axis=1).sum() / comp.total.sum())

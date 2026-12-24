@@ -475,9 +475,9 @@ Os scripts rodam nesta pasta e esperam uma base em `../../../dados-fotmob`, que 
 | `02_correlacao.py` | Cortes de variáveis redundantes por posição |
 | `03_rodar_dea.py` | Os seis métodos; aceita as variantes `log`, `valor` e `sem` |
 | `04_analises.py` | Métodos, xG, hipóteses, clubes e oportunidades |
-| `05_graficos.py` | Gráficos deste README |
+| `05_graficos.py` | Gráficos deste README (`--en` gera os da versão em inglês) |
 | `06_sensibilidade_minutos.py` | Repete o modelo com outros cortes de minutos |
-| `07_explicacao.py` | Quanto cada um passa da fronteira, critério decisivo e árvores de decisão |
+| `07_explicacao.py` | Quanto cada um passa da fronteira, critério decisivo e árvores de decisão (`--en` gera os gráficos em inglês) |
 | `08_painel.py` | Gera o painel interativo a partir de `painel/modelo.html` |
 | `09_powerbi_dados.py` | Gera os CSVs do painel Power BI (`powerbi/dados/`) a partir do painel HTML |
 | `10_clubes_dea.py` | Eficiência dos clubes no desenho do artigo de 2016 (receitas em `clubes/`) |

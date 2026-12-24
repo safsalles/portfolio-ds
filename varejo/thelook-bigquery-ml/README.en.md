@@ -6,11 +6,11 @@
 
 Everything runs inside BigQuery (SQL and BigQuery ML) without moving the data out. Python only triggers the SQL files and exports the results. The dashboard is built in Tableau Public under the fictional brand Vasco Fashion: **[open the interactive dashboard](https://public.tableau.com/app/profile/sergio.salles/viz/VascoFashion-Customersrepurchaseanddemand/Home)** (Portuguese version: [open](https://public.tableau.com/app/profile/sergio.salles/viz/VascoModa-Clientesrecompraedemanda/Incio)).
 
-![Repurchase page of the Tableau dashboard](imagens/painel-recompra.png)
+![Repurchase page of the Tableau dashboard](imagens/en/repurchase.png)
 
-Other dashboard pages: [Home](imagens/painel-inicio.png) · [Customers](imagens/painel-clientes.png) · [Demand](imagens/painel-demanda.png) · [Method and limits](imagens/painel-metodo.png)
+Other dashboard pages: [Home](imagens/en/home.png) · [Customers](imagens/en/customers.png) · [Demand](imagens/en/demand.png) · [Method and limits](imagens/en/method.png)
 
-The same dashboard also exists in **Power BI** (folder `powerbi/`), with the same five pages and numbers (in Portuguese): [Home](imagens/powerbi-inicio.jpg) · [Customers](imagens/powerbi-clientes.jpg) · [Repurchase](imagens/powerbi-recompra.jpg) · [Demand](imagens/powerbi-demanda.jpg) · [Method and limits](imagens/powerbi-metodo.jpg)
+The same dashboard also exists in **Power BI** (folder `powerbi/`), with the same five pages and numbers (screenshots in Portuguese): [Home](imagens/powerbi-inicio.jpg) · [Customers](imagens/powerbi-clientes.jpg) · [Repurchase](imagens/powerbi-recompra.jpg) · [Demand](imagens/powerbi-demanda.jpg) · [Method and limits](imagens/powerbi-metodo.jpg)
 
 ## Data
 

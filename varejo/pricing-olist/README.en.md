@@ -6,7 +6,7 @@
 
 **What the project shows:** Power Query (M code), Power BI modeling and DAX, a dashboard that answers business questions, applied statistics in Python (ABC curve, price elasticity with fixed effects, time-based forecast validation), automated tests, and storytelling with the limitations stated up front.
 
-![Dashboard: home page](docs/painel-0-inicio.jpg)
+![Dashboard: home page](docs/en/home.jpg)
 
 > **No margin, on purpose.** The dataset has no product cost, and freight is paid by the customer (the amount paid is exactly price + freight). So the project uses revenue, ticket size, freight as a % of price and elasticity, and never talks about margin.
 
@@ -35,7 +35,7 @@ Within those categories, the dashboard lists the **10 highest-revenue A-high pro
 
 **Price sensitivity.** 28 categories have enough volume to estimate elasticity; in 15 of them the 95% interval excludes zero. The median is -0.66.
 
-![Sensitivity by category](docs/painel-3-sensibilidade-por-categoria.jpg)
+![Sensitivity by category](docs/en/sensitivity.jpg)
 
 **Product priority.** Each product gets one of six classes: ABC curve (A, B, C) crossed with sales frequency (high = sold in 4 months or more, the top quartile among products sold in 2 months or more). The 2,821 A-high products make 44.3% of revenue. Of those, 716 are in price-sensitive categories, 1,269 in low-sensitivity categories and 836 in categories without a conclusive estimate.
 
@@ -56,21 +56,21 @@ Six pages, each with the business question at the top and a one-line answer. A m
 
 | Page | Question |
 | --- | --- |
-| Início (home) | Where is Vasco Mercados' revenue and what to do about price? (the four steps below, each with a number and a mini chart) |
-| Receita | Where and when does Vasco Mercados make revenue? |
-| Preço | In which categories does price weigh on sales? |
-| Sensibilidade | How reliable is each category's sensitivity? |
-| Produtos | Which products to follow closely? |
-| Limites | What the dashboard does not show, and why |
+| Home | Where is Vasco Mercados' revenue and what to do about price? (the four steps below, each with a number and a mini chart) |
+| Revenue | Where and when does Vasco Mercados make revenue? |
+| Price | In which categories does price weigh on sales? |
+| Sensitivity | How reliable is each category's sensitivity? |
+| Products | Which products to follow closely? |
+| Limits | What the dashboard does not show, and why |
 
 | | |
 | --- | --- |
-| ![Revenue](docs/painel-1-visao-geral.jpg) | ![Price](docs/painel-2-vigiar-ou-promover-menos.jpg) |
-| ![Products](docs/painel-4-produtos-prioritarios.jpg) | ![Limits](docs/painel-5-limites-da-analise.jpg) |
+| ![Revenue](docs/en/revenue.jpg) | ![Price](docs/en/price.jpg) |
+| ![Products](docs/en/products.jpg) | ![Limits](docs/en/limits.jpg) |
 
 **Vasco Mercados is a fictional company** (see the [Vasco brand](../../auxiliar/marca-vasco/README.en.md)): the dashboard uses a made-up retailer to show a complete design, with its own banner, menu and theme. All data comes from Olist.
 
-The dashboard itself is in Portuguese.
+The Power BI file is in Portuguese; the screenshots on this page come from the English version, in Tableau, with the same pages and numbers.
 
 **How it was built.**
 - **Power Query:** eleven M queries (`powerquery/`) read the CSVs, filter status and period, join items, orders, products, categories and customers, and build the macro-region. The Power BI totals matched Python: revenue, items, orders and items by region.
@@ -78,7 +78,7 @@ The dashboard itself is in Portuguese.
 - **DAX:** measures for revenue, orders, ticket, freight as % of price, previous month, share by class, and the action-group column (`powerquery/medidas.dax`).
 - **Text-based project (PBIP):** the dashboard is also saved as a Power BI project (`powerbi/pbip/`), with the model in TMDL and the pages in PBIR. Formats, descriptions and helper columns were set through the Power BI modeling MCP server; the theme and layout by editing the project files.
 
-**Also in Tableau** ([open on Tableau Public](https://public.tableau.com/app/profile/sergio.salles/viz/VascoMarkets-Pricingandrevenueine-commerce/Home); Portuguese version: [open](https://public.tableau.com/app/profile/sergio.salles/viz/VascoMercados-Preoereceitanoe-commerce/Incio)), with the same six pages and the same numbers (screenshots in Portuguese: [home](docs/tableau-0-inicio.jpg), [revenue](docs/tableau-1-receita.jpg), [price](docs/tableau-2-preco.jpg), [sensitivity](docs/tableau-3-sensibilidade.jpg), [products](docs/tableau-4-produtos.jpg), [limits](docs/tableau-5-limites.jpg)). The region filter on the Revenue page changes the numbers, the line and the top 10 categories together. On the Sensitivity page, the bar and the 95% interval share one axis (dual axis), as in Power BI.
+**Also in Tableau** ([open on Tableau Public](https://public.tableau.com/app/profile/sergio.salles/viz/VascoMarkets-Pricingandrevenueine-commerce/Home); Portuguese version: [open](https://public.tableau.com/app/profile/sergio.salles/viz/VascoMercados-Preoereceitanoe-commerce/Incio)), with the same six pages and the same numbers. The region filter on the Revenue page changes the numbers, the line and the top 10 categories together. On the Sensitivity page, the bar and the 95% interval share one axis (dual axis), as in Power BI.
 
 ## Steps and methods
 

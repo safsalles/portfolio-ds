@@ -4,7 +4,7 @@
 
 Football analysis projects using data from the 2017 Brazilian Championship. Both use the Multiple Choice Method, from the [mem-ga](../../metodo-formacao-grupos/README.en.md) package in the sibling folder, to find players who complement each other, instead of adding up the strongest ones.
 
-![Teams by formation](escalacao/images/times.png)
+![Teams by formation](escalacao/images/times-en.png)
 
 | Project | What it does | How to run |
 | --- | --- | --- |
