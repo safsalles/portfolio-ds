@@ -29,6 +29,8 @@ Each project starts from a business question and ends in an answer you can check
 
 **Open live:** [Pricing](https://public.tableau.com/app/profile/sergio.salles/viz/VascoMarkets-Pricingandrevenueine-commerce/Home) · [Stockouts](https://public.tableau.com/app/profile/sergio.salles/viz/VascoMarkets-Inventorymanagementandstockouts/Home) · [Customers](https://public.tableau.com/app/profile/sergio.salles/viz/VascoFashion-Customersrepurchaseanddemand/Home) · [Staffing](https://safsalles.github.io/portfolio-ds/operacoes/dimensionamento-equipe/site/) · [Players](https://public.tableau.com/app/profile/sergio.salles/viz/VascoScout-PlayerandclubefficiencyDEA/Home) · [Congress](https://public.tableau.com/app/profile/sergio.salles/viz/VascoPolitics-VotingblocsinBrazilsChamber/Home) · [Trend Radar](https://safsalles.github.io/trendzord/) (in Portuguese) · [Study game](https://safsalles.github.io/torre-concurso-iff/) (in Portuguese)
 
+The pricing project also has a [6-page Power BI dashboard](varejo/pricing-olist/README.en.md#the-dashboard-power-bi).
+
 ## Published method
 
 **[memga](metodo-formacao-grupos/README.en.md)** picks groups that complement each other, instead of adding up the best ones. Package for Python ([PyPI](https://pypi.org/project/memga/)), R ([R-universe](https://safsalles.r-universe.dev/memga)) and MATLAB ([File Exchange](https://www.mathworks.com/matlabcentral/fileexchange/185196-memga-multiple-choice-method-for-selecting-sets-of-alternatives)), with a [DOI](https://doi.org/10.5281/zenodo.24062574).

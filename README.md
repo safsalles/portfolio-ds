@@ -29,6 +29,8 @@ Cada projeto parte de uma pergunta de negócio e termina em uma resposta que voc
 
 **Abrir ao vivo:** [Preço](https://public.tableau.com/app/profile/sergio.salles/viz/VascoMercados-Preoereceitanoe-commerce/Incio) · [Ruptura](https://public.tableau.com/app/profile/sergio.salles/viz/VascoMercados-Gestodeestoqueeruptura/Incio) · [Clientes](https://public.tableau.com/app/profile/sergio.salles/viz/VascoModa-Clientesrecompraedemanda/Incio) · [Atendentes](https://safsalles.github.io/portfolio-ds/operacoes/dimensionamento-equipe/site/) · [Jogadores](https://public.tableau.com/app/profile/sergio.salles/viz/VascoScout-EficinciadejogadoreseclubesDEA/Incio) · [Câmara](https://public.tableau.com/app/profile/sergio.salles/viz/VascoPoltica-BlocosdevotonaCmara/Incio) · [Radar](https://safsalles.github.io/trendzord/) · [Jogo de estudos](https://safsalles.github.io/torre-concurso-iff/)
 
+O projeto de preço tem também um [painel Power BI de 6 páginas](varejo/pricing-olist/README.md#o-painel-power-bi).
+
 ## Método publicado
 
 **[memga](metodo-formacao-grupos/)** escolhe grupos que se completam, em vez de somar os melhores. Pacote para Python ([PyPI](https://pypi.org/project/memga/)), R ([R-universe](https://safsalles.r-universe.dev/memga)) e MATLAB ([File Exchange](https://www.mathworks.com/matlabcentral/fileexchange/185196-memga-multiple-choice-method-for-selecting-sets-of-alternatives)), com [DOI](https://doi.org/10.5281/zenodo.24062574).
