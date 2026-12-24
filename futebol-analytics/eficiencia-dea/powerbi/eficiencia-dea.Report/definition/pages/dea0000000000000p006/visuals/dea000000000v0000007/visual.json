@@ -161,7 +161,7 @@
             "start": {
               "expr": {
                 "Literal": {
-                  "Value": "0.4D"
+                  "Value": "0D"
                 }
               }
             }

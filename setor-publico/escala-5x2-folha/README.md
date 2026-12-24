@@ -1,20 +1,26 @@
 # Quanto custa o fim da escala 6x1
 
-*Jornada de 44h para 40h: custo na folha por setor, ramo, porte e estado, com dados públicos*
+*Leia em: [English](README.en.md)*
 
-[English version](README.en.md)
+**Pergunta:** a Emenda Constitucional 141/2026 reduz a jornada máxima de 44h para 42h em 16/12/2026 e para 40h em 16/12/2027, sem corte de salário. Quanto a folha das empresas sobe, e em quais setores?
 
-**A pergunta:** a Emenda Constitucional 141/2026 reduz a jornada máxima de 44h para 42h em 16/12/2026 e para 40h em 16/12/2027, sem corte de salário, e garante duas folgas por semana. Quanto a folha das empresas sobe, em quais setores, e quem tem contrato de 44h hoje?
+**Resposta:** nas 40h, de R$ 13,3 bi por mês (6,5% da folha), contratando gente, a R$ 23,3 bi (11,3%), pagando hora extra. São 31,3 milhões de pessoas com contrato de 44h, 78% dos vínculos CLT privados.
 
-**O que o projeto demonstra:** microdados públicos grandes (PNAD Contínua, RAIS e CAGED, dezenas de GB processados arquivo a arquivo), um modelo de custo com premissas explícitas e testadas, conferência contra estudos publicados, e o mesmo painel em Tableau e Power BI, em português e inglês.
+[Abrir o painel](https://public.tableau.com/app/profile/sergio.salles/viz/VascoPoltica-Quantocustaofimdaescala6x1/Setores) · [Resultados](#resultados) · [Como o trabalho foi feito](#como-o-trabalho-foi-feito)
 
-![Painel no Power BI](docs/painel-setores.jpg)
+![Painel: custo por setor](docs/painel-setores.jpg)
 
-> **Aviso:** "Vasco Política" é uma empresa fictícia, usada só como marca dos painéis. Os dados são públicos e oficiais. É um simulador de cenários, não uma previsão: mostra o custo bruto da redução de horas antes de qualquer ajuste de produtividade, preço ou emprego.
+**Ferramentas:** Python, Power BI e Tableau, com os mesmos números em português e inglês · **Dados:** RAIS, CAGED e PNAD Contínua, dezenas de GB processados arquivo a arquivo e conferidos contra estudos publicados
+
+> [!NOTE]
+> "Vasco Política" é uma empresa fictícia, usada só como marca dos painéis. Os dados são públicos e oficiais. É um simulador de cenários, não uma previsão: mostra o custo bruto da redução de horas antes de qualquer ajuste de produtividade, preço ou emprego.
 
 ## Como o trabalho foi feito
 
 <!-- FLUXO:INICIO -->
+<details>
+<summary>Ver o fluxo do trabalho</summary>
+
 ```mermaid
 flowchart TD
     classDef fonte fill:#1f3a5f,stroke:#7aa2d6,color:#ffffff
@@ -59,6 +65,8 @@ flowchart TD
     CUS -. "conferido com" .-> EST
     PAI -. "conferido com" .-> TES
 ```
+
+</details>
 <!-- FLUXO:FIM -->
 
 Azul: bases públicas. Cinza: etapas da conta. Tracejado: checagens.

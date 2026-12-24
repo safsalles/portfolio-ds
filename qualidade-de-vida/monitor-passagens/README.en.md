@@ -1,6 +1,6 @@
 # Flight and Miles Tracker
 
-*Leia em: [Português](README.md)*
+*Read in: [Português](README.md)*
 
 Tracks **every day** the price of a trip that **you choose** (destinations, dates, passengers, baggage and minimum layover), keeps the price history, **alerts you when the price drops** and when a **cheap miles promotion** shows up. It also compares cash vs miles and puts readings from other sites (Kayak, CVC, the airline, mileage programs) into one report.
 

@@ -36,11 +36,11 @@ Exemplos da melhor opção de qualquer posição:
 | Corinthians | 0,5163 | 0,6667 | Rodriguinho | Agustín Allione (BAH) |
 | Vasco | 0,4444 | 0,5229 | Andrés Ríos | Túlio de Melo (CHA) |
 
-O radar mostra a contratação do Vasco. À direita, Túlio de Melo é bem mais forte que Andrés Ríos em gols na área e chutes certos, e também em disputas aéreas, mas perde em faltas sofridas e dribles. À esquerda, a média do time quase não muda, porque é um jogador entre 10, mas a melhora cai em critérios que o time tinha fracos, e isso basta para a nota subir de 0,4444 para 0,5229.
+O gráfico mostra a contratação do Vasco. Túlio de Melo é bem mais forte que Andrés Ríos em gols na área e chutes certos, e também em disputas aéreas, mas perde em faltas sofridas e dribles. A média do time quase não muda, porque é um jogador entre 10, mas a melhora cai em critérios que o time tinha fracos, e isso basta para a nota subir de 0,4444 para 0,5229.
 
-![Radar da contratação de Túlio de Melo pelo Vasco](images/radar_ga_mem.png)
+![O que o Vasco ganha e perde em cada critério trocando Andrés Ríos por Túlio de Melo](images/contratacao-vasco.png)
 
-No final, o radar da melhor opção abre em outra janela. Para salvá-lo, use `--radar` com o nome do arquivo, como em `python -m contratacoes --club VAS --position ata --options 3 --radar radar.png`, e para não abrir a janela, use `--no-plot`.
+No final, um radar da melhor opção abre em outra janela. Para salvá-lo, use `--radar` com o nome do arquivo, como em `python -m contratacoes --club VAS --position ata --options 3 --radar radar.png`, e para não abrir a janela, use `--no-plot`.
 
 A melhor opção muda de clube para clube, porque o valor de um jogador depende do que o time já tem. Nos 20 clubes, aparecem 14 nomes diferentes, e o que mais se repete é Agustín Allione, em 3 clubes. O método não considera preço nem disponibilidade, então vale olhar as outras opções da lista.
 

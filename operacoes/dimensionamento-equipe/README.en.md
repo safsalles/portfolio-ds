@@ -1,24 +1,24 @@
 # Call Center Staffing
 
-*Hourly forecast, Erlang C and queue simulation*
+*Read in: [Português](README.md)*
 
-[Versão em português](README.md)
+**Question:** how many people are needed, hour by hour, to answer within a target waiting time?
 
-**The question:** how many people are needed, hour by hour, to answer within a target waiting time, and what happens when you hire or lose someone?
+**Answer:** it depends heavily on the hour. To answer 80% of calls within 20 seconds, that is on average 9 people scheduled at 3 am and 42 at 10 am on a weekday.
 
-**What the project shows:** PySpark and Databricks, time series forecasting, Erlang C, distribution fitting, queue simulation, a Streamlit app, alerts and automated tests.
+[Open the interactive page](https://safsalles.github.io/portfolio-ds/operacoes/dimensionamento-equipe/site/) (use the English button) · [Download the Excel calculator](https://github.com/safsalles/portfolio-ds/raw/main/operacoes/dimensionamento-equipe/planilha/dimensionamento_equipe.xlsx) (in Portuguese) · [Results](#results)
 
-**See the story in interactive charts:** [open the page](https://safsalles.github.io/portfolio-ds/operacoes/dimensionamento-equipe/site/) (use the English button)
+[![Interactive project page](docs/en/pagina.jpg)](https://safsalles.github.io/portfolio-ds/operacoes/dimensionamento-equipe/site/)
 
-**Want to play with the numbers?** [Download the Excel calculator](https://github.com/safsalles/portfolio-ds/raw/main/operacoes/dimensionamento-equipe/planilha/dimensionamento_equipe.xlsx): Erlang C formulas, no macros (in Portuguese).
+**Tools:** PySpark and Databricks, time series forecasting, Erlang C, queue simulation, Streamlit and automated tests · **Data:** NYC 311 calls and Technion service times
 
-[![Interactive page](docs/en/pagina.jpg)](https://safsalles.github.io/portfolio-ds/operacoes/dimensionamento-equipe/site/)
-
-> **Notice:** the team, handling time, shrinkage and service targets in this project are **fictional**. It is a teaching Workforce Management (WFM) scenario. NYC 311 only supplies call arrivals; no real staffing, cost or handling-time data was used.
-
-It shows, with running code and tests, the sizing cycle of a phone contact center: raw data → hourly PySpark aggregation → forecast → Erlang C → queue simulation → monitoring with alerts.
+> [!NOTE]
+> The team, handling time, shrinkage and service targets in this project are **fictional**. It is a teaching Workforce Management (WFM) scenario. NYC 311 only supplies call arrivals; no real staffing, cost or handling-time data was used.
 
 ## Where the data comes from
+
+<details>
+<summary>See the workflow</summary>
 
 <!-- FLUXO:INICIO -->
 ```mermaid
@@ -48,6 +48,8 @@ flowchart LR
     SIM --> VAL
 ```
 <!-- FLUXO:FIM -->
+
+</details>
 
 NYC 311 gives what is needed to size a team: **real arrivals, hour by hour**. But it does not record how long each contact lasts. The Technion data is one of the few public datasets with **real service times**; so it is used only for that (distribution fitting and validation). The two datasets are unrelated to each other.
 

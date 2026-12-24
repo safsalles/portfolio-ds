@@ -456,7 +456,7 @@ def paginas(j, c, F):
     be = Planilha("Clube eficiente: nota", cce, linhas=[cce.d("clube")], colunas=[cce.media("eficiencia_clube")],
                   cor_campo=cce.d("serie"), texto=cce.media("eficiencia_clube"), rotulos=True,
                   filtros=[fs2(), no_mod()], ordem=(cce.d("clube"), cce.media("eficiencia_clube"), "DESC"),
-                  eixos=[Eixo(cce.media("eficiencia_clube"), "cols", minimo=0.4, maximo=1.05)], fonte_rot=9)
+                  eixos=[Eixo(cce.media("eficiencia_clube"), "cols", minimo=0, maximo=1.1)], fonte_rot=9)
     te = Planilha("Clube eficiente: receita", cce, linhas=[cce.d("clube"), cce.d("col_txt"), cce.d("receita_txt"),
                                                            cce.d("efic_txt"), cce.d("acima_txt")],
                   marca="Text", texto=cce.media("acima_esperado"), filtros=[fs2(), no_mod()], ajuste="fit-width",

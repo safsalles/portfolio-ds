@@ -1,12 +1,24 @@
-[English](README.en.md) · **Português**
-
 # Como a Câmara realmente vota
 
-Em 2016 a Câmara tinha 25 partidos com deputados votando. Se os partidos refletissem posições diferentes, os votos de 498 deputados em 195 votações deveriam formar muitos grupos. Este projeto usa **k-means** para descobrir quantos blocos de voto existem de fato e uma **árvore de decisão** para achar as votações que separam esses blocos.
+*Leia em: [English](README.en.md)*
 
-Nasceu de um artigo meu, apresentado no XXII ENMC (2019): *Agremiação política por afinidade ideológica: modelagem decisória das sessões deliberativas da Câmara Federal* (Salles, Almeida, Gualhano, Erthal Junior e da Hora, IFFluminense). Aqui a análise foi refeita do zero, com mais detalhe, e dá para rodar com um comando.
+**Pergunta:** em 2016 a Câmara tinha 25 partidos com deputados votando. Quantos blocos de voto existiam de fato, e o que os separava?
+
+**Resposta:** dois, um com 374 e outro com 124 deputados. Uma votação sozinha, a do teto de gastos (PEC 241/2016), quase separa os dois: 88,8% de um bloco votou sim, contra 3,2% do outro.
+
+[Abrir o painel](https://public.tableau.com/app/profile/sergio.salles/viz/VascoPoltica-BlocosdevotonaCmara/Incio) · [Resultados](#resposta-em-uma-página) · [Como rodar](#como-rodar)
+
+![Parte de cada bloco que votou sim nas três votações que mais pesam: 88,8% contra 3,2% na PEC 241/2016](data/votos_que_separam.png)
+
+**Ferramentas:** Python (k-means, árvore de decisão), Power BI e Tableau · **Dados:** votos de 498 deputados em 195 votações, da Câmara dos Deputados
+
+> [!NOTE]
+> Nasceu de um artigo meu, apresentado no XXII ENMC (2019): *Agremiação política por afinidade ideológica: modelagem decisória das sessões deliberativas da Câmara Federal* (Salles, Almeida, Gualhano, Erthal Junior e da Hora, IFFluminense). Aqui a análise foi refeita do zero, com mais detalhe, e dá para rodar com um comando.
 
 ## Como o trabalho foi feito
+
+<details>
+<summary>Ver o fluxo do trabalho</summary>
 
 ```mermaid
 flowchart TD
@@ -21,6 +33,8 @@ flowchart TD
     H --> I["Testes: todo número do README<br/>vem do json"]
 ```
 
+</details>
+
 **Coleta:** relatório de votações em plenário por deputado no site da Câmara, só o ano de 2016. O ano de 2015 ficou de fora por causa do impeachment, que poderia distorcer o comportamento. Cada deputado virou uma linha e cada votação uma coluna. Ausência conta como "não" (0).
 
 ## Resposta em uma página
@@ -33,12 +47,12 @@ flowchart TD
 | Que votação separa os blocos? | A segunda votação da PEC 241/2016 (novo regime fiscal): 88,8% do G1 votou sim, contra 3,2% do G2 |
 | Quão bem a árvore reproduz os blocos? | 99,6% (2 erros em 498), com 11 folhas e 9 votações |
 
-![Cotovelo e silhueta](data/cotovelo_silhueta.png)
-
 ## O que os dados mostram
 
 ### 1. Dois blocos, não 25 partidos
 A soma da variância interna cai de 16.373 (um grupo) para 13.393 (dois) e depois desacelera. A silhueta média é máxima em k = 2 (0,20) e cai para 0,13 em k = 3. Mesmo com 25 partidos, o padrão de voto só sustenta dois agrupamentos claros. Dentro do G1 a adesão média ao "sim" é de 38,1% e no G2 de 31,0%, em média de 36,3% no total.
+
+![Duas medidas para escolher o número de grupos: as duas apontam para 2](data/cotovelo_silhueta.png)
 
 ### 2. Quem está em cada bloco
 O G2 reúne PT (os 57 deputados), PCdoB, PSOL, REDE e quase todo o PDT: partidos que, em 2016, se opunham ao governo. O G1 concentra o resto, com PMDB (57 de 60), PP, PSDB, PR, PSD, DEM e outros. O partido mais dividido entre os de 5 ou mais deputados é o AVANTE, com 66,7% no bloco majoritário.
@@ -52,8 +66,6 @@ Das 195 votações, 56 têm diferença de mais de 50 pontos percentuais entre os
 
 ### 4. Árvore de decisão
 A árvore usa só 9 votações e acerta 99,6% dos deputados nos dados em que foi treinada. Em validação cruzada de 10 partes o acerto é de 94,2%, o número que mais vale. A votação da PEC 241 sozinha responde por 59,8% da importância, e a regra simples "votou sim na PEC 241 = G1, senão G2" acerta 90,8% dos deputados. Em seguida vêm a PEC 4/2015 (prorrogação da DRU) e a emenda aglutinativa do PL 4567/2016.
-
-![Árvore de decisão](data/arvore.png)
 
 Com 25 grupos em vez de 2, a mesma árvore acerta só 89,2% (54 erros): separar mais grupos não é sustentado pelos votos. As regras em texto estão em `data/arvore_regras.txt` e as votações principais, com descrição, em `data/arvore_votacoes_principais.csv`.
 

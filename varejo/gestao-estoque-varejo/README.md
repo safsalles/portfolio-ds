@@ -1,14 +1,21 @@
 # Ruptura e venda perdida no varejo
 
-[English version](README.en.md)
+*Leia em: [English](README.en.md)*
 
-Painel que responde **o que falta nas lojas hoje, quanto isso custa e onde o estoque está fora do lugar**. Cada produto zerado numa loja vira uma causa com uma área responsável (Compras, Supply, Logística, Fornecedor). Em cima disso o painel mostra a venda perdida em dinheiro, os produtos que têm estoque mas não vendem (ruptura de venda), as transferências entre lojas que resolvem a falta, o valor do estoque por curva e prazo de pagamento, e o peso de cada fornecedor e comprador.
+**Pergunta:** o que falta nas lojas hoje, quanto isso custa e quem resolve?
 
-> **O que é real e o que é simulado.** Vendas diárias, preços, lojas e produtos são **reais** (base M5, Walmart). Estoque da loja, estoque do centro de distribuição, pedidos, trânsito, fornecedores, compradores, entrega direta, margem e prazo de pagamento são **simulados** por regras documentadas aqui. Nenhum desses números descreve uma operação de verdade. A empresa, "Vasco Mercados", é fictícia.
+**Resposta:** 4,45% <!-- n:rupt_ls --> dos produtos ativos estão zerados na loja, e isso já custou US$ 90,4 <!-- n:perda_mil --> mil em venda. O fornecedor é a causa mais comum, com 30,3% <!-- n:causa_FORNECEDOR --> dos casos.
 
-![Início](docs/telas/painel-0-inicio.jpg)
+[Abrir o painel](https://public.tableau.com/app/profile/sergio.salles/viz/VascoMercados-Gestodeestoqueeruptura/Incio) · [Resultado](#resultado-em-22052016-último-dia-da-base) · [As causas](#as-causas)
 
 ![Visão geral](docs/telas/painel-1-visao-geral.jpg)
+
+Cada produto zerado numa loja vira uma causa com uma área responsável (Compras, Supply, Logística, Fornecedor). O painel mostra ainda os produtos que têm estoque mas não vendem (ruptura de venda), as transferências entre lojas que resolvem a falta, o valor do estoque por curva e prazo de pagamento, e o peso de cada fornecedor e comprador.
+
+> [!NOTE]
+> Vendas diárias, preços, lojas e produtos são **reais** (base M5, Walmart). Estoque da loja, estoque do centro de distribuição, pedidos, trânsito, fornecedores, compradores, entrega direta, margem e prazo de pagamento são **simulados** por regras documentadas aqui. Nenhum desses números descreve uma operação de verdade. A empresa, "Vasco Mercados", é fictícia.
+
+![Início do painel](docs/telas/painel-0-inicio.jpg)
 
 ## Resultado em 22/05/2016 (último dia da base)
 

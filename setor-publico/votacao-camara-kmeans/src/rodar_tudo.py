@@ -14,59 +14,86 @@ from sklearn.tree import export_text
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import analise as an  # noqa: E402
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "auxiliar"))
+import estilo_graficos as eg  # noqa: E402
+
 
 def figura(ck, caminho, en=False):
-    import matplotlib
-
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-
-    fig, ax = plt.subplots(1, 2, figsize=(10, 3.6))
-    ax[0].plot(ck.k, ck.soma_variancia, "o-", color="#2a6f97")
-    grupos = "k (groups)" if en else "k (grupos)"
-    ax[0].set(title="Elbow" if en else "Cotovelo", xlabel=grupos,
-              ylabel="Within-cluster variance" if en else "Soma da variância interna")
-    ax[1].plot(ck.k[1:], ck.silhueta[1:], "o-", color="#c9503c")
-    ax[1].set(title="Mean silhouette" if en else "Silhueta média", xlabel=grupos,
-              ylabel="Silhouette" if en else "Silhueta")
-    for a in ax:
-        a.grid(alpha=0.3)
-    fig.tight_layout()
-    fig.savefig(caminho, dpi=130)
-    plt.close(fig)
+    fig, ax = eg.figura("Two groups is where the votes split best" if en else "Dois grupos é onde os votos se dividem melhor",
+                        "Each point is one way of splitting the 498 deputies, from 1 to 25 groups" if en
+                        else "Cada ponto é uma divisão dos 498 deputados, de 1 a 25 grupos",
+                        colunas=2, base=0.15, topo=0.68)
+    paineis = [(ck, "soma_variancia", "Difference inside the groups (lower is better)" if en
+                else "Diferença dentro dos grupos (menor é melhor)", 0),
+               (ck[ck.k > 1], "silhueta", "Separation between groups, silhouette (higher is better)" if en
+                else "Separação entre os grupos, silhueta (maior é melhor)", 2)]
+    for a, (d, col, nome, casas) in zip(ax, paineis):
+        a.plot(d.k, d[col], "o-", color=eg.NEUTRO, linewidth=2, markersize=5)
+        dois = d.loc[d.k == 2, col].iloc[0]
+        a.plot([2], [dois], "o", color=eg.DESTAQUE, markersize=11, markeredgecolor="white", markeredgewidth=1.5)
+        a.annotate(eg.br(dois, casas, en), (2, dois), xytext=(11, 2), textcoords="offset points",
+                   weight="bold", color=eg.DESTAQUE)
+        a.set_title(nome, loc="left", fontsize=10.5, color=eg.FRACO, pad=10)
+        a.set_ylim(0, d[col].max() * 1.12)
+        a.set_xticks([2, 5, 10, 15, 20, 25])
+        a.set_xlabel("number of groups" if en else "número de grupos")
+        a.yaxis.set_major_formatter(lambda v, _, c=casas: eg.br(v, c, en))
+        eg.grade(a)
+    eg.salvar(fig, caminho)
 
 
 def figura_partidos(comp, caminho, en=False):
-    import matplotlib
+    c = comp.assign(p2=comp.G2 / comp.total * 100).sort_values(["p2", "total"])
+    fig, ax = eg.figura("Most parties sit almost whole in one bloc" if en
+                        else "A maioria dos partidos fica quase inteira em um bloco",
+                        "Share of each party's deputies in each bloc, 2016 (number of deputies in brackets)" if en
+                        else "Parte dos deputados de cada partido em cada bloco, 2016 (número de deputados entre parênteses)",
+                        tamanho=(10, 8.6), esquerda=0.17, base=0.05, topo=0.865)
+    y = range(len(c))
+    ax.barh(y, 100 - c.p2, color=eg.LINHA, height=0.72)
+    ax.barh(y, c.p2, left=100 - c.p2, color=eg.DESTAQUE, height=0.72)
+    ax.set_yticks(y, [f"{n} ({t})" for n, t in zip(c.index, c.total)])
+    ax.tick_params(axis="y", labelcolor=eg.TEXTO)
+    ax.set_xlim(0, 100)
+    ax.set_ylim(-0.6, len(c) - 0.4)
+    ax.set_xticks([0, 50, 100], ["0%", "50%", "100%"])
+    fig.text(0.17, 0.875, f"G1, {comp.G1.sum()} " + ("deputies" if en else "deputados"), color=eg.FRACO, weight="bold")
+    fig.text(0.96, 0.875, f"G2, {comp.G2.sum()} " + ("deputies" if en else "deputados"), color=eg.DESTAQUE,
+             weight="bold", ha="right")
+    eg.salvar(fig, caminho)
 
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
 
-    c = comp.sort_values("total")
-    fig, ax = plt.subplots(figsize=(7, 7))
-    ax.barh(c.index, c.G1, color="#2a6f97", label="G1")
-    ax.barh(c.index, c.G2, left=c.G1, color="#c9503c", label="G2")
-    ax.set(xlabel="deputies" if en else "deputados",
-           title="Deputies from each party, by group" if en else "Deputados de cada partido por grupo")
-    ax.legend()
-    fig.tight_layout()
-    fig.savefig(caminho, dpi=130)
-    plt.close(fig)
+# As três votações que a árvore mais usa, com nome curto (descrição completa em arvore_votacoes_principais.csv)
+NOMES = {
+    "V85": ("PEC 241/2016\nteto de gastos, 2º turno", "PEC 241/2016\nspending cap, second round"),
+    "V100": ("PEC 4/2015\nprorrogação da DRU, 2º turno", "PEC 4/2015\nDRU extension, second round"),
+    "V105": ("PL 4567/2016\nemenda aglutinativa", "PL 4567/2016\naggregating amendment"),
+}
 
 
-def figura_arvore(t, caminho):
-    import matplotlib
-
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-    from sklearn.tree import plot_tree
-
-    fig, ax = plt.subplots(figsize=(13, 6))
-    plot_tree(t, feature_names=an.V, class_names=["G1", "G2"], filled=True, impurity=False,
-              proportion=False, rounded=True, fontsize=8, ax=ax)
-    fig.tight_layout()
-    fig.savefig(caminho, dpi=130)
-    plt.close(fig)
+def figura_votos(tab, n1, n2, caminho, en=False):
+    c = tab.sort_values("importancia_arvore", ascending=False).head(len(NOMES))
+    fig, ax = eg.figura("One vote almost separates the two blocs" if en else "Uma votação quase separa os dois blocos",
+                        'Share of each bloc that voted "yes" on the three votes that matter most in the tree' if en
+                        else 'Parte de cada bloco que votou "sim" nas três votações que mais pesam na árvore',
+                        esquerda=0.27, base=0.04, topo=0.76)
+    for i, r in enumerate(c.itertuples()):
+        for desloc, v, cor in ((-0.19, r.pct_sim_G1, eg.NEUTRO), (0.19, r.pct_sim_G2, eg.DESTAQUE)):
+            ax.barh(i + desloc, v * 100, height=0.34, color=cor)
+            ax.text(v * 100 + 1.2, i + desloc, eg.br(v * 100, 1, en) + "%", va="center",
+                    fontsize=14 if i == 0 else 11, weight="bold" if i == 0 else "normal")
+    ax.set_yticks(range(len(c)), [NOMES[v][en] for v in c.votacao])
+    ax.tick_params(axis="y", labelcolor=eg.TEXTO)
+    ax.set_xlim(0, 100)
+    ax.set_ylim(len(c) - 0.5, -0.5)
+    ax.set_xticks([])
+    ax.spines["bottom"].set_visible(False)
+    ax.spines["left"].set_visible(True)
+    dep = "deputies" if en else "deputados"
+    for x, nome, cor in ((0.27, f"G1, {n1} {dep}", eg.NEUTRO), (0.47, f"G2, {n2} {dep}", eg.DESTAQUE)):
+        fig.text(x, 0.785, "■", color=cor, fontsize=13)
+        fig.text(x + 0.022, 0.789, nome, color=eg.FRACO, weight="bold")
+    eg.salvar(fig, caminho)
 
 
 def rodar(saida=an.DATA):
@@ -129,6 +156,8 @@ def rodar(saida=an.DATA):
     tab.sort_values("diferenca", ascending=False).to_csv(saida / "votacoes_que_separam.csv", index=False)
     tab[tab.importancia_arvore > 0].sort_values("importancia_arvore", ascending=False).to_csv(
         saida / "arvore_votacoes_principais.csv", index=False)
+    figura_votos(tab, res["g1"], res["g2"], saida / "votos_que_separam.png")
+    figura_votos(tab, res["g1"], res["g2"], saida / "votos_que_separam_en.png", en=True)
     res["votacoes_diferenca_maior_50pp"] = int((tab.diferenca > 0.5).sum())
     res["votacoes_diferenca_menor_10pp"] = int((tab.diferenca < 0.1).sum())
     res["votacoes_sim_menor_10pct"] = int((X.mean(0) < 0.1).sum())
@@ -149,7 +178,6 @@ def rodar(saida=an.DATA):
     segue = (X[:, i85] == 1) == (g == 0)
     res["pct_segue_regra_principal"] = float(segue.mean())
     (saida / "arvore_regras.txt").write_text(export_text(t, feature_names=an.V), encoding="utf-8")
-    figura_arvore(t, saida / "arvore.png")
     res["arvore_acuracia_cv10"] = float(cross_val_score(an.arvore(X, g), X, g, cv=10).mean())
 
     g25 = an.agrupar(X, 25)

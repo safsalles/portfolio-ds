@@ -4,7 +4,11 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24062574.svg)](https://doi.org/10.5281/zenodo.24062574)
 
-O Método de Escolha Múltipla (MEM) escolhe um conjunto de alternativas que se completam, em vez de pegar as melhores uma a uma. Serve para montar equipes, carteiras, comitês, qualquer escolha em que o grupo importa mais que cada parte.
+**Pergunta:** como escolher um grupo que se completa, em vez de pegar os melhores um a um?
+
+**Resposta:** com o Método de Escolha Múltipla (MEM). Numa equipe de 4 entre 300 candidatos fictícios, o grupo do MEM alcança o corte em 67,9% dos pares de critérios, contra 53,6% dos mais fortes de cada cargo. Serve para equipes, carteiras, comitês, qualquer escolha em que o grupo importa mais que cada parte.
+
+![Média de cada equipe por critério: a escolha tradicional e a do MEM](images/equipes.png)
 
 Este repositório traz o método como um pacote Python, `memga`, com:
 
@@ -30,7 +34,7 @@ install.packages("memga", repos = c("https://safsalles.r-universe.dev", "https:/
 
 Para MATLAB e GNU Octave, a versão está na pasta [matlab](matlab/) e no [File Exchange](https://www.mathworks.com/matlabcentral/fileexchange/185196-memga-multiple-choice-method-for-selecting-sets-of-alternatives).
 
-Para mexer no código, na pasta `mem-ga`:
+Para mexer no código, nesta pasta:
 
 ```bash
 pip install -e ".[test]"
@@ -58,7 +62,7 @@ print(resultado.team, resultado.score)
 
 Os argumentos principais são `method` (`"exhaustive"` ou `"ga"`), `rule` (`"mean"`, a da tese, ou `"minimum"`), `tau`, `quotas` e `config` (um `GAConfig`). Sem `rule`, a busca exaustiva usa `"mean"` e o algoritmo genético usa `"minimum"`. O resultado traz `team`, `score`, `ranking` (na busca exaustiva), `history` (no algoritmo genético) e `traditional`. Para ver o gráfico de radar do conjunto escolhido contra a escolha tradicional, use `resultado.radar()` (ou `resultado.radar(path="radar.png", show=False)` para salvar em arquivo). Se nenhum conjunto alcançar o `tau`, `memga()` avisa e diz o maior valor encontrado, para ajudar a escolher um `tau` menor.
 
-Para usar os módulos separadamente, a partir da pasta `mem-ga`:
+Para usar os módulos separadamente, a partir desta pasta:
 
 ```python
 from memga.busca import run_ga
@@ -124,9 +128,9 @@ São 8 candidatos com notas em 6 critérios, e a busca testa todas as 28 duplas.
 
 A escolha tradicional fica com A1 e A2, os dois primeiros pela média ponderada. Nas duas regras, essa dupla fica em 3.º lugar, e as melhores juntam um deles com o A3, que cobre o que falta. Com tau 0,24, as duas regras concordam no ranking do topo. A regra `minimo` dá notas menores, porque cada par vale o critério mais fraco.
 
-No radar, cada linha colorida é um candidato e a área cinza é a média da dupla. À esquerda, A1 e A2 quase se sobrepõem. À direita, A1 e A3 se completam.
+No gráfico, cada ponto é a média da dupla num critério. A1 e A2 vão muito bem em quatro critérios e ficam perto do pior em custos e pessoas. Com o A3, a dupla cede nos quatro e deixa de ter buracos.
 
-![Radar das duplas A1, A2 e A1, A3](images/radar_pequeno.png)
+![Média das duplas A1, A2 e A1, A3 por critério](images/duplas.png)
 
 O resultado depende do tau. Com a regra `media` e tau de 0,27 ou mais, o corte fica alto a ponto de só as notas muito altas de A1 e A2 passarem, e essa dupla volta ao 1.º lugar. Por isso o programa mostra o que muda com o tau um pouco acima e um pouco abaixo. Mais detalhes em [exemplos/recrutamento-pequeno](exemplos/recrutamento-pequeno/).
 
@@ -146,7 +150,7 @@ São 300 candidatos fictícios (150 analistas, 90 engenheiros e 60 gestores), co
 
 A escolha tradicional pega os mais fortes de cada cargo. Cada regra acha uma equipe melhor que ela pela própria nota, e as duas regras escolhem equipes diferentes: a `media` troca um analista e fica perto da tradicional, e a `minimo` troca um analista e o engenheiro. A equipe da `minimo` perde um pouco em dados e programação e ganha em comunicação, negociação e organização: fica mais equilibrada, porque cada par de critérios vale o mais fraco dos dois. O gestor é o mesmo nas três.
 
-![Radar das três equipes](images/radar_grande.png)
+O gráfico no início desta página compara a equipe tradicional com a da regra `minimo`. `python exemplos/gerar_figuras.py` refaz as duas figuras.
 
 O tau de cada regra foi escolhido para a nota não saturar: com o tau baixo demais, toda equipe passa em tudo; alto demais, ninguém passa. Testando de 0,01 a 1,00, ficou o valor em que a escolha tradicional chega mais perto de 50% (0,63 na `media` e 0,54 na `minimo`). Mais detalhes, e como os dados foram gerados, em [exemplos/recrutamento-grande](exemplos/recrutamento-grande/).
 

@@ -2,13 +2,24 @@
 
 *Read in: [Português](README.md)*
 
-Builds a football team from player statistics by combining the Multiple Choice Method (MEM) with a genetic algorithm. You choose a tactical formation, and the program searches for the players who complement each other best.
+**Question:** for a given formation, which team has the players who complement each other best?
 
-The project began in my master's dissertation and uses data from the 2017 Brazilian Championship, with 317 outfield players with at least 850 minutes and 25 goalkeepers with 850 minutes or more.
+**Answer:** in the 4-4-2 of the 2017 Brazilian Championship, a team that scores 0.96 out of 1. The team with the strongest in each position stops at 0.80, because it repeats qualities and leaves gaps.
+
+![The most complementary 4-4-2 of the 2017 Brazilian Championship](images/time-442-en.png)
+
+<details>
+<summary>See the team for each formation</summary>
 
 ![Teams by formation](images/times-en.png)
 
-Part of [escalacao-e-contratacoes](../README.en.md). The generic method lives in [mem-ga](../../../metodo-formacao-grupos/README.en.md), with examples outside football. The sibling project, [signings](../contratacoes/README.en.md), suggests signings for a club with the same score. The [full analysis](analise.ipynb), in Portuguese, shows the team for each formation and why the most complementary team is not the 10 strongest players.
+</details>
+
+The program combines the Multiple Choice Method (MEM) with a genetic algorithm. You choose a tactical formation, and it searches for the players who complement each other best.
+
+The project began in my master's dissertation and uses data from the 2017 Brazilian Championship, with 317 outfield players with at least 850 minutes and 25 goalkeepers with 850 minutes or more.
+
+Part of [escalacao-e-contratacoes](../README.en.md). The generic method lives in [memga](../../../metodo-formacao-grupos/README.en.md), with examples outside football. The sibling project, [signings](../contratacoes/README.en.md), suggests signings for a club with the same score. The [full analysis](analise.ipynb), in Portuguese, shows the team for each formation and why the most complementary team is not the 10 strongest players.
 
 ## The method
 
@@ -42,7 +53,7 @@ A pair only passes if the team is good on both criteria, so a strong criterion d
 
 The default tau is 0.24. With it, the median club's starters pass 0.458 of the pairs, and the best team found reaches 0.9739, so the score still separates teams. With other data, tau needs recalibrating, and the [results](#results) show what changes with it.
 
-The score is the `minimo` rule from [mem-ga](../../../metodo-formacao-grupos/README.en.md), and the search is its genetic algorithm, with the position as the group and the formation as quotas per position. The mem-ga README explains [why the rule uses criteria in pairs and the minimum](../../../metodo-formacao-grupos/README.en.md#the-two-rules), instead of the thesis's mean n at a time.
+The score is the `minimo` rule from [memga](../../../metodo-formacao-grupos/README.en.md), and the search is its genetic algorithm, with the position as the group and the formation as quotas per position. The mem-ga README explains [why the rule uses criteria in pairs and the minimum](../../../metodo-formacao-grupos/README.en.md#the-two-rules), instead of the thesis's mean n at a time.
 
 ## How to run
 
@@ -147,9 +158,9 @@ No step looks at what the other players already cover. Group formation does the 
 | Free | 0.6863 | 0.9739 |
 | 4-4-2 | 0.8039 | 0.9608 |
 
-The radar chart shows this difference in the 4-4-2. Each axis is a criterion, and each line is the average of the team's 10 players, using the values the score uses, already adjusted by position. The orange line is the traditional choice, the blue area is MEM-GA, and the dashed line is the league average. The chart labels are in Portuguese, like the program's output.
+The chart shows this difference in the 4-4-2. Each row is a criterion, and each dot is the average of the team's 10 players, using the values the score uses, already adjusted by position.
 
-![Radar chart of the MEM-GA team in the 4-4-2](images/radar_mem_ga.png)
+![Team average by criterion in the 4-4-2: traditional choice and MEM-GA](images/comparacao-442-en.png)
 
 The traditional choice has higher averages in tackles, passes, and assists, but stays low in goals from outside the box (0.12) and aerial duels (0.27). That happens because a high sum can hide a weak spot. Luan (GRE) sums 7.63 and gets a forward slot, but barely wins anything in the air (0.03). MEM-GA puts Túlio de Melo (CHA) in his place, with a lower sum of 6.71 and 0.92 in aerial duels. In the same way, it swaps Gustavo Scarpa (FLU), with 0.09 in goals from outside the box, for Rómulo Otero (CAM), with 1.22. The two teams share only 3 players.
 

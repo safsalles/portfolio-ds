@@ -1,24 +1,26 @@
 # What ending Brazil's 6-day work week costs
 
-*From a 44-hour to a 40-hour week: the payroll cost by sector, industry, firm size and state, with public data*
+*Read in: [Português](README.md)*
 
-[Versão em português](README.md)
+**Question:** Constitutional Amendment 141/2026 cuts Brazil's maximum work week from 44h to 42h on 16 Dec 2026 and to 40h on 16 Dec 2027, with no pay cut. How much does payroll rise, and in which sectors?
 
-**The question:** Constitutional Amendment 141/2026 cuts Brazil's maximum work week from 44h to 42h on 16 Dec 2026 and to 40h on 16 Dec 2027, with no pay cut, and guarantees two rest days a week. How much does payroll rise, in which sectors, and who is on a 44h contract today?
+**Answer:** at 40h, from R$ 13.3 bn a month (6.5% of payroll) by hiring to R$ 23.3 bn (11.3%) by paying overtime. 31.3 million people are on 44h contracts, 78% of private formal jobs.
 
-**What the project shows:**
-- Large public microdata (PNAD Contínua, RAIS and CAGED), tens of GB processed file by file.
-- A cost model with explicit, tested assumptions.
-- Checks against published studies.
-- The same dashboard in Tableau and Power BI, in Portuguese and English.
+[Open the dashboard](https://public.tableau.com/app/profile/sergio.salles/viz/VascoPolitics-WhatendingBrazils6-dayweekcosts/Sectors) · [Results](#results) · [How the work was done](#how-the-work-was-done)
 
-![Tableau dashboard](docs/painel-setores-en.jpg)
+![Dashboard: cost by sector](docs/painel-setores-en.jpg)
 
-> **Note:** "Vasco Politics" is a fictional company, used only as the dashboards' brand. The data is public and official. This is a scenario simulator, not a forecast. It shows the gross cost of fewer hours before any productivity, price or employment adjustment.
+**Tools:** Python, Power BI and Tableau, with the same numbers in Portuguese and English · **Data:** RAIS, CAGED and PNAD Contínua, tens of GB processed file by file and checked against published studies
+
+> [!NOTE]
+> "Vasco Politics" is a fictional company, used only as the dashboards' brand. The data is public and official. This is a scenario simulator, not a forecast. It shows the gross cost of fewer hours before any productivity, price or employment adjustment.
 
 ## How the work was done
 
 <!-- FLUXO:INICIO -->
+<details>
+<summary>See the workflow</summary>
+
 ```mermaid
 flowchart TD
     classDef fonte fill:#1f3a5f,stroke:#7aa2d6,color:#ffffff
@@ -63,6 +65,8 @@ flowchart TD
     CUS -. "checked against" .-> EST
     PAI -. "checked against" .-> TES
 ```
+
+</details>
 <!-- FLUXO:FIM -->
 
 Blue: public data. Grey: steps of the calculation. Dashed: checks.

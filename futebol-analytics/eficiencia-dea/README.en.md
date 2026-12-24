@@ -2,15 +2,26 @@
 
 *Read in: [Português](README.md)*
 
-Who delivers more than their minutes on the pitch and the size of their club would suggest? This project measures the efficiency of players from the 2026 Brazilian first (Série A) and second (Série B) divisions\*, by position, using Data Envelopment Analysis (DEA).
+**Question:** who delivers more than their minutes on the pitch and the size of their club would suggest?
+
+**Answer:** 102 of 739 players in the 2026 Brazilian first (Série A) and second (Série B) divisions\*, or 13.8%. The score compares each player only with others in the same position, using Data Envelopment Analysis (DEA).
+
+[Open the interactive dashboard](https://safsalles.github.io/portfolio-ds/futebol-analytics/eficiencia-dea/painel/) (in Portuguese) · [Efficient and low-priced](#efficient-and-low-priced) · [Clubs](#club-efficiency-the-2016-paper-in-2026)
+
+![Efficient players by position](figuras/en/eficientes_por_posicao.png)
+
+**Tools:** Python (DEA, AHP), Power BI and Tableau · **Data:** FotMob, match by match
 
 <sub>\* Data collected on 22 November 2026, before the end of the season. Série A: rounds 1 to 35 complete plus 3 of the 10 matches of round 36 (353 of 380 matches). Série B: all 38 rounds of the regular stage, without the promotion play-offs. Copa do Brasil and Libertadores still without their finals.</sub>
 
-**[Open the interactive dashboard](https://safsalles.github.io/portfolio-ds/futebol-analytics/eficiencia-dea/painel/)** (in Portuguese): efficient players by position, efficient low-priced players, a page for each player, the clubs and the method step by step.
+<details>
+<summary>Dashboard in Power BI and Tableau</summary>
 
 Also in **Power BI** (`powerbi/eficiencia-dea.pbip`, 7 pages, in Portuguese, e.g. [home](docs/painel-1-inicio.jpg), [low-priced](docs/painel-3-baratos.jpg), [clubs](docs/painel-5-clubes.jpg), [club efficiency](docs/painel-6-clube-eficiente.jpg)). To refresh it, set the `PastaDados` parameter in Transform data to the `powerbi/dados/` folder on your machine.
 
 And in **Tableau** ([open on Tableau Public](https://public.tableau.com/app/profile/sergio.salles/viz/VascoScout-PlayerandclubefficiencyDEA/Home); Portuguese version: [open](https://public.tableau.com/app/profile/sergio.salles/viz/VascoScout-EficinciadejogadoreseclubesDEA/Incio)), with the same 7 pages and the same numbers (e.g. [home](docs/en/home.jpg), [frontier](docs/en/frontier.jpg), [low-priced](docs/en/bargains.jpg), [player](docs/en/player.jpg), [clubs](docs/en/clubs.jpg), [club efficiency](docs/en/efficient-club.jpg)). `python tableau/gerar_tableau.py` rebuilds the workbook `tableau/vasco-scout.twb` from `powerbi/dados/`; when opening it in Tableau Public, choose "Regenerate extract" for each data source.
+
+</details>
 
 ## Objective and source paper
 
@@ -35,9 +46,10 @@ The shares of efficient players are not directly comparable, because the sample,
 
 A second paper, on the efficiency of **clubs** in the 2016 Brasileirão, was also redone with 2026 data: see [Club efficiency](#club-efficiency-the-2016-paper-in-2026).
 
-![Efficient players by position](figuras/en/eficientes_por_posicao.png)
-
 ## Steps and methodology
+
+<details>
+<summary>See the workflow</summary>
 
 ```mermaid
 flowchart LR
@@ -87,6 +99,8 @@ flowchart LR
     DEA --> CLU
     TAB --> CLU
 ```
+
+</details>
 
 Blue boxes are sources; dashed ones are side or checking paths.
 
@@ -277,7 +291,7 @@ The 50/25/25 weights are my choice (points are the league's ranking criterion) a
 | Spearman: adjusted score × position | — | −0.88 | −0.92 |
 | Spearman: above expectation × position | — | −0.54 | −0.81 |
 
-![Club efficiency in Tableau](docs/en/efficient-club.jpg)
+![Points per game above or below what squad value and revenue predict, by Série A club](figuras/en/clubes_acima_do_esperado.png)
 
 - **Who does more than money predicts**: Flamengo (+0.44 points per match), Mirassol (15th, +0.25) and Palmeiras (+0.21) in Série A; Novorizontino (+0.44), Juventude (+0.39) and Atlético-GO (6th, +0.20) in Série B. Mirassol, 15th, is the case the table alone hides.
 - **Who does less**: Botafogo, third-highest revenue in the country (R$ 1.39 billion) and 17th, is the worst in Série A on both measures (score 0.50; −0.43 points per match), the role Flamengo had in 2016. Corinthians (−0.33) and Vasco (−0.24) follow. In Série B, América-MG (−0.62) and Athletic-MG and Ceará (−0.29 and −0.28).
@@ -481,6 +495,7 @@ The scripts run from this folder and expect a dataset in `../../../dados-fotmob`
 | `08_painel.py` | Builds the interactive dashboard from `painel/modelo.html` |
 | `09_powerbi_dados.py` | Writes the Power BI dashboard CSVs (`powerbi/dados/`) from the HTML dashboard |
 | `10_clubes_dea.py` | Club efficiency with the 2016 paper's design (revenue in `clubes/`) |
+| `11_grafico_clubes.py` | Chart of points above expected by club, in Portuguese and English |
 | `powerbi/construir_pbip.py` | Builds the Power BI project (TMDL model and PBIR report) |
 | `tableau/gerar_tableau.py` | Builds the Tableau workbook (data, page backgrounds and dashboards) |
 

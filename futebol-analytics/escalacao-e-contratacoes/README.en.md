@@ -2,9 +2,15 @@
 
 *Read in: [Português](README.md)*
 
-Football analysis projects using data from the 2017 Brazilian Championship. Both use the Multiple Choice Method, from the [mem-ga](../../metodo-formacao-grupos/README.en.md) package in the sibling folder, to find players who complement each other, instead of adding up the strongest ones.
+**Question:** do the best players, added up one by one, make the best team?
 
-![Teams by formation](escalacao/images/times-en.png)
+**Answer:** no. In the 4-4-2, the team of players who complement each other scores 0.96 out of 1, against 0.80 for the team with the strongest in each position, and the two share only 3 players.
+
+[How the team is built](escalacao/README.en.md) · [Who your club should sign](contratacoes/README.en.md) · [How to run](#how-to-run)
+
+![The most complementary 4-4-2 of the 2017 Brazilian Championship](escalacao/images/time-442-en.png)
+
+**Tools:** Python, with [memga](../../metodo-formacao-grupos/README.en.md), the Multiple Choice Method package · **Data:** 2017 Brazilian Championship, from WhoScored
 
 | Project | What it does | How to run |
 | --- | --- | --- |
@@ -23,7 +29,7 @@ In the `escalacao-e-contratacoes` folder:
 pip install -r requirements.txt
 ```
 
-This installs `mem-ga` from the sibling folder, in editable mode, along with NumPy, Matplotlib and pytest.
+This installs `memga` from the sibling folder, in editable mode, along with NumPy, Matplotlib and pytest.
 
 ## How to run
 
@@ -34,7 +40,7 @@ python -m escalacao --formation 4-4-2 --seed 2017
 python -m contratacoes --club VAS --position ata --options 3
 ```
 
-Each program lists its options with `--help`. To run the tests:
+Each program lists its options with `--help`. `python gerar_figuras.py` rebuilds the charts on these pages. To run the tests:
 
 ```bash
 python -m pytest

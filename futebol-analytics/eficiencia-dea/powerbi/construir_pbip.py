@@ -575,7 +575,7 @@ def pagina_clube_eficiente(p):
     corpo, _ = barras((coluna(C, "clube"), "Clube"), [(medida(C, "Eficiência do clube"), "Eficiência do clube")],
                       "Nota do clube (1 = na fronteira)", cor_medida=medida(C, "Cor da série"),
                       ordenar=medida(C, "Eficiência do clube"))
-    corpo["objects"]["valueAxis"] = [{"properties": {"start": num(0.4)}}]
+    corpo["objects"]["valueAxis"] = [{"properties": {"start": num(0)}}]
     p.add(32, 360, 1100, 668, corpo)
     p.add(1160, 360, 728, 668, tabela([(coluna(C, "clube"), "Clube"), (coluna(C, "colocacao"), "Col."),
                                        (media(C, "receita_2025_mi"), "Receita (R$ mi)"),

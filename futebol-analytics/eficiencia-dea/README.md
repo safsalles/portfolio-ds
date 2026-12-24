@@ -2,15 +2,26 @@
 
 *Leia em: [English](README.en.md)*
 
-Quem entrega mais do que os minutos em campo e o tamanho do clube fariam esperar? Este projeto mede a eficiência de jogadores das Séries A e B de 2026\*, por posição, com Análise Envoltória de Dados (DEA).
+**Pergunta:** quem entrega mais do que os minutos em campo e o tamanho do clube fariam esperar?
+
+**Resposta:** 102 de 739 jogadores das Séries A e B de 2026\*, ou 13,8%. A nota compara cada um só com quem joga na mesma posição, com Análise Envoltória de Dados (DEA).
+
+[Abrir o painel interativo](https://safsalles.github.io/portfolio-ds/futebol-analytics/eficiencia-dea/painel/) · [Eficientes e baratos](#eficientes-e-baratos) · [Clubes](#eficiência-dos-clubes-o-artigo-de-2016-em-2026)
+
+![Eficientes por posição](figuras/eficientes_por_posicao.png)
+
+**Ferramentas:** Python (DEA, AHP), Power BI e Tableau · **Dados:** FotMob, partida a partida
 
 <sub>\* Dados coletados em 22/11/2026, antes do fim da temporada. Série A: rodadas 1 a 35 completas e 3 dos 10 jogos da 36ª (353 de 380 partidas). Série B: as 38 rodadas da fase regular, sem os playoffs de acesso. Copa do Brasil e Libertadores ainda sem a final.</sub>
 
-**[Abrir o painel interativo](https://safsalles.github.io/portfolio-ds/futebol-analytics/eficiencia-dea/painel/)**: eficientes por posição, eficientes e baratos, ficha de cada jogador, clubes e o passo a passo do método.
+<details>
+<summary>Painel em Power BI e em Tableau</summary>
 
 Também em **Power BI** (`powerbi/eficiencia-dea.pbip`, 7 páginas, ex.: [início](docs/painel-1-inicio.jpg), [baratos](docs/painel-3-baratos.jpg), [clubes](docs/painel-5-clubes.jpg), [clube eficiente](docs/painel-6-clube-eficiente.jpg)). Para atualizar, troque o parâmetro `PastaDados` em Transformar dados pelo caminho da pasta `powerbi/dados/` na sua máquina.
 
 E em **Tableau** ([abrir no Tableau Public](https://public.tableau.com/app/profile/sergio.salles/viz/VascoScout-EficinciadejogadoreseclubesDEA/Incio); versão em inglês: [abrir](https://public.tableau.com/app/profile/sergio.salles/viz/VascoScout-PlayerandclubefficiencyDEA/Home)), com as mesmas 7 páginas e os mesmos números (ex.: [início](docs/tableau-1-inicio.jpg), [fronteira](docs/tableau-2-fronteira.jpg), [baratos](docs/tableau-3-baratos.jpg), [jogador](docs/tableau-4-jogador.jpg), [clube eficiente](docs/tableau-6-clube-eficiente.jpg)). `python tableau/gerar_tableau.py` refaz a pasta de trabalho `tableau/vasco-scout.twb` a partir de `powerbi/dados/`; ao abrir no Tableau Public, escolha "Gerar novamente a extração" em cada fonte.
+
+</details>
 
 ## Objetivo e artigo de origem
 
@@ -35,9 +46,10 @@ Os percentuais de eficientes não são diretamente comparáveis, porque mudam a 
 
 Um segundo artigo, sobre a eficiência dos **clubes** no Brasileirão de 2016, também foi refeito com os dados de 2026: veja [Eficiência dos clubes](#eficiência-dos-clubes-o-artigo-de-2016-em-2026).
 
-![Eficientes por posição](figuras/eficientes_por_posicao.png)
-
 ## Etapas e metodologia
+
+<details>
+<summary>Ver o fluxo do trabalho</summary>
 
 ```mermaid
 flowchart LR
@@ -87,6 +99,8 @@ flowchart LR
     DEA --> CLU
     TAB --> CLU
 ```
+
+</details>
 
 Caixas azuis são fontes; tracejadas, caminhos paralelos ou de verificação.
 
@@ -277,7 +291,7 @@ Os pesos 50/25/25 são uma escolha minha (pontos é o critério de classificaç�
 | Correlação (Spearman) nota ajustada × colocação | — | −0,88 | −0,92 |
 | Correlação (Spearman) acima do esperado × colocação | — | −0,54 | −0,81 |
 
-![Eficiência dos clubes no Power BI](docs/painel-6-clube-eficiente.jpg)
+![Pontos por jogo acima ou abaixo do que elenco e receita preveem, por clube da Série A](figuras/clubes_acima_do_esperado.png)
 
 - **Quem faz mais que o dinheiro prevê**: Flamengo (+0,44 ponto por jogo), Mirassol (15º, +0,25) e Palmeiras (+0,21) na Série A; Novorizontino (+0,44), Juventude (+0,39) e Atlético-GO (6º, +0,20) na Série B. O Mirassol, 15º, é o caso que a tabela sozinha esconde.
 - **Quem faz menos**: Botafogo, terceira maior receita do país (R$ 1,39 bilhão) e 17º lugar, é o pior da Série A nas duas medidas (nota 0,50; −0,43 ponto por jogo), o papel que o Flamengo teve em 2016. Corinthians (−0,33) e Vasco (−0,24) vêm atrás. Na Série B, América-MG (−0,62) e Athletic-MG e Ceará (−0,29 e −0,28).
@@ -481,6 +495,7 @@ Os scripts rodam nesta pasta e esperam uma base em `../../../dados-fotmob`, que 
 | `08_painel.py` | Gera o painel interativo a partir de `painel/modelo.html` |
 | `09_powerbi_dados.py` | Gera os CSVs do painel Power BI (`powerbi/dados/`) a partir do painel HTML |
 | `10_clubes_dea.py` | Eficiência dos clubes no desenho do artigo de 2016 (receitas em `clubes/`) |
+| `11_grafico_clubes.py` | Gráfico dos pontos acima do esperado por clube, em português e inglês |
 | `powerbi/construir_pbip.py` | Monta o projeto Power BI (modelo TMDL e relatório PBIR) |
 | `tableau/gerar_tableau.py` | Monta a pasta de trabalho do Tableau (dados, fundos das páginas e painéis) |
 

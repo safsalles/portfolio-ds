@@ -2,15 +2,18 @@
 
 *Read in: [Português](README.md)*
 
+**Question:** how much should be bought, by category and by month, to cover forecast sales without overstocking? Open to buy (OTB) is the purchasing budget left after subtracting the stock already on hand and the orders already on the way.
+
+**Answer:** $4.92M is still left to buy out of a $9.20M budget for 3 months. The forecast behind it is off by 5.4%, less than the machine learning models tested (6.3% and 6.4%).
+
+[Open the dashboard](https://public.tableau.com/app/profile/sergio.salles/viz/VascoMarkets-Howmuchtobuyopentobuy/Summary) · [What each page answers](#dashboard) · [How to run](#how-to-run)
+
 ![Dashboard: how much is left to buy over the next 3 months](docs/dashboard-1-summary.jpg)
 
-**Dashboard:** [open on Tableau Public](https://public.tableau.com/app/profile/sergio.salles/viz/VascoMarkets-Howmuchtobuyopentobuy/Summary) ([in Portuguese](https://public.tableau.com/app/profile/sergio.salles/viz/VascoMercados-Quantocompraropentobuy/Resumo)) · [what each page answers](#dashboard)
+**Tools:** Python, Power BI and Tableau · **Data:** M5 (Walmart), daily sales and prices from 10 stores in the US
 
-**The question:** how much should be bought, by category and by month, to cover forecast sales without overstocking? Open to buy (OTB) is the purchasing budget left after subtracting the stock already on hand and the orders already on the way. It only makes sense if the demand forecast and the way sales react to price (elasticity) come from real data.
-
-**Where it stands.** All 4 steps are done: **demand forecasting**, **price elasticity**, **open to buy** with scenarios and the **monthly cycle**. There is also a 5-page dashboard in Power BI and Tableau. This README only holds what the script reproduces and the test checks.
-
-> **What is real and what is an assumption.** Daily sales and prices are **real** (M5 data, Walmart, 10 stores in the US). M5 **has no stock, cost, orders or lead times**. In step 3 those items are assumptions written down here, with a sensitivity analysis. No stock or margin figure describes a real operation.
+> [!NOTE]
+> Daily sales and prices are **real**. M5 **has no stock, cost, orders or lead times**: those items are assumptions written down here, with a sensitivity analysis. No stock or margin figure describes a real operation.
 
 ## Data
 

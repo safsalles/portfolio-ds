@@ -4,7 +4,11 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24062574.svg)](https://doi.org/10.5281/zenodo.24062574)
 
-The Multiple Choice Method (MEM, from the Portuguese *Método de Escolha Múltipla*) picks a set of alternatives that complement each other, instead of taking the best ones one by one. It fits any choice where the group matters more than each part: teams, portfolios, committees.
+**Question:** how do you pick a group whose members complement each other, instead of taking the best ones one by one?
+
+**Answer:** with the Multiple Choice Method (MEM, from the Portuguese *Método de Escolha Múltipla*). For a team of 4 out of 300 fictional candidates, the MEM group reaches the cutoff on 67.9% of the pairs of criteria, against 53.6% for the strongest in each role. It fits any choice where the group matters more than each part: teams, portfolios, committees.
+
+![Average of each team by criterion: the traditional choice and the MEM choice](images/equipes-en.png)
 
 This repository packages the method as a Python package, `memga`, with:
 
@@ -32,7 +36,7 @@ install.packages("memga", repos = c("https://safsalles.r-universe.dev", "https:/
 
 For MATLAB and GNU Octave, the version is in the [matlab](matlab/) folder and on the [File Exchange](https://www.mathworks.com/matlabcentral/fileexchange/185196-memga-multiple-choice-method-for-selecting-sets-of-alternatives).
 
-To work on the code, in the `mem-ga` folder:
+To work on the code, in this folder:
 
 ```bash
 pip install -e ".[test]"
@@ -60,7 +64,7 @@ print(result.team, result.score)
 
 The main arguments are `method` (`"exhaustive"` or `"ga"`), `rule` (`"mean"`, the thesis rule, or `"minimum"`), `tau`, `quotas` and `config` (a `GAConfig`). Without `rule`, the exhaustive search uses `"mean"` and the genetic algorithm uses `"minimum"`. The result has `team`, `score`, `ranking` (exhaustive search), `history` (genetic algorithm) and `traditional`. To see the radar chart of the selected set against the traditional choice, use `result.radar()` (or `result.radar(path="radar.png", show=False)` to save it to a file). If no set reaches `tau`, `memga()` warns and reports the highest value found, to help choose a smaller `tau`.
 
-To use the modules separately, from the `mem-ga` folder:
+To use the modules separately, from this folder:
 
 ```python
 from memga.busca import run_ga
@@ -126,9 +130,9 @@ There are 8 candidates rated on 6 criteria, and the search tries all 28 pairs. C
 
 The traditional choice takes A1 and A2, the top two by weighted mean. Under both rules that pair ranks 3rd, and the best pairs join one of them with A3, who covers what is missing. With tau 0.24 both rules agree at the top. The `minimo` rule gives lower scores, because each pair is worth its weaker criterion.
 
-In the radar chart, each colored line is a candidate and the gray area is the pair's mean. On the left, A1 and A2 nearly overlap. On the right, A1 and A3 complement each other.
+In the chart, each dot is the pair's average on one criterion. A1 and A2 do very well on four criteria and sit near the bottom on costs and people. With A3, the pair gives up some of the four and no longer has gaps.
 
-![Radar of the pairs A1, A2 and A1, A3](images/radar_pequeno.png)
+![Average of the pairs A1, A2 and A1, A3 by criterion](images/duplas-en.png)
 
 The result depends on tau. With the `media` rule and tau of 0.27 or more, the cutoff is high enough that only the very high ratings of A1 and A2 pass, and that pair moves back to 1st place. That is why the program shows what changes with tau slightly above and below. More in [exemplos/recrutamento-pequeno](exemplos/recrutamento-pequeno/).
 
@@ -148,7 +152,7 @@ There are 300 fictional candidates (150 analysts, 90 engineers and 60 managers) 
 
 The traditional choice takes the strongest people in each role. Each rule finds a team that beats it on its own score, and the two rules pick different teams: `media` swaps one analyst and stays close to the traditional team, while `minimo` swaps one analyst and the engineer. The `minimo` team loses a little in data and programming and gains in communication, negotiation and organization: it is more balanced, because each pair of criteria is worth the weaker of the two. The manager is the same in all three.
 
-![Radar of the three teams](images/radar_grande.png)
+The chart at the top of this page compares the traditional team with the one from the `minimo` rule. `python exemplos/gerar_figuras.py` rebuilds both figures.
 
 Each rule's tau was chosen so the score does not saturate: with tau too low, every team passes everything; too high, no one passes. Trying 0.01 to 1.00, we kept the value where the traditional choice comes closest to 50% (0.63 for `media` and 0.54 for `minimo`). More, including how the data was generated, in [exemplos/recrutamento-grande](exemplos/recrutamento-grande/).
 

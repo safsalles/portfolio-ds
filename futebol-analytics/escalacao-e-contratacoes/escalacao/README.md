@@ -2,13 +2,24 @@
 
 *Leia em: [English](README.en.md)*
 
-Monta um time de futebol a partir das estatísticas dos jogadores, combinando o Método de Escolha Múltipla (MEM) com um algoritmo genético. A pessoa escolhe a formação tática, e o programa procura os jogadores que se complementam melhor.
+**Pergunta:** qual é o time em que os jogadores mais se completam, para uma formação tática?
 
-O projeto nasceu na minha dissertação de mestrado e usa dados do Campeonato Brasileiro de 2017, com 317 jogadores de linha com pelo menos 850 minutos e 25 goleiros com 850 minutos ou mais.
+**Resposta:** no 4-4-2 do Brasileirão de 2017, um time com nota 0,96 de 1. O time dos mais fortes de cada posição fica em 0,80, porque repete qualidades e deixa buracos.
+
+![O 4-4-2 que mais se completa no Brasileirão de 2017](images/time-442.png)
+
+<details>
+<summary>Ver o time de cada formação</summary>
 
 ![Times por formação](images/times.png)
 
-Faz parte do [escalacao-e-contratacoes](../README.md). O método genérico fica no [mem-ga](../../../metodo-formacao-grupos/README.md), com exemplos fora do futebol. O projeto vizinho, [contratações](../contratacoes/README.md), sugere contratações para um clube com a mesma nota. A [análise completa](analise.ipynb) mostra os times de cada formação e por que o time mais complementar não é o dos 10 jogadores mais fortes.
+</details>
+
+O programa combina o Método de Escolha Múltipla (MEM) com um algoritmo genético. A pessoa escolhe a formação tática, e ele procura os jogadores que se complementam melhor.
+
+O projeto nasceu na minha dissertação de mestrado e usa dados do Campeonato Brasileiro de 2017, com 317 jogadores de linha com pelo menos 850 minutos e 25 goleiros com 850 minutos ou mais.
+
+Faz parte do [escalacao-e-contratacoes](../README.md). O método genérico fica no [memga](../../../metodo-formacao-grupos/README.md), com exemplos fora do futebol. O projeto vizinho, [contratações](../contratacoes/README.md), sugere contratações para um clube com a mesma nota. A [análise completa](analise.ipynb) mostra os times de cada formação e por que o time mais complementar não é o dos 10 jogadores mais fortes.
 
 ## O método
 
@@ -42,7 +53,7 @@ Um par só passa se o time for bom nos dois critérios, então um critério fort
 
 O tau padrão é 0,24. Com ele, os titulares do clube mediano passam em 0,458 dos pares, e o melhor time encontrado fica em 0,9739, então a nota ainda diferencia os times. Com outros dados, é preciso recalibrar o tau, e os [resultados](#resultados) mostram o que muda com ele.
 
-A nota é a regra `minimo` do [mem-ga](../../../metodo-formacao-grupos/README.md), e a busca é o algoritmo genético de lá, com a posição no papel de grupo e a formação como vagas por posição. O README do mem-ga explica [por que a regra usa os critérios dois a dois e o mínimo](../../../metodo-formacao-grupos/README.md#as-duas-regras), em vez da média n a n da tese.
+A nota é a regra `minimo` do [memga](../../../metodo-formacao-grupos/README.md), e a busca é o algoritmo genético de lá, com a posição no papel de grupo e a formação como vagas por posição. O README do mem-ga explica [por que a regra usa os critérios dois a dois e o mínimo](../../../metodo-formacao-grupos/README.md#as-duas-regras), em vez da média n a n da tese.
 
 ## Como rodar
 
@@ -145,9 +156,9 @@ Nenhum passo olha o que os outros jogadores já cobrem. A formação de grupo fa
 | Livre | 0,6863 | 0,9739 |
 | 4-4-2 | 0,8039 | 0,9608 |
 
-O radar mostra essa diferença no 4-4-2. Cada eixo é um critério, e cada linha é a média dos 10 jogadores do time, com os valores que a nota usa, já ajustados pela posição. A linha laranja é a escolha tradicional, a área azul é o MEM-GA e a linha tracejada é a média da liga.
+O gráfico mostra essa diferença no 4-4-2. Cada linha é um critério, e cada ponto é a média dos 10 jogadores do time, com os valores que a nota usa, já ajustados pela posição.
 
-![Radar do time do MEM-GA no 4-4-2](images/radar_mem_ga.png)
+![Média do time por critério no 4-4-2: escolha tradicional e MEM-GA](images/comparacao-442.png)
 
 A escolha tradicional tem médias maiores em desarmes, passes e assistências, mas fica baixa em gols fora da área (0,12) e disputas aéreas (0,27). Isso acontece porque uma soma alta pode esconder um ponto fraco. Luan (GRE) tem soma 7,63 e entra no ataque, mas quase não ganha bola pelo alto (0,03). O MEM-GA põe no lugar dele Túlio de Melo (CHA), com soma menor, de 6,71, e 0,92 em disputas aéreas. Da mesma forma, troca Gustavo Scarpa (FLU), com 0,09 em gols fora da área, por Rómulo Otero (CAM), com 1,22. Os dois times têm só 3 jogadores em comum.
 

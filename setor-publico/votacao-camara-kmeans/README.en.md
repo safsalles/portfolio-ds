@@ -1,12 +1,24 @@
-**English** · [Português](README.md)
-
 # How Brazil's Congress Really Votes
 
-In 2016 the Chamber had 25 parties with deputies voting. If parties reflected distinct positions, the votes of 498 deputies on 195 roll calls should form many groups. This project uses **k-means** to find how many voting blocs actually exist and a **decision tree** to find the votes that separate them.
+*Read in: [Português](README.md)*
 
-It grew out of a paper of mine presented at XXII ENMC (2019): *Political grouping by ideological affinity: decision modeling of Federal Chamber deliberative sessions* (Salles, Almeida, Gualhano, Erthal Junior and da Hora, IFFluminense). Here the analysis was redone from scratch, in more detail, and runs with one command.
+**Question:** in 2016 the Chamber had 25 parties with deputies voting. How many voting blocs actually existed, and what separated them?
+
+**Answer:** two, one with 374 deputies and the other with 124. A single vote, on the spending cap (PEC 241/2016), almost separates them: 88.8% of one bloc voted yes, against 3.2% of the other.
+
+[Open the dashboard](https://public.tableau.com/app/profile/sergio.salles/viz/VascoPolitics-VotingblocsinBrazilsChamber/Home) · [Results](#one-page-answer) · [How to run](#how-to-run)
+
+![Share of each bloc that voted yes on the three votes that matter most: 88.8% against 3.2% on PEC 241/2016](data/votos_que_separam_en.png)
+
+**Tools:** Python (k-means, decision tree), Power BI and Tableau · **Data:** votes of 498 deputies on 195 roll calls, from the Chamber of Deputies
+
+> [!NOTE]
+> It grew out of a paper of mine presented at XXII ENMC (2019): *Political grouping by ideological affinity: decision modeling of Federal Chamber deliberative sessions* (Salles, Almeida, Gualhano, Erthal Junior and da Hora, IFFluminense). Here the analysis was redone from scratch, in more detail, and runs with one command.
 
 ## How the work was done
+
+<details>
+<summary>See the workflow</summary>
 
 ```mermaid
 flowchart TD
@@ -21,6 +33,8 @@ flowchart TD
     H --> I["Tests: every README number<br/>comes from the json"]
 ```
 
+</details>
+
 **Collection:** per-deputy plenary roll-call report from the Chamber's website, 2016 only. 2015 was left out because of the impeachment, which could distort behavior. Each deputy became a row and each vote a column. Absence counts as "no" (0).
 
 ## One-page answer
@@ -33,12 +47,12 @@ flowchart TD
 | Which vote separates the blocs? | The second-round vote on PEC 241/2016 (new fiscal regime): 88.8% of G1 voted yes, against 3.2% of G2 |
 | How well does the tree reproduce the blocs? | 99.6% (2 errors out of 498), with 11 leaves and 9 votes |
 
-![Elbow and silhouette](data/cotovelo_silhueta_en.png)
-
 ## What the data show
 
 ### 1. Two blocs, not 25 parties
 Within-cluster variance falls from 16,373 (one group) to 13,393 (two) and then slows down. Mean silhouette peaks at k = 2 (0.20) and drops to 0.13 at k = 3. Even with 25 parties, the voting pattern supports only two clear clusters. The average "yes" rate is 38.1% in G1 and 31.0% in G2, 36.3% overall.
+
+![Two measures for choosing the number of groups: both point to 2](data/cotovelo_silhueta_en.png)
 
 ### 2. Who is in each bloc
 G2 gathers PT (all 57 deputies), PCdoB, PSOL, REDE and almost all of PDT: parties that opposed the government in 2016. G1 holds the rest, with PMDB (57 of 60), PP, PSDB, PR, PSD, DEM and others. The most divided party among those with 5 or more deputies is AVANTE, with 66.7% in its majority bloc.
@@ -52,8 +66,6 @@ Of the 195 votes, 56 differ by more than 50 percentage points between blocs in t
 
 ### 4. Decision tree
 The tree uses only 9 votes and gets 99.6% of deputies right on the data it was trained on. With 10-fold cross-validation accuracy is 94.2%, the figure that matters more. The PEC 241 vote alone carries 59.8% of the importance, and the simple rule "voted yes on PEC 241 = G1, otherwise G2" gets 90.8% of deputies right. Next come PEC 4/2015 (DRU extension) and the aggregating amendment to PL 4567/2016.
-
-![Decision tree](data/arvore.png)
 
 With 25 groups instead of 2, the same tree gets only 89.2% right (54 errors): splitting into more groups is not supported by the votes. Text rules are in `data/arvore_regras.txt` and the main votes, with descriptions, in `data/arvore_votacoes_principais.csv`.
 

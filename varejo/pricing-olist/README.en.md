@@ -17,10 +17,10 @@ Among the **12 categories with 3% or more of revenue** (together, 69.0% of the t
 | Group | Categories | Revenue | What to do |
 | --- | --- | ---: | --- |
 | **Watch the competition** | watches_gifts (-1.39), bed_bath_table (-1.35), toys (-1.13) | 20.1% | Quantity falls more than proportionally when price goes up. Track competitors' prices closely. |
-| **Discounts pay off less** | health_beauty (-0.89), computers_accessories (-0.75), furniture_decor (-0.76), housewares (-0.66), cool_stuff (-0.99), garden_tools (-0.90), baby (-0.58) | 37.2% | Quantity reacts little to price. Discounts tend to bring little extra volume. |
+| **Promotions yield less** | health_beauty (-0.89), computers_accessories (-0.75), furniture_decor (-0.76), housewares (-0.66), cool_stuff (-0.99), garden_tools (-0.90), baby (-0.58) | 37.2% | Quantity reacts little to price. Discounts tend to bring little extra volume. |
 | **No evidence** | sports_leisure (-0.29), auto (-0.41) | 11.6% | The estimate is inconclusive. Do not base pricing decisions on it. |
 
-The number in parentheses is the category's price elasticity: -1.39 means that 1% higher price goes with about 1.39% lower quantity. Be careful with cool_stuff, garden_tools and health_beauty: their estimate is close to -1 and the 95% interval includes -1, so "discounts pay off less" there is a caution, not a proof.
+The number in parentheses is the category's price elasticity: -1.39 means that 1% higher price goes with about 1.39% lower quantity. Be careful with cool_stuff, garden_tools and health_beauty: their estimate is close to -1 and the 95% interval includes -1, so "promotions yield less" there is a caution, not a proof.
 
 Within those categories, the dashboard lists the **10 highest-revenue A-high products** (A in the ABC curve and frequently sold) on each side: the ones that need price monitoring and the ones that do not need discounts.
 
