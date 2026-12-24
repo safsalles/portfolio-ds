@@ -1,6 +1,6 @@
 # Customers and demand of an e-commerce store in BigQuery (SQL + machine learning)
 
-[Versão em português](README.md)
+*Read in: [Português](README.md)*
 
 **Question:** using only SQL in BigQuery, can we (1) split an online store's customers into useful groups, (2) flag who is most likely to buy again within 90 days, and (3) forecast next weeks' revenue by category?
 

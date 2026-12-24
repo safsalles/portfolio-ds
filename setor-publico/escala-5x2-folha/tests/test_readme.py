@@ -32,3 +32,13 @@ def test_readme_avisa_empresa_ficticia_e_link_cruzado():
     pt, en = (a.read_text(encoding="utf-8") for a in ARQUIVOS.values())
     assert "fictícia" in pt and "fictional" in en.lower()
     assert "README.en.md" in pt and "README.md" in en
+
+
+@pytest.mark.parametrize("cod, marca", [("pt", "**Resposta:**"), ("en", "**Answer:**")])
+def test_numeros_da_abertura_estao_no_bloco_de_resultados(cod, marca):
+    import re
+    texto = ARQUIVOS[cod].read_text(encoding="utf-8")
+    abertura = next(linha for linha in texto.splitlines() if linha.startswith(marca))
+    numeros = re.findall(r"\d+[.,]\d+|\d+%", abertura)
+    assert len(numeros) == 6
+    assert not [n for n in numeros if n not in _bloco(texto)]

@@ -1,14 +1,21 @@
 # Retail Stockouts and Lost Sales
 
-[Versão em português](README.md)
+*Read in: [Português](README.md)*
 
-A dashboard that answers **what is missing in the stores today, what it costs and where stock is in the wrong place**. Every product out of stock in a store gets a cause and a team that owns it (Purchasing, Supply, Logistics, Supplier). On top of that the dashboard shows lost sales in dollars, products that have stock but do not sell (shelf out-of-stock), the transfers between stores that fix a shortage, inventory value by ABC class and payment term, and the weight of each supplier and buyer.
+**Question:** what is missing in the stores today, what does it cost and who fixes it?
 
-> **What is real and what is simulated.** Daily sales, prices, stores and products are **real** (M5 dataset, Walmart). Store stock, distribution center stock, orders, transit, suppliers, buyers, direct store delivery, margin and payment terms are **simulated** with rules documented here. None of these numbers describes a real operation. The company, "Vasco Mercados", is fictitious. The dashboard is in Portuguese.
+**Answer:** 4.45% <!-- n:rupt_ls --> of active products are out of stock in the store, which has already cost US$ 90.4 <!-- n:perda_mil --> thousand in sales. The supplier is the most common cause, with 30.3% <!-- n:causa_FORNECEDOR --> of cases.
 
-![Home](docs/telas-en/painel-0-inicio.jpg)
+[Open the dashboard](https://public.tableau.com/app/profile/sergio.salles/viz/VascoMarkets-Inventorymanagementandstockouts/Home) · [Result](#result-on-2016-05-22-last-day-of-the-data) · [The causes](#the-causes)
 
 ![Overview](docs/telas-en/painel-1-visao-geral.jpg)
+
+Every product out of stock in a store gets a cause and a team that owns it (Purchasing, Supply, Logistics, Supplier). The dashboard also shows products that have stock but do not sell (shelf out-of-stock), the transfers between stores that fix a shortage, inventory value by ABC class and payment term, and the weight of each supplier and buyer.
+
+> [!NOTE]
+> Daily sales, prices, stores and products are **real** (M5 dataset, Walmart). Store stock, distribution center stock, orders, transit, suppliers, buyers, direct store delivery, margin and payment terms are **simulated** with rules documented here. None of these numbers describes a real operation. The company, "Vasco Mercados", is fictitious.
+
+![Dashboard home](docs/telas-en/painel-0-inicio.jpg)
 
 ## Result on 2016-05-22 (last day of the data)
 

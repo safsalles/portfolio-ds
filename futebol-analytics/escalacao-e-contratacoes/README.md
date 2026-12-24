@@ -2,9 +2,15 @@
 
 *Leia em: [English](README.en.md)*
 
-Projetos de análise de futebol com dados do Campeonato Brasileiro de 2017. Os dois usam o Método de Escolha Múltipla, do pacote [mem-ga](../../metodo-formacao-grupos/README.md), na pasta vizinha, para achar jogadores que se completam, em vez de somar os mais fortes.
+**Pergunta:** os melhores jogadores, somados um a um, formam o melhor time?
 
-![Times por formação](escalacao/images/times.png)
+**Resposta:** não. No 4-4-2, o time de jogadores que se completam tira nota 0,96 de 1, contra 0,80 do time com os mais fortes de cada posição, e os dois só têm 3 jogadores em comum.
+
+[Como o time é montado](escalacao/README.md) · [Quem o seu clube deveria contratar](contratacoes/README.md) · [Como rodar](#como-rodar)
+
+![O 4-4-2 que mais se completa no Brasileirão de 2017](escalacao/images/time-442.png)
+
+**Ferramentas:** Python, com o [memga](../../metodo-formacao-grupos/README.md), pacote do Método de Escolha Múltipla · **Dados:** Campeonato Brasileiro de 2017, do WhoScored
 
 | Projeto | O que faz | Como rodar |
 | --- | --- | --- |
@@ -21,7 +27,7 @@ Na pasta `escalacao-e-contratacoes`:
 pip install -r requirements.txt
 ```
 
-Isso instala o `mem-ga` da pasta vizinha, em modo editável, junto com NumPy, Matplotlib e pytest.
+Isso instala o `memga` da pasta vizinha, em modo editável, junto com NumPy, Matplotlib e pytest.
 
 ## Como rodar
 
@@ -32,7 +38,7 @@ python -m escalacao --formation 4-4-2 --seed 2017
 python -m contratacoes --club VAS --position ata --options 3
 ```
 
-As opções de cada um aparecem com `--help`. Para rodar os testes:
+As opções de cada um aparecem com `--help`. `python gerar_figuras.py` refaz os gráficos destas páginas. Para rodar os testes:
 
 ```bash
 python -m pytest

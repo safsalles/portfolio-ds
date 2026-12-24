@@ -36,11 +36,11 @@ Examples of the best option from any position:
 | Corinthians | 0.5163 | 0.6667 | Rodriguinho | Agustín Allione (BAH) |
 | Vasco | 0.4444 | 0.5229 | Andrés Ríos | Túlio de Melo (CHA) |
 
-The radar chart shows Vasco's signing. On the right, Túlio de Melo is much stronger than Andrés Ríos in goals inside the box and shots on target, and also in aerial duels, but falls behind in fouls suffered and dribbles. On the left, the team's average barely changes, because he is one player out of 10, but the gain falls on criteria where the team was weak, and that is enough to raise the score from 0.4444 to 0.5229.
+The chart shows Vasco's signing. Túlio de Melo is much stronger than Andrés Ríos in goals inside the box and shots on target, and also in aerial duels, but falls behind in fouls suffered and dribbles. The team's average barely changes, because he is one player out of 10, but the gain falls on criteria where the team was weak, and that is enough to raise the score from 0.4444 to 0.5229.
 
-![Radar chart of Vasco signing Túlio de Melo](images/radar_ga_mem.png)
+![What Vasco gains and loses on each criterion by swapping Andrés Ríos for Túlio de Melo](images/contratacao-vasco-en.png)
 
-At the end, the radar chart of the best option opens in a separate window. To save it, use `--radar` with the file name, as in `python -m contratacoes --club VAS --position ata --options 3 --radar radar.png`, and to skip the window, use `--no-plot`.
+At the end, a radar chart of the best option opens in a separate window. To save it, use `--radar` with the file name, as in `python -m contratacoes --club VAS --position ata --options 3 --radar radar.png`, and to skip the window, use `--no-plot`.
 
 The best option changes from club to club, because a player's value depends on what the team already has. Across the 20 clubs, 14 different names appear, and the most repeated is Agustín Allione, at 3 clubs. The method ignores price and availability, so it is worth checking the other options on the list.
 

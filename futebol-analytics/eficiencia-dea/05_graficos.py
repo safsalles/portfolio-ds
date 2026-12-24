@@ -9,8 +9,8 @@ from idioma import BASE, FIGURAS as SAIDA, dado, num, tx
 
 SAIDA.mkdir(exist_ok=True)
 
-FUNDO, TINTA, TINTA2, GRADE = "#fcfcfb", "#0b0b0b", "#52514e", "#e4e3df"
-AZUL, LARANJA, CINZA = "#2a78d6", "#eb6834", "#b4b2a9"
+FUNDO, TINTA, TINTA2, GRADE = "#ffffff", "#1a1a1a", "#5c5852", "#dedad3"
+VERMELHO, NEUTRO, CINZA = "#c62828", "#a8a196", "#c9c4bb"
 plt.rcParams.update({
     "font.family": "sans-serif", "font.sans-serif": ["Segoe UI", "DejaVu Sans"], "font.size": 10,
     "figure.facecolor": FUNDO, "axes.facecolor": FUNDO, "savefig.facecolor": FUNDO,
@@ -24,7 +24,7 @@ clubes = pd.read_csv(f"{BASE}/clubes_eficiencia_2026.csv")
 
 
 def titulo(fig, t, sub):
-    fig.text(0.01, 0.99, t, ha="left", va="top", fontsize=13, fontweight="bold")
+    fig.text(0.01, 0.99, t, ha="left", va="top", fontsize=15, family=["Georgia", "DejaVu Serif"])
     fig.text(0.01, 0.99 - 0.30 / fig.get_figheight(), sub, ha="left", va="top", fontsize=10, color=TINTA2)
 
 
@@ -39,8 +39,8 @@ t = r.groupby("grupo_lado")[["eficiente_ccr", "eficiente"]].mean().sort_values("
 fig, ax = plt.subplots(figsize=(8, 5.2))
 y = range(len(t))
 ax.hlines(y, t.eficiente, t.eficiente_ccr, color=GRADE, linewidth=3)
-ax.scatter(t.eficiente_ccr, y, s=70, color=LARANJA, label=tx("CCR livre (como em 2018)", "Free CCR (as in 2018)"), zorder=3)
-ax.scatter(t.eficiente, y, s=70, color=AZUL, label=tx("Com pesos do AHP (principal)", "With AHP weights (main)"), zorder=3)
+ax.scatter(t.eficiente_ccr, y, s=70, color=NEUTRO, label=tx("CCR livre (como em 2018)", "Free CCR (as in 2018)"), zorder=3)
+ax.scatter(t.eficiente, y, s=70, color=VERMELHO, label=tx("Com pesos do AHP (principal)", "With AHP weights (main)"), zorder=3)
 for i, (livre, pesos) in enumerate(zip(t.eficiente_ccr, t.eficiente)):
     ax.annotate(f"{pesos:.0%}", (pesos, i), xytext=(-9, 0), textcoords="offset points", ha="right", va="center")
     ax.annotate(f"{livre:.0%}", (livre, i), xytext=(9, 0), textcoords="offset points", ha="left", va="center")
@@ -58,7 +58,7 @@ salvar(fig, "eficientes_por_posicao.png")
 
 # 2. clubes: nota média x pontos por jogo
 fig, ax = plt.subplots(figsize=(8, 5.6))
-for div, cor in [("Série A", AZUL), ("Série B", LARANJA)]:
+for div, cor in [("Série A", VERMELHO), ("Série B", NEUTRO)]:
     d = clubes[clubes.divisao_2026 == div]
     ax.scatter(d.nota_media, d.pts_por_jogo, s=60, color=cor, edgecolor=FUNDO, linewidth=1.5, label=div, zorder=3)
 marcar = pd.concat([clubes.nlargest(3, "pts_por_jogo"), clubes.nsmallest(2, "pts_por_jogo"),
@@ -86,7 +86,7 @@ grupos = ["Atacante", "Ponta E", "Ponta D", "Meia atacante"]
 fig, eixos = plt.subplots(2, 2, figsize=(8, 6.8), sharex=True, sharey=True)
 for ax, g in zip(eixos.flat, grupos):
     x = r[r.grupo_lado == g]
-    for ef, cor, rot in [(False, CINZA, tx("Não eficiente", "Not efficient")), (True, AZUL, tx("Eficiente", "Efficient"))]:
+    for ef, cor, rot in [(False, CINZA, tx("Não eficiente", "Not efficient")), (True, VERMELHO, tx("Eficiente", "Efficient"))]:
         d = x[x.eficiente == ef]
         ax.scatter(d.gols_menos_xg_p90, d.restrito, s=34, color=cor, edgecolor=FUNDO, linewidth=1, label=rot, zorder=3)
     rho = x.restrito.corr(x.gols_menos_xg_p90, method="spearman")
@@ -105,7 +105,7 @@ salvar(fig, "dea_vs_xg.png")
 # 4. oportunidades: valor de mercado x nota, todos os jogadores
 d = r.dropna(subset=["valor_mercado_eur"])
 fig, ax = plt.subplots(figsize=(8, 5.2))
-for ef, cor, rot in [(False, CINZA, tx("Não eficiente", "Not efficient")), (True, AZUL, tx("Eficiente", "Efficient"))]:
+for ef, cor, rot in [(False, CINZA, tx("Não eficiente", "Not efficient")), (True, VERMELHO, tx("Eficiente", "Efficient"))]:
     z = d[d.eficiente == ef]
     ax.scatter(z.valor_mercado_eur / 1e6, z.restrito, s=26, color=cor, edgecolor=FUNDO, linewidth=0.8, label=rot, zorder=3)
 ax.set_xscale("log")

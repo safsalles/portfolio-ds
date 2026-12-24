@@ -35,7 +35,7 @@ exec(codigo, ns)  # reaproveita o preparo das variáveis do 03
 outputs_dea, taxa = ns["outputs_dea"], ns["taxa"]
 
 FIG.mkdir(exist_ok=True)
-FUNDO, TINTA, TINTA2, GRADE, AZUL = "#fcfcfb", "#0b0b0b", "#52514e", "#e4e3df", "#2a78d6"
+FUNDO, TINTA, TINTA2, GRADE, VERMELHO = "#ffffff", "#1a1a1a", "#5c5852", "#dedad3", "#c62828"
 plt.rcParams.update({"font.family": "sans-serif", "font.sans-serif": ["Segoe UI", "DejaVu Sans"], "font.size": 10,
                      "figure.facecolor": FUNDO, "axes.facecolor": FUNDO, "savefig.facecolor": FUNDO,
                      "text.color": TINTA, "xtick.color": TINTA2, "axes.edgecolor": GRADE})
@@ -124,7 +124,7 @@ for pos in ORDEM:
         y = np.arange(len(t))
         v = np.minimum(t.acima_da_fronteira, TETO)
         ax.hlines(y, 1, v, color=GRADE, linewidth=3)
-        ax.scatter(v, y, s=55, color=AZUL, zorder=3)
+        ax.scatter(v, y, s=55, color=VERMELHO, zorder=3)
         ax.axvline(1, color=TINTA2, linewidth=1)
         for i, (_, j) in enumerate(t.iterrows()):
             valor = num(f"{j.acima_da_fronteira:.2f}") if np.isfinite(j.acima_da_fronteira) else tx("sem par", "no peer")

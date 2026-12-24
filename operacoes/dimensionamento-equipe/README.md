@@ -1,24 +1,24 @@
 # Quantos atendentes contratar
 
-*Previsão por hora, Erlang C e simulação de filas*
+*Leia em: [English](README.en.md)*
 
-[English version](README.en.md)
+**Pergunta:** quantas pessoas são necessárias, hora a hora, para atender dentro de um tempo de espera alvo?
 
-**A pergunta:** quantas pessoas são necessárias, hora a hora, para atender dentro de um tempo de espera alvo, e o que acontece quando se contrata ou se perde alguém?
+**Resposta:** depende muito da hora. Para atender 80% das chamadas em até 20 segundos, são em média 9 pessoas escaladas às 3h e 42 às 10h de um dia útil.
 
-**O que o projeto demonstra:** PySpark e Databricks, previsão de séries temporais, Erlang C, ajuste de distribuições, simulação de filas, app em Streamlit, alertas e testes automatizados.
+[Abrir a página interativa](https://safsalles.github.io/portfolio-ds/operacoes/dimensionamento-equipe/site/) · [Baixar a calculadora em Excel](https://github.com/safsalles/portfolio-ds/raw/main/operacoes/dimensionamento-equipe/planilha/dimensionamento_equipe.xlsx) · [Resultados](#resultados)
 
-**Veja a história em gráficos interativos:** [abrir a página](https://safsalles.github.io/portfolio-ds/operacoes/dimensionamento-equipe/site/)
+[![Página interativa do projeto](docs/pagina.jpg)](https://safsalles.github.io/portfolio-ds/operacoes/dimensionamento-equipe/site/)
 
-**Quer mexer nos números?** [Baixar a calculadora em Excel](https://github.com/safsalles/portfolio-ds/raw/main/operacoes/dimensionamento-equipe/planilha/dimensionamento_equipe.xlsx): fórmulas de Erlang C, sem macro.
+**Ferramentas:** PySpark e Databricks, previsão de séries temporais, Erlang C, simulação de filas, Streamlit e testes automatizados · **Dados:** chamadas do NYC 311 e tempos de atendimento do Technion
 
-[![pagina](docs/pagina.jpg)](https://safsalles.github.io/portfolio-ds/operacoes/dimensionamento-equipe/site/)
-
-> **Aviso:** a equipe, o tempo de atendimento, a folga e as metas de serviço deste projeto são **fictícios**. É um cenário didático de Workforce Management (WFM). O NYC 311 fornece só as chegadas de chamadas; nenhum dado real de pessoal, custo ou tempo de atendimento foi usado.
-
-Mostra, com código que roda e testes, o ciclo de dimensionamento de uma central telefônica: dado bruto → agregação por hora em PySpark → previsão → Erlang C → simulação de filas → monitoramento com alerta.
+> [!NOTE]
+> A equipe, o tempo de atendimento, a folga e as metas de serviço deste projeto são **fictícios**. É um cenário didático de Workforce Management (WFM). O NYC 311 fornece só as chegadas de chamadas; nenhum dado real de pessoal, custo ou tempo de atendimento foi usado.
 
 ## De onde vêm os dados
+
+<details>
+<summary>Ver o fluxo do trabalho</summary>
 
 <!-- FLUXO:INICIO -->
 ```mermaid
@@ -48,6 +48,8 @@ flowchart LR
     SIM --> VAL
 ```
 <!-- FLUXO:FIM -->
+
+</details>
 
 O NYC 311 dá o que falta para dimensionar uma equipe: **chegadas reais, hora a hora**. Mas ele não registra quanto dura cada atendimento. A base do Technion é uma das poucas públicas com **tempo real de atendimento**; por isso entra só para isso (ajuste de distribuição e validação). As duas bases não têm relação entre si.
 
