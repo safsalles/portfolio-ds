@@ -74,4 +74,4 @@ Disable-ScheduledTask -TaskName VerificadorPassagens
 
 - Uma promoção que nenhum dos blogs configurados noticiar passa sem aviso.
 - A conta usa a quantidade de milhas da última leitura anotada (a mensagem mostra a data) e não inclui taxas.
-- O GitHub pode atrasar o horário agendado.
+- O GitHub atrasa os horários agendados em horas. Por isso o modelo dispara de hora em hora: o primeiro disparo depois das 8h faz a busca e os outros param sem gastar consulta. O aviso ainda pode chegar mais tarde.

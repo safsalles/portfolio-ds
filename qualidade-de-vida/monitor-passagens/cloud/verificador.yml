@@ -3,7 +3,9 @@ name: Verificador de voos
 
 on:
   schedule:
-    - cron: "0 11 * * *" # 08:00 de Brasilia (o GitHub pode atrasar alguns minutos)
+    # O GitHub atrasa os agendamentos em horas. Por isso um disparo por hora: o primeiro que rodar depois das 8h
+    # de Brasilia faz a busca, e os outros param no passo "hora" sem gastar consulta.
+    - cron: "17 1-17 * * *"
   workflow_dispatch:
     inputs:
       test:
@@ -26,27 +28,45 @@ jobs:
     steps:
       - name: Baixar configuracao e dados (repositorio privado)
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }} # os dados mais novos, nao os da hora do disparo
+
+      - name: Ver se ja passou das 8h e se o aviso de hoje ainda falta
+        id: hora
+        run: |
+          hoje=$(date +%F)
+          if [ "$GITHUB_EVENT_NAME" != "schedule" ]; then fazer=sim
+          elif [ "$(date +%-H)" -lt 8 ]; then fazer=nao
+          elif grep -qs "\"summary_day\": \"$hoje\"" data/cloud_state.json; then fazer=nao
+          elif grep -qs "^$hoje,.*,empty" data/history.csv; then fazer=nao
+          else fazer=sim; fi
+          echo "fazer=$fazer" | tee -a "$GITHUB_OUTPUT"
 
       - name: Baixar o codigo
+        if: steps.hora.outputs.fazer == 'sim'
         uses: actions/checkout@v4
         with:
           repository: safsalles/portfolio-ds
           path: code
 
       - uses: actions/setup-python@v5
+        if: steps.hora.outputs.fazer == 'sim'
         with:
           python-version: "3.12"
 
       - name: Instalar dependencias
+        if: steps.hora.outputs.fazer == 'sim'
         run: pip install -r code/qualidade-de-vida/monitor-passagens/requirements.txt
 
       - name: Copiar configuracao e dados para o codigo
+        if: steps.hora.outputs.fazer == 'sim'
         run: |
           cp config.toml code/qualidade-de-vida/monitor-passagens/
           mkdir -p data
           cp -r data code/qualidade-de-vida/monitor-passagens/
 
       - name: Verificar e avisar
+        if: steps.hora.outputs.fazer == 'sim'
         working-directory: code/qualidade-de-vida/monitor-passagens
         env:
           PYTHONPATH: src
@@ -56,7 +76,7 @@ jobs:
         run: python -m verificador.cloud ${{ inputs.test && '--test' || '' }}
 
       - name: Guardar os dados no repositorio privado
-        if: always()
+        if: always() && steps.hora.outputs.fazer == 'sim'
         run: |
           [ -d code/qualidade-de-vida/monitor-passagens/data ] && cp -r code/qualidade-de-vida/monitor-passagens/data/. data/
           git config user.name "verificador"
