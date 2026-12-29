@@ -5,7 +5,7 @@ Uso:  python -m verificador.cloud [--test]
 import json
 import os
 import sys
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 from verificador import telegram
@@ -23,6 +23,7 @@ from verificador.ui_helpers import format_brl
 
 PRICE = "Verificador: preço da passagem"  # titulo que o run_daily usa
 FORWARDED = (PRICE, "Promoção de milhas")  # o resto do run_daily vira regra propria aqui
+QUIET_UNTIL = 8  # antes desta hora (de quem recebe) as mensagens chegam sem som
 SECRETS = ("TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID")
 
 
@@ -206,7 +207,7 @@ def main(argv: list[str] | None = None) -> int:
     token, chat = os.environ["TELEGRAM_BOT_TOKEN"], os.environ["TELEGRAM_CHAT_ID"]
 
     def send_fn(text: str) -> bool:
-        return telegram.send(token, chat, text)
+        return telegram.send(token, chat, text, silent=datetime.now().hour < QUIET_UNTIL)
 
     if test:
         return 0 if send_fn("Verificador: teste de aviso") else 1

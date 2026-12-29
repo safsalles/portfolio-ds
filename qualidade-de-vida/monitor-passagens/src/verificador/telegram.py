@@ -24,14 +24,16 @@ def _body(chat_id: str, text: str) -> dict:
     return body | {"entities": entities, "link_preview_options": {"is_disabled": True}} if entities else body
 
 
-def send(token: str, chat_id: str, text: str, post=requests.post) -> bool:
-    body = _body(chat_id, text)
+def send(token: str, chat_id: str, text: str, post=requests.post, silent: bool = False) -> bool:
+    """`silent`: a mensagem chega sem som nem vibracao."""
+    quiet = {"disable_notification": True} if silent else {}
+    body = _body(chat_id, text) | quiet
     try:
         reply = post(f"https://api.telegram.org/bot{token}/sendMessage",
                      json=body, timeout=30)
         if reply.status_code == 400 and "entities" in body:  # links recusados: melhor sem eles do que sem aviso
             reply = post(f"https://api.telegram.org/bot{token}/sendMessage",
-                         json={"chat_id": chat_id, "text": body["text"]}, timeout=30)
+                         json={"chat_id": chat_id, "text": body["text"]} | quiet, timeout=30)
     except Exception as exc:  # so o nome: a mensagem do erro carrega a URL com o token
         print(f"Telegram: falha no envio ({type(exc).__name__})")
         return False

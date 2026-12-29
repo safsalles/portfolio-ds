@@ -3,8 +3,8 @@ name: Verificador de voos
 
 on:
   schedule:
-    # O GitHub atrasa os agendamentos em horas. Por isso um disparo por hora: o primeiro que rodar depois das 8h
-    # de Brasilia faz a busca, e os outros param no passo "hora" sem gastar consulta.
+    # O GitHub atrasa os agendamentos em horas. Por isso um disparo por hora: o primeiro que rodar depois das 3h
+    # de Brasilia faz a busca (antes das 8h a mensagem chega sem som), e os outros param no passo "hora" sem gastar consulta.
     - cron: "17 1-17 * * *"
   workflow_dispatch:
     inputs:
@@ -31,12 +31,12 @@ jobs:
         with:
           ref: ${{ github.ref_name }} # os dados mais novos, nao os da hora do disparo
 
-      - name: Ver se ja passou das 8h e se o aviso de hoje ainda falta
+      - name: Ver se ja passou das 3h e se o aviso de hoje ainda falta
         id: hora
         run: |
           hoje=$(date +%F)
           if [ "$GITHUB_EVENT_NAME" != "schedule" ]; then fazer=sim
-          elif [ "$(date +%-H)" -lt 8 ]; then fazer=nao
+          elif [ "$(date +%-H)" -lt 3 ]; then fazer=nao
           elif grep -qs "\"summary_day\": \"$hoje\"" data/cloud_state.json; then fazer=nao
           elif grep -qs "^$hoje,.*,empty" data/history.csv; then fazer=nao
           else fazer=sim; fi

@@ -1,3 +1,5 @@
+from datetime import datetime
+
 import pytest
 
 from verificador.cloud import main, run_cloud
@@ -157,12 +159,19 @@ def test_main_names_the_missing_variable(monkeypatch, capsys, missing):
     assert missing in capsys.readouterr().out
 
 
-def test_main_test_mode_sends_only_the_test_message(monkeypatch):
+@pytest.mark.parametrize("hour, silent", [(4, True), (11, False)])
+def test_main_test_mode_sends_only_the_test_message(monkeypatch, hour, silent):
+    class Clock(datetime):
+        @classmethod
+        def now(cls):
+            return cls(2026, 12, 29, hour)
+
     sent = []
+    monkeypatch.setattr("verificador.cloud.datetime", Clock)
     monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "t")
     monkeypatch.setenv("TELEGRAM_CHAT_ID", "1")
     monkeypatch.delenv("SERPAPI_KEY", raising=False)
-    monkeypatch.setattr("verificador.telegram.send", lambda token, chat, text: sent.append(text) or True)
+    monkeypatch.setattr("verificador.telegram.send", lambda token, chat, text, silent: sent.append((text, silent)) or True)
 
     assert main(["--test"]) == 0
-    assert sent == ["Verificador: teste de aviso"]
+    assert sent == [("Verificador: teste de aviso", silent)]
