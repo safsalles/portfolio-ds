@@ -1,8 +1,9 @@
 """Mensagem de preco do dia, para o celular: o total na primeira linha e, embaixo, do que ele e feito."""
 import os
+from datetime import date
 
 from verificador.calculator import estimated_bag_cost
-from verificador.config import Config
+from verificador.config import Config, other_day
 from verificador.links import one_way_link, round_trip_link, trip_link
 from verificador.models import Leg, Offer
 from verificador.other_sources import load_checks
@@ -13,6 +14,7 @@ from verificador.ui_helpers import format_brl
 _UNKNOWN = "não informado"
 _NAMES = {"tap": "TAP"}  # os outros ficam com iniciais maiusculas
 _AIRLINES = {"Tap Air Portugal": "TAP", "TAP Air Portugal": "TAP"}
+_WEEKDAYS = ("SEGUNDA", "TERÇA", "QUARTA", "QUINTA", "SEXTA", "SÁBADO", "DOMINGO")
 OTHERS = 4  # quantas outras opcoes aparecem no fim
 
 
@@ -164,6 +166,38 @@ def describe_offer(cfg: Config, offer: Offer, notes: list[str] = ()) -> str:
     ]))
 
 
+def _leg_line(title: str, leg: Leg) -> str:
+    stops = ", ".join(f"{s.airport} {_duration(s.minutes)}" for s in leg.layovers)
+    times = [f"{_short(t)} {t[11:16]}" if t else _UNKNOWN for t in (leg.departure, leg.arrival)]
+    return f"{title}: {leg.origin} {times[0]} → {leg.destination} {times[1]} ({'escala ' + stops if stops else 'direto'})"
+
+
+def pick_other_day(cfg: Config, offers: list[Offer]) -> Offer:
+    trip = other_day(cfg)
+    return min(offers, key=lambda o: (bool(why_outside(trip, o)), o.total_price_brl))
+
+
+def _other_day_block(cfg: Config, offers: list[Offer], shown: Offer) -> str:
+    """O mais barato com a ida no outro dia, comparado com a passagem principal."""
+    trip = other_day(cfg)
+    offer = pick_other_day(cfg, offers)
+    reasons = why_outside(trip, offer)
+    day, bag = cfg.other_outbound_date, estimated_bag_cost(cfg.baggage)
+    difference = offer.total_price_brl - shown.total_price_brl
+    compared = f"{format_brl(abs(difference))} mais {'caro' if difference > 0 else 'barato'}" if difference else "Mesmo preço"
+    return "\n".join([
+        f"OUTRO DIA: SAINDO {_WEEKDAYS[date.fromisoformat(day).weekday()]}, {_short(day)}",
+        _total_line(cfg, offer.total_price_brl + bag),
+        f"{_names(offer.outbound.airlines + offer.inbound.airlines)}, ida e volta "
+        + ("⚠️ FORA DAS REGRAS" if reasons else "✅ dentro das regras"),
+        *(f"❌ {reason}" for reason in reasons),
+        f"{compared} que saindo em {_short(cfg.trip.outbound[2])}",
+        *_offer_link(trip, offer),
+        "", "O que entra nesse total:", f"• Passagens: {format_brl(offer.total_price_brl)}", *_bag_line(cfg),
+        "", _leg_line("Ida", offer.outbound), _leg_line("Volta", offer.inbound),
+    ])
+
+
 def _gateway_block(cfg: Config, option) -> str:
     g, leg = cfg.gateway, option.leg
     total = option.total_price_brl + sum(value for _, value in g.extras) + estimated_bag_cost(cfg.baggage)
@@ -204,11 +238,12 @@ def _others(cfg: Config, offers: list[Offer], shown: Offer) -> str:
 
 
 def price_message(cfg: Config, offers: list[Offer], best: Offer | None, gateway=None, notes: list[str] = (),
-                  ending: str = "") -> str:
+                  ending: str = "", other_offers: list[Offer] = ()) -> str:
     """A mensagem inteira do dia. `best` None = nenhum voo cumpre as regras, entao mostra o mais barato com o aviso."""
     shown = best or min(offers, key=lambda o: o.total_price_brl)
     return "\n\n".join(filter(None, [
         describe_offer(cfg, shown, notes),
+        _other_day_block(cfg, other_offers, shown) if other_offers else "",
         _gateway_block(cfg, gateway) if gateway is not None else "",
         _others(cfg, offers, shown),
         _miles_block(cfg),

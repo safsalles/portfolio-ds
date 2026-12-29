@@ -1,5 +1,5 @@
 import tomllib
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 
 @dataclass(frozen=True)
@@ -75,7 +75,8 @@ class Config:
     paths: Paths
     baggage: Baggage = Baggage(0, 0, 0.0)
     greeting: str = ""  # frase que abre os avisos de preco (opcional)
-    watch_airline: str = ""  # codigo IATA de uma companhia que a busca geral esconde (opcional; +2 buscas)
+    watch_airline: str = ""  # codigo IATA de uma companhia para aparecer sempre (opcional; +1 busca, ou +2 se a geral a esconder)
+    other_outbound_date: str = ""  # outro dia de ida, com a mesma volta, em bloco a parte (opcional; +2 buscas)
     gateway: Gateway | None = None
 
 
@@ -123,6 +124,7 @@ def load_config(path: str = "config.toml") -> Config:
         ),
         greeting=str(m.get("greeting", "")),
         watch_airline=str(raw.get("search", {}).get("watch_airline", "")).strip().upper(),
+        other_outbound_date=str(raw.get("search", {}).get("other_outbound_date", "")),
         gateway=None if not g else Gateway(
             name=str(g["name"]),
             outbound=tuple(g["outbound"]),
@@ -132,3 +134,9 @@ def load_config(path: str = "config.toml") -> Config:
             flights=tuple(tuple(f) for f in g.get("flights", [])),
         ),
     )
+
+
+def other_day(cfg: Config) -> Config:
+    """A mesma viagem com a ida no outro dia."""
+    trip = replace(cfg.trip, outbound=(*cfg.trip.outbound[:2], cfg.other_outbound_date))
+    return replace(cfg, trip=trip, watch_airline="", other_outbound_date="")

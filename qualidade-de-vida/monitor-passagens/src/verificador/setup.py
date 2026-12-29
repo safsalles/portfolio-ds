@@ -163,6 +163,7 @@ def merge_existing(values: dict, cfg) -> dict:
         "return_min_layover_minutes": cfg.rules.return_min_layover_minutes,
         "greeting": cfg.greeting,
         "watch_airline": cfg.watch_airline,
+        "other_outbound_date": cfg.other_outbound_date,
         "gateway": cfg.gateway,
     }
 
@@ -223,8 +224,9 @@ checked_bag_fee_brl = {v["checked_bag_fee_brl"]:g}
 send_to_api = {"true" if v.get("send_to_api") else "false"}
 checked_return_only = {"true" if v.get("checked_return_only") else "false"}  # true = despachada so na volta
 """
-    if v.get("watch_airline"):  # companhia que a busca geral esconde
-        text += f"\n[search]\nwatch_airline = {json.dumps(v['watch_airline'])}\n"
+    search = {key: v[key] for key in ("watch_airline", "other_outbound_date") if v.get(key)}
+    if search:  # companhia que deve aparecer sempre; outro dia de ida
+        text += "\n[search]\n" + "".join(f"{key} = {json.dumps(value)}\n" for key, value in search.items())
     if v.get("gateway"):  # rota alternativa, com os voos internos a parte
         g = v["gateway"]
         text += (f"\n[gateway]\nname = {json.dumps(g.name, ensure_ascii=False)}\noutbound = {json.dumps(list(g.outbound))}\n"

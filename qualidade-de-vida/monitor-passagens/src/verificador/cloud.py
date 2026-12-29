@@ -10,10 +10,10 @@ from pathlib import Path
 
 from verificador import telegram
 from verificador.calculator import estimated_bag_cost
-from verificador.collector import CollectorError, fetch_airline, fetch_gateway, fetch_offers
+from verificador.collector import CollectorError, fetch_airline, fetch_gateway, fetch_offers, fetch_other_day, flies
 from verificador.config import Config, load_config
 from verificador.history import latest_ok, read_rows
-from verificador.message import price_message
+from verificador.message import pick_other_day, price_message
 from verificador.percent_promos import base_price, estimate, find_percent_promos, last_miles
 from verificador.programas import history_path, load_price_history
 from verificador.promos import fetch_feed, load_seen
@@ -95,7 +95,7 @@ def _week(cfg: Config, state: dict, today: str) -> str:
 
 
 def run_cloud(cfg: Config, api_key: str, today: str, send_fn, fetch=fetch_offers, feed_fn=fetch_feed,
-              airline_fn=fetch_airline, gateway_fn=fetch_gateway) -> int:
+              airline_fn=fetch_airline, gateway_fn=fetch_gateway, other_day_fn=fetch_other_day) -> int:
     state_path = os.path.join(os.path.dirname(cfg.paths.history) or "data", "cloud_state.json")
     state = _load_state(state_path)
     failed = False
@@ -123,11 +123,12 @@ def run_cloud(cfg: Config, api_key: str, today: str, send_fn, fetch=fetch_offers
     offers: list = []
     missing = ""
     gateway = None
+    other_offers: list = []
 
     def fetch_and_keep(config, key):
         nonlocal missing, gateway
         offers.extend(fetch(config, key))
-        if config.watch_airline:
+        if config.watch_airline and not any(flies(o.outbound, config.watch_airline) for o in offers):
             try:
                 offers.extend(airline_fn(config, key, config.watch_airline))  # disputa com as outras, mesma lista
             except CollectorError as exc:  # a consulta extra nao derruba a principal
@@ -139,6 +140,14 @@ def run_cloud(cfg: Config, api_key: str, today: str, send_fn, fetch=fetch_offers
             except CollectorError as exc:
                 print(f"{config.gateway.name}: {exc}")
                 missing += f"\n(não consegui consultar a rota por {config.gateway.name} hoje)"
+        if config.other_outbound_date:
+            day = _day(config.other_outbound_date)
+            try:
+                other_offers.extend(other_day_fn(config, key))  # preco a parte, como a rota alternativa
+                missing += "" if other_offers else f"\n(nenhum voo dentro das regras saindo em {day})"
+            except CollectorError as exc:
+                print(f"ida em {day}: {exc}")
+                missing += f"\n(não consegui consultar a ida em {day} hoje)"
         return offers
 
     cache: dict[str, list] = {}
@@ -155,8 +164,10 @@ def run_cloud(cfg: Config, api_key: str, today: str, send_fn, fetch=fetch_offers
     hello = f"{cfg.greeting}\n\n" if cfg.greeting else ""
 
     def price_text() -> str:
-        return hello + price_message(cfg, offers, best, gateway, price_lines, (_week(cfg, state, today) + missing).strip())
+        return hello + price_message(cfg, offers, best, gateway, price_lines, (_week(cfg, state, today) + missing).strip(), other_offers)
 
+    if other_offers:  # guarda o preco de cada dia, para acompanhar depois
+        state.setdefault("other_day_prices", {})[today] = pick_other_day(cfg, other_offers).total_price_brl
     if price_lines:
         send_or_keep(price_text())
 

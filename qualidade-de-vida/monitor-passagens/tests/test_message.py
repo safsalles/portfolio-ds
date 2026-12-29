@@ -307,3 +307,46 @@ def test_each_ticket_has_its_link(tmp_path):
     assert sent[0].count("[🔗 ver esta passagem](https://www.google.com/travel/flights/booking?tfs=") == 1  # sem numero, sem link
     assert "[🔗 ver GIG-FCO ida e volta](https://www.google.com/travel/flights/search?tfs=" in sent[0]
     assert "[🔗 ver FCO-LIS 11/03](https://www.google.com/travel/flights/search?tfs=" in sent[0]
+
+
+def other_day_run(tmp_path, other_day_fn):
+    cfg, sent = replace(make_cfg(tmp_path), other_outbound_date="2027-03-14"), []
+    run_cloud(cfg, "k", "2026-12-29", lambda t: sent.append(t) or True, feed_fn=no_feeds, other_day_fn=other_day_fn,
+              fetch=lambda c, k: [Offer(20000.0, OUT, GOOD_BACK, None)])
+    return sent[0]
+
+
+def test_other_day_has_its_own_total_and_never_becomes_the_main_price(tmp_path):
+    sunday = replace(OUT, departure="2027-03-14 21:55", arrival="2027-03-15 23:15")
+
+    text = other_day_run(tmp_path, lambda c, k: [Offer(18000.0, sunday, GOOD_BACK, None)])
+
+    main, other = text.split("OUTRO DIA: SAINDO DOMINGO, 14/03\n")
+    assert main.startswith("💰 TOTAL: R$ 21.200,00")
+    assert other.startswith("💰 TOTAL: R$ 19.200,00 para 2 pessoas\nKLM, ida e volta ✅ dentro das regras\n"
+                            "R$ 2.000,00 mais barato que saindo em 10/03")
+    assert "Ida: GIG 14/03 21:55 → LIS 15/03 23:15 (escala AMS 7h00)" in other
+    state = json.load(open(tmp_path / "cloud_state.json", encoding="utf-8"))
+    assert state["other_day_prices"] == {"2026-12-29": 18000.0}
+
+
+def test_other_day_without_flights_or_with_failure_keeps_the_main_price(tmp_path):
+    def broken(c, k):
+        raise CollectorError("HTTP 500")
+
+    assert "(nenhum voo dentro das regras saindo em 14/03)" in other_day_run(tmp_path / "a", lambda c, k: [])
+    assert "(não consegui consultar a ida em 14/03 hoje)" in other_day_run(tmp_path / "b", broken)
+
+
+def test_other_day_survives_saving_the_configuration(tmp_path):
+    cfg = replace(make_cfg(tmp_path), watch_airline="TP", other_outbound_date="2027-03-14")
+    values = {"outbound": ["GIG", "LIS", "2027-03-10"], "inbound": ["MAD", "GIG", "2027-03-22"], "adults": 2,
+              "cabin": "economy", "currency": "BRL", "min_layover_minutes": 240, "max_layover_minutes": 0,
+              "avoid_airports": [], "drop_pct": 5.0, "target_brl": 0.0, "carry_on": 1, "checked": 1,
+              "checked_bag_fee_brl": 600.0}
+    target = tmp_path / "config.toml"
+
+    target.write_text(build_config_toml(merge_existing(values, cfg)), encoding="utf-8")
+
+    saved = load_config(str(target))
+    assert (saved.watch_airline, saved.other_outbound_date) == ("TP", "2027-03-14")

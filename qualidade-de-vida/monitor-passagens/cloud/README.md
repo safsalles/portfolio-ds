@@ -12,6 +12,7 @@ O verificador roda todo dia no GitHub Actions, com o computador desligado, e man
 - **Na primeira linha, o total** da passagem mais barata dentro das regras: passagens mais a estimativa da mala despachada. Embaixo, do que ele é feito.
 - Ida e volta separadas: empresa, data, horários, escala (com o país), tempo de translado e chegada.
 - Com `[gateway]` no `config.toml`, a rota alternativa em separado, também com o total primeiro e cada compra embaixo.
+- Com `other_outbound_date`, o preço saindo em outro dia, também em separado e comparado com o principal.
 - As outras opções mais baratas do dia, com o mesmo total e o aviso de quais estão fora das regras.
 - Em cada passagem, um link do Google Voos com os voos já escolhidos, montado sem gastar busca. Nos voos internos, o link abre a pesquisa do dia.
 - **Em milhas:** a última cotação anotada de cada programa em `data/outras_fontes.csv`, com a data. Os sites pedem login, então a nuvem não atualiza esses valores sozinha.
@@ -26,8 +27,9 @@ max_stops = 2                      # paradas por trecho; o mínimo de escala val
 return_min_layover_minutes = 0     # mínimo só da volta (opcional; sem ele vale o mesmo da ida)
 stopover_minutes = [1440, 2160]    # ou uma parada longa, de 24h a 36h
 
-[search]                           # opcional: companhia que a busca geral esconde (código IATA), +2 buscas por dia
-watch_airline = "TP"
+[search]                           # opcional
+watch_airline = "TP"               # companhia que deve aparecer sempre (código IATA), +1 busca por dia (+2 se a geral a esconder)
+other_outbound_date = "2027-03-11" # outro dia de ida, com a mesma volta, +2 buscas por dia
 
 [gateway]                          # opcional: ida e volta até outra cidade + voos internos à parte, +1 busca por dia
 name = "Roma"
