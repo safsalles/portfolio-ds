@@ -74,3 +74,14 @@ def test_refused_links_do_not_lose_the_message():
 
     assert send("T", "42", "preço [ver](https://example.com)", post=post) is True
     assert sent[-1] == {"chat_id": "42", "text": "preço ver"}
+
+
+def test_silent_message_keeps_silent_even_when_the_links_are_refused():
+    sent = []
+
+    def post(url, **kwargs):
+        sent.append(kwargs["json"])
+        return Reply(400 if "entities" in kwargs["json"] else 200)
+
+    assert send("T", "42", "[ver](https://example.com)", post=post, silent=True) is True
+    assert [body["disable_notification"] for body in sent] == [True, True]
