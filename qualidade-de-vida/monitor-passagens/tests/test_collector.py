@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from verificador.collector import CollectorError, fetch_airline, fetch_gateway, fetch_offers, parse_leg_options
+from verificador.collector import CollectorError, fetch_airline, fetch_gateway, fetch_offers, fetch_other_day, parse_leg_options
 from verificador.config import Baggage, Gateway, load_config
 from verificador.models import Flight, Layover
 
@@ -209,3 +209,27 @@ def test_flight_numbers_are_kept_only_when_all_are_known():
 
     assert whole.leg.flights == (Flight("GIG", "LIS", "2027-03-10", "KL", "706"),)
     assert partial.leg.flights == ()
+
+
+def test_watched_airline_is_expanded_even_outside_the_rules():
+    cfg = replace(load_config(CONFIG), watch_airline="TP")
+    first = json.loads(json.dumps(LEG1))
+    late = first["other_flights"][-1]
+    late["price"], late["departure_token"] = 99999, "ficha-tap"
+    for f in late["flights"]:
+        f["flight_number"] = "TP 100"
+    get, calls = make_get(first=first)
+
+    fetch_offers(cfg, "chave-falsa", max_expand=1, get=get)
+
+    assert len(calls) == 3 and calls[-1]["departure_token"] == "ficha-tap"
+
+
+def test_other_day_changes_only_the_outbound_date():
+    cfg = replace(load_config(CONFIG), watch_airline="TP", other_outbound_date="2027-03-11")
+    get, calls = make_get()
+
+    assert fetch_other_day(cfg, "chave-falsa", get=get)
+
+    out, back = json.loads(calls[0]["multi_city_json"])
+    assert len(calls) == 2 and out["date"] == "2027-03-11" and back["date"] == cfg.trip.inbound[2]

@@ -3,12 +3,12 @@ from dataclasses import dataclass
 
 import requests
 
-from verificador.config import Config
+from verificador.config import Config, other_day
 from verificador.models import Flight, Layover, Leg, Offer
 from verificador.rules import leg_is_compliant
 
 SEARCH_URL = "https://serpapi.com/search.json"
-MAX_EXPAND = 3  # idas candidatas expandidas por dia (1 + 3 = ate 4 consultas/dia)
+MAX_EXPAND = 2  # idas candidatas expandidas por dia (1 + 2 = ate 3 consultas/dia; a companhia vigiada soma 1)
 _NO_RESULTS = "hasn't returned any results"
 _TRAVEL_CLASS = {"economy": "1", "premium_economy": "2", "business": "3", "first": "4"}
 
@@ -105,6 +105,15 @@ def _compliant(cfg: Config, leg: Leg) -> bool:
     return leg_is_compliant(leg, r.min_layover_minutes, r.avoid_airports, r.max_layover_minutes, r.max_stops, r.stopover_minutes)
 
 
+def flies(leg: Leg, airline: str) -> bool:
+    return bool(airline) and any(f.airline == airline for f in leg.flights)
+
+
+def fetch_other_day(cfg: Config, api_key: str, get=requests.get) -> list[Offer]:
+    """Ofertas com a ida no outro dia: so a ida mais barata dentro das regras (2 consultas)."""
+    return fetch_offers(other_day(cfg), api_key, max_expand=1, get=get)
+
+
 def fetch_airline(cfg: Config, api_key: str, airline: str, get=requests.get) -> list[Offer]:
     """Ofertas de uma companhia so, SEM o filtro de escala, para ela aparecer mesmo fora das regras (2 consultas)."""
     params = {**_base_params(cfg, api_key), "include_airlines": airline}
@@ -141,6 +150,10 @@ def fetch_offers(cfg: Config, api_key: str, max_expand: int = MAX_EXPAND, get=re
         ),
         key=lambda o: o.total_price_brl,
     )[:max_expand]
+    watched = [o for o in outbound_options if o.departure_token and flies(o.leg, cfg.watch_airline)]
+    if watched:  # aparece mesmo fora das regras
+        cheapest = min(watched, key=lambda o: (not _compliant(cfg, o.leg), o.total_price_brl))
+        candidates += [cheapest] if cheapest not in candidates else []
 
     offers: list[Offer] = []
     for outbound in candidates:
